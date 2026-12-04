@@ -362,11 +362,41 @@ abstract class AppLocalizations {
   /// **'Le mot de passe doit contenir au moins 6 caractères.'**
   String get authPasswordTooShort;
 
-  /// No description provided for @authTagline.
+  /// No description provided for @authEmailHint.
   ///
   /// In fr, this message translates to:
-  /// **'Le registre de votre tontine, toujours à jour'**
-  String get authTagline;
+  /// **'nom@exemple.com'**
+  String get authEmailHint;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon retour parmi nous'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour retrouver vos tontines et vos boutiques.'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginNoAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de compte ?'**
+  String get loginNoAccount;
+
+  /// No description provided for @signupSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un e-mail et un mot de passe suffisent. Vous créerez ou rejoindrez un groupe juste après.'**
+  String get signupSubtitle;
+
+  /// No description provided for @signupAccountCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte créé. Connectez-vous avec votre e-mail et votre mot de passe.'**
+  String get signupAccountCreated;
 
   /// No description provided for @loginEnterEmailForReset.
   ///
@@ -449,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeCreateDescription.
   ///
   /// In fr, this message translates to:
-  /// **'Démarrez un nouveau groupe, invitez vos membres et suivez les cotisations dès aujourd\'hui.'**
+  /// **'Créez le groupe, invitez les membres, suivez chaque cotisation.'**
   String get welcomeCreateDescription;
 
   /// No description provided for @welcomeJoinTitle.
@@ -461,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeJoinDescription.
   ///
   /// In fr, this message translates to:
-  /// **'Vous avez reçu un code de votre trésorier ? Rejoignez son groupe en quelques secondes.'**
+  /// **'Un code reçu de votre trésorier ? Rejoignez son groupe.'**
   String get welcomeJoinDescription;
 
   /// No description provided for @commonSignOut.
@@ -2791,6 +2821,2106 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous êtes le seul propriétaire d\'un groupe : nommez d\'abord un autre propriétaire avant de supprimer votre compte.'**
   String get errorTransferOwnershipRequired;
+
+  /// No description provided for @errorInvalidPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro n\'est pas un numéro mobile camerounais valide.'**
+  String get errorInvalidPhone;
+
+  /// No description provided for @errorNotAShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce groupe n\'est pas une boutique.'**
+  String get errorNotAShop;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get commonEdit;
+
+  /// No description provided for @groupTypeTontine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tontine'**
+  String get groupTypeTontine;
+
+  /// No description provided for @groupTypeSavings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse'**
+  String get groupTypeSavings;
+
+  /// No description provided for @groupTypeShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique'**
+  String get groupTypeShop;
+
+  /// No description provided for @groupsCreateSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer ou rejoindre'**
+  String get groupsCreateSection;
+
+  /// No description provided for @groupsOpenShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir une boutique'**
+  String get groupsOpenShop;
+
+  /// No description provided for @welcomeShopTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir ma boutique'**
+  String get welcomeShopTitle;
+
+  /// No description provided for @welcomeShopDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vendez en paiements échelonnés, encaissez sur Mobile Money.'**
+  String get welcomeShopDescription;
+
+  /// No description provided for @categoryAppliances.
+  ///
+  /// In fr, this message translates to:
+  /// **'Électroménager'**
+  String get categoryAppliances;
+
+  /// No description provided for @categoryPhones.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphonie'**
+  String get categoryPhones;
+
+  /// No description provided for @categoryFashion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode & beauté'**
+  String get categoryFashion;
+
+  /// No description provided for @categoryHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maison'**
+  String get categoryHome;
+
+  /// No description provided for @categoryFood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alimentation'**
+  String get categoryFood;
+
+  /// No description provided for @categoryBuilding.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matériaux'**
+  String get categoryBuilding;
+
+  /// No description provided for @categoryServices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Services'**
+  String get categoryServices;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get categoryOther;
+
+  /// No description provided for @operatorMtn.
+  ///
+  /// In fr, this message translates to:
+  /// **'MTN MoMo'**
+  String get operatorMtn;
+
+  /// No description provided for @operatorOrange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Orange Money'**
+  String get operatorOrange;
+
+  /// No description provided for @shopCreateTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir ma boutique'**
+  String get shopCreateTitle;
+
+  /// No description provided for @shopStepIdentity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre boutique'**
+  String get shopStepIdentity;
+
+  /// No description provided for @shopStepIdentitySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son nom et ce que vous vendez : c\'est ce que vos clients verront.'**
+  String get shopStepIdentitySubtitle;
+
+  /// No description provided for @shopStepContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où vous trouver'**
+  String get shopStepContact;
+
+  /// No description provided for @shopStepContactSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos clients sauront où vous êtes et qui appeler.'**
+  String get shopStepContactSubtitle;
+
+  /// No description provided for @shopStepPayout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir l\'argent'**
+  String get shopStepPayout;
+
+  /// No description provided for @shopStepPayoutSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le compte Mobile Money où arrivent les paiements de vos clients.'**
+  String get shopStepPayoutSubtitle;
+
+  /// No description provided for @shopStepReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est prêt ?'**
+  String get shopStepReview;
+
+  /// No description provided for @shopStepReviewSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez avant d\'ouvrir. Tout reste modifiable ensuite.'**
+  String get shopStepReviewSubtitle;
+
+  /// No description provided for @shopFieldName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la boutique'**
+  String get shopFieldName;
+
+  /// No description provided for @shopFieldNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Électro Akwa'**
+  String get shopFieldNameHint;
+
+  /// No description provided for @shopFieldCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que vous vendez'**
+  String get shopFieldCategory;
+
+  /// No description provided for @shopFieldTown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get shopFieldTown;
+
+  /// No description provided for @shopFieldTownHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Douala'**
+  String get shopFieldTownHint;
+
+  /// No description provided for @shopFieldContactPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone de la boutique'**
+  String get shopFieldContactPhone;
+
+  /// No description provided for @shopFieldContactPhoneHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le numéro que vos clients peuvent appeler.'**
+  String get shopFieldContactPhoneHelp;
+
+  /// No description provided for @shopFieldDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description (facultatif)'**
+  String get shopFieldDescription;
+
+  /// No description provided for @shopFieldDescriptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Téléviseurs et réfrigérateurs, livraison dans tout Douala.'**
+  String get shopFieldDescriptionHint;
+
+  /// No description provided for @shopFieldOperator.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opérateur'**
+  String get shopFieldOperator;
+
+  /// No description provided for @shopFieldPayoutPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro Mobile Money'**
+  String get shopFieldPayoutPhone;
+
+  /// No description provided for @shopFieldHolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du titulaire'**
+  String get shopFieldHolder;
+
+  /// No description provided for @shopFieldHolderHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tel qu\'enregistré chez l\'opérateur : vos clients le voient au moment de payer.'**
+  String get shopFieldHolderHelp;
+
+  /// No description provided for @shopUseContactPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser le numéro de la boutique'**
+  String get shopUseContactPhone;
+
+  /// No description provided for @shopOperatorDetected.
+  ///
+  /// In fr, this message translates to:
+  /// **'{operator} reconnu d\'après le numéro'**
+  String shopOperatorDetected(String operator);
+
+  /// No description provided for @shopPayoutSkip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter plus tard'**
+  String get shopPayoutSkip;
+
+  /// No description provided for @shopPayoutSkipHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans compte de versement, vos clients ne pourront pas encore payer en ligne.'**
+  String get shopPayoutSkipHint;
+
+  /// No description provided for @shopPayoutSecurity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seul le propriétaire de la boutique peut modifier ce compte.'**
+  String get shopPayoutSecurity;
+
+  /// No description provided for @shopReviewPayoutLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'À ajouter plus tard'**
+  String get shopReviewPayoutLater;
+
+  /// No description provided for @shopSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir ma boutique'**
+  String get shopSubmit;
+
+  /// No description provided for @shopErrorName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez un nom d\'au moins 2 lettres.'**
+  String get shopErrorName;
+
+  /// No description provided for @shopErrorCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez ce que vous vendez.'**
+  String get shopErrorCategory;
+
+  /// No description provided for @shopErrorTown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez votre ville.'**
+  String get shopErrorTown;
+
+  /// No description provided for @shopErrorPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'9 chiffres commençant par 6, par exemple 677 12 34 56.'**
+  String get shopErrorPhone;
+
+  /// No description provided for @shopErrorHolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le nom du titulaire.'**
+  String get shopErrorHolder;
+
+  /// No description provided for @shopErrorOperator.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez l\'opérateur.'**
+  String get shopErrorOperator;
+
+  /// No description provided for @shopSuccessTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre boutique est ouverte'**
+  String get shopSuccessTitle;
+
+  /// No description provided for @shopSuccessMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est prête. Encore quelques pas et vos premiers clients pourront payer.'**
+  String shopSuccessMessage(String name);
+
+  /// No description provided for @shopSuccessCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aller à ma boutique'**
+  String get shopSuccessCta;
+
+  /// No description provided for @shopHomeFirstSteps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Premiers pas'**
+  String get shopHomeFirstSteps;
+
+  /// No description provided for @shopHomeProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'{done} sur {total}'**
+  String shopHomeProgress(int done, int total);
+
+  /// No description provided for @shopTaskOpened.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique ouverte'**
+  String get shopTaskOpened;
+
+  /// No description provided for @shopTaskOpenedDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre vitrine existe : nom, ville et contact.'**
+  String get shopTaskOpenedDescription;
+
+  /// No description provided for @shopTaskPayout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter le compte de versement'**
+  String get shopTaskPayout;
+
+  /// No description provided for @shopTaskPayoutDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour recevoir les paiements Mobile Money.'**
+  String get shopTaskPayoutDescription;
+
+  /// No description provided for @shopTaskProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter vos produits'**
+  String get shopTaskProducts;
+
+  /// No description provided for @shopTaskProductsDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec leur prix et leur plan de paiement.'**
+  String get shopTaskProductsDescription;
+
+  /// No description provided for @shopTaskCustomers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inviter vos premiers clients'**
+  String get shopTaskCustomers;
+
+  /// No description provided for @shopTaskCustomersDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ils suivront leurs paiements depuis leur téléphone.'**
+  String get shopTaskCustomersDescription;
+
+  /// No description provided for @shopHomePayoutSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissement'**
+  String get shopHomePayoutSection;
+
+  /// No description provided for @shopHomePayoutMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun compte de versement'**
+  String get shopHomePayoutMissing;
+
+  /// No description provided for @shopHomePayoutMissingOwner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez-le pour que vos clients puissent payer.'**
+  String get shopHomePayoutMissingOwner;
+
+  /// No description provided for @shopHomePayoutMissingOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le propriétaire doit l\'ajouter.'**
+  String get shopHomePayoutMissingOther;
+
+  /// No description provided for @shopHomePayoutAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter le compte'**
+  String get shopHomePayoutAdd;
+
+  /// No description provided for @shopHomeAboutSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique'**
+  String get shopHomeAboutSection;
+
+  /// No description provided for @shopHomeContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contact'**
+  String get shopHomeContact;
+
+  /// No description provided for @shopHomeNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette boutique n\'est plus accessible.'**
+  String get shopHomeNotFound;
+
+  /// No description provided for @payoutTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte de versement'**
+  String get payoutTitle;
+
+  /// No description provided for @payoutSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les paiements de vos clients arrivent sur ce compte.'**
+  String get payoutSubtitle;
+
+  /// No description provided for @payoutSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le compte'**
+  String get payoutSave;
+
+  /// No description provided for @payoutSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte de versement enregistré.'**
+  String get payoutSaved;
+
+  /// No description provided for @commonCopyNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le numéro'**
+  String get commonCopyNumber;
+
+  /// No description provided for @commonNumberCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro copié.'**
+  String get commonNumberCopied;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get commonDelete;
+
+  /// No description provided for @commonLess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moins'**
+  String get commonLess;
+
+  /// No description provided for @commonMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus'**
+  String get commonMore;
+
+  /// No description provided for @reasonRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un motif.'**
+  String get reasonRequired;
+
+  /// No description provided for @demoTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données de démonstration'**
+  String get demoTitle;
+
+  /// No description provided for @demoDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Projet de développement : crée des tontines, des boutiques, des produits, des achats et des paiements fictifs autour de votre compte pour essayer chaque écran.'**
+  String get demoDescription;
+
+  /// No description provided for @demoMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démonstration'**
+  String get demoMenu;
+
+  /// No description provided for @demoLoad.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charger les données de démo'**
+  String get demoLoad;
+
+  /// No description provided for @demoLoadMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les données de démonstration existantes seront remplacées. Vos propres groupes ne sont pas touchés.'**
+  String get demoLoadMessage;
+
+  /// No description provided for @demoLoadConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charger'**
+  String get demoLoadConfirm;
+
+  /// No description provided for @demoLoaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données de démonstration prêtes.'**
+  String get demoLoaded;
+
+  /// No description provided for @welcomeBuyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acheter à crédit'**
+  String get welcomeBuyTitle;
+
+  /// No description provided for @welcomeBuyDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un produit dans une boutique et payez-le petit à petit.'**
+  String get welcomeBuyDescription;
+
+  /// No description provided for @groupsMarketSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acheter'**
+  String get groupsMarketSection;
+
+  /// No description provided for @groupsExploreMarket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer le marché'**
+  String get groupsExploreMarket;
+
+  /// No description provided for @marketTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marché'**
+  String get marketTitle;
+
+  /// No description provided for @marketHeadline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achetez maintenant, payez petit à petit'**
+  String get marketHeadline;
+
+  /// No description provided for @marketSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des boutiques qui vendent à crédit, avec un plan de paiement clair.'**
+  String get marketSubtitle;
+
+  /// No description provided for @marketSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique, ville…'**
+  String get marketSearchHint;
+
+  /// No description provided for @marketAllCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get marketAllCategories;
+
+  /// No description provided for @marketEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune boutique ne vend encore à crédit.'**
+  String get marketEmpty;
+
+  /// No description provided for @marketNoResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune boutique ne correspond à votre recherche.'**
+  String get marketNoResult;
+
+  /// No description provided for @marketShopSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 produit} other{{count} produits}} · dès {minPrice}'**
+  String marketShopSummary(int count, String minPrice);
+
+  /// No description provided for @marketProductsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 produit} other{{count} produits}}'**
+  String marketProductsSection(int count);
+
+  /// No description provided for @marketNoProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette boutique n’a aucun produit en vente pour le moment.'**
+  String get marketNoProducts;
+
+  /// No description provided for @marketBuyOnCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acheter à crédit'**
+  String get marketBuyOnCredit;
+
+  /// No description provided for @escrowTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement protégé'**
+  String get escrowTitle;
+
+  /// No description provided for @escrowExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé dans l’application, votre argent est retenu jusqu’à ce que vous confirmiez avoir reçu le produit. En cas d’annulation, il vous est remboursé.'**
+  String get escrowExplanation;
+
+  /// No description provided for @paymentModeApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l’application'**
+  String get paymentModeApp;
+
+  /// No description provided for @paymentModeOffApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Directement à la boutique'**
+  String get paymentModeOffApp;
+
+  /// No description provided for @periodicityWeekly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque semaine'**
+  String get periodicityWeekly;
+
+  /// No description provided for @periodicityMonthly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque mois'**
+  String get periodicityMonthly;
+
+  /// No description provided for @planWeekly.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 paiement de {amount}} other{{count} semaines × {amount}}}'**
+  String planWeekly(int count, String amount);
+
+  /// No description provided for @planMonthly.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 paiement de {amount}} other{{count} mois × {amount}}}'**
+  String planMonthly(int count, String amount);
+
+  /// No description provided for @orderStatusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get orderStatusPending;
+
+  /// No description provided for @orderStatusRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée'**
+  String get orderStatusRejected;
+
+  /// No description provided for @orderStatusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get orderStatusCancelled;
+
+  /// No description provided for @orderStatusActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get orderStatusActive;
+
+  /// No description provided for @orderStatusPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payée'**
+  String get orderStatusPaid;
+
+  /// No description provided for @orderStatusDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée'**
+  String get orderStatusDelivered;
+
+  /// No description provided for @orderStatusDisputed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé'**
+  String get orderStatusDisputed;
+
+  /// No description provided for @paymentStatusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'À vérifier'**
+  String get paymentStatusPending;
+
+  /// No description provided for @paymentStatusConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmé'**
+  String get paymentStatusConfirmed;
+
+  /// No description provided for @paymentStatusContested.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contesté'**
+  String get paymentStatusContested;
+
+  /// No description provided for @paymentStatusEscrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protégé'**
+  String get paymentStatusEscrow;
+
+  /// No description provided for @paymentStatusReleased.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versé'**
+  String get paymentStatusReleased;
+
+  /// No description provided for @paymentStatusRefunded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé'**
+  String get paymentStatusRefunded;
+
+  /// No description provided for @purchaseRequestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande d’achat'**
+  String get purchaseRequestTitle;
+
+  /// No description provided for @purchaseSchedulePreview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre plan de paiement'**
+  String get purchaseSchedulePreview;
+
+  /// No description provided for @purchaseInstallmentNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance {number}'**
+  String purchaseInstallmentNumber(int number);
+
+  /// No description provided for @purchaseInstallmentPartial.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} déjà payés'**
+  String purchaseInstallmentPartial(String amount);
+
+  /// No description provided for @purchaseFirstDueOnAcceptance.
+  ///
+  /// In fr, this message translates to:
+  /// **'À l’acceptation'**
+  String get purchaseFirstDueOnAcceptance;
+
+  /// No description provided for @purchaseMoreInstallments.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{+ 1 autre échéance} other{+ {count} autres échéances}}'**
+  String purchaseMoreInstallments(int count);
+
+  /// No description provided for @purchaseHowItWorks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ça marche'**
+  String get purchaseHowItWorks;
+
+  /// No description provided for @purchaseStepAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique accepte votre demande.'**
+  String get purchaseStepAccept;
+
+  /// No description provided for @purchaseStepPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez les échéances, dans l’application ou à la boutique.'**
+  String get purchaseStepPay;
+
+  /// No description provided for @purchaseStepReceive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une fois tout payé, vous récupérez le produit et confirmez la réception.'**
+  String get purchaseStepReceive;
+
+  /// No description provided for @purchaseYourDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos coordonnées'**
+  String get purchaseYourDetails;
+
+  /// No description provided for @purchaseFullName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom complet'**
+  String get purchaseFullName;
+
+  /// No description provided for @purchaseNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez votre nom (2 caractères au moins).'**
+  String get purchaseNameRequired;
+
+  /// No description provided for @purchasePhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get purchasePhone;
+
+  /// No description provided for @purchasePhoneHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique vous appellera à ce numéro.'**
+  String get purchasePhoneHelp;
+
+  /// No description provided for @purchaseMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message à la boutique (facultatif)'**
+  String get purchaseMessage;
+
+  /// No description provided for @purchaseMessageHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur, taille, date de retrait souhaitée…'**
+  String get purchaseMessageHint;
+
+  /// No description provided for @purchaseSendRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer la demande'**
+  String get purchaseSendRequest;
+
+  /// No description provided for @purchaseNoChargeYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n’est débité maintenant : vous payez après l’acceptation.'**
+  String get purchaseNoChargeYet;
+
+  /// No description provided for @purchaseRequestSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée à la boutique.'**
+  String get purchaseRequestSent;
+
+  /// No description provided for @purchasesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes achats'**
+  String get purchasesTitle;
+
+  /// No description provided for @purchasesEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun achat pour l’instant'**
+  String get purchasesEmptyTitle;
+
+  /// No description provided for @purchasesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouvez un produit sur le marché et payez-le en plusieurs fois.'**
+  String get purchasesEmpty;
+
+  /// No description provided for @purchasesExplore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer le marché'**
+  String get purchasesExplore;
+
+  /// No description provided for @purchasesToPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'À payer'**
+  String get purchasesToPay;
+
+  /// No description provided for @purchasesWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get purchasesWaiting;
+
+  /// No description provided for @purchasesDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminés'**
+  String get purchasesDone;
+
+  /// No description provided for @purchasesLeftToPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste à payer'**
+  String get purchasesLeftToPay;
+
+  /// No description provided for @purchasesNextDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine échéance : {amount} {when} · {product}'**
+  String purchasesNextDue(String amount, String when, String product);
+
+  /// No description provided for @purchasesPaidTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà payé'**
+  String get purchasesPaidTotal;
+
+  /// No description provided for @purchasesInEscrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protégé'**
+  String get purchasesInEscrow;
+
+  /// No description provided for @purchaseTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon achat'**
+  String get purchaseTitle;
+
+  /// No description provided for @purchaseNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette commande est introuvable.'**
+  String get purchaseNotFound;
+
+  /// No description provided for @purchasePaidOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'{paid} sur {total}'**
+  String purchasePaidOf(String paid, String total);
+
+  /// No description provided for @purchaseRemaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'reste {amount}'**
+  String purchaseRemaining(String amount);
+
+  /// No description provided for @purchaseLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard : {amount}'**
+  String purchaseLate(String amount);
+
+  /// No description provided for @purchaseNextInstallment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine échéance : {amount} {when}'**
+  String purchaseNextInstallment(String amount, String when);
+
+  /// No description provided for @purchaseConfirmReceptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est payé : confirmez la réception une fois le produit en main.'**
+  String get purchaseConfirmReceptionHint;
+
+  /// No description provided for @purchaseViewProof.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la preuve'**
+  String get purchaseViewProof;
+
+  /// No description provided for @purchaseHeldInEscrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} protégés'**
+  String purchaseHeldInEscrow(String amount);
+
+  /// No description provided for @purchaseBeingChecked.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} en vérification'**
+  String purchaseBeingChecked(String amount);
+
+  /// No description provided for @purchasePlanSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan de paiement'**
+  String get purchasePlanSection;
+
+  /// No description provided for @purchasePaymentsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 paiement} other{{count} paiements}}'**
+  String purchasePaymentsSection(int count);
+
+  /// No description provided for @purchaseShopContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique'**
+  String get purchaseShopContact;
+
+  /// No description provided for @purchaseRequestedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande du {date}'**
+  String purchaseRequestedOn(String date);
+
+  /// No description provided for @purchasePendingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée'**
+  String get purchasePendingTitle;
+
+  /// No description provided for @purchasePendingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{shop} doit l’accepter avant que vous ne commenciez à payer.'**
+  String purchasePendingMessage(String shop);
+
+  /// No description provided for @purchaseWithdraw.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ma demande'**
+  String get purchaseWithdraw;
+
+  /// No description provided for @purchaseWithdrawTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la demande ?'**
+  String get purchaseWithdrawTitle;
+
+  /// No description provided for @purchaseWithdrawMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique ne la verra plus. Vous pourrez en envoyer une autre.'**
+  String get purchaseWithdrawMessage;
+
+  /// No description provided for @purchaseWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande retirée.'**
+  String get purchaseWithdrawn;
+
+  /// No description provided for @purchaseRejectedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande refusée'**
+  String get purchaseRejectedTitle;
+
+  /// No description provided for @purchaseRejectedNoReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique n’a pas donné de motif.'**
+  String get purchaseRejectedNoReason;
+
+  /// No description provided for @purchaseCancelledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée'**
+  String get purchaseCancelledTitle;
+
+  /// No description provided for @purchaseCancelledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette commande n’est plus active.'**
+  String get purchaseCancelledMessage;
+
+  /// No description provided for @purchaseRefunded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les paiements faits dans l’application vous ont été remboursés.'**
+  String get purchaseRefunded;
+
+  /// No description provided for @purchaseActiveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payez à votre rythme : chaque paiement réduit le reste, même partiel.'**
+  String get purchaseActiveMessage;
+
+  /// No description provided for @purchasePay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer une échéance'**
+  String get purchasePay;
+
+  /// No description provided for @purchaseAllDeclared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le reste est déjà déclaré : la boutique vérifie vos paiements.'**
+  String get purchaseAllDeclared;
+
+  /// No description provided for @purchasePaidTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est payé'**
+  String get purchasePaidTitle;
+
+  /// No description provided for @purchasePaidWaitingHandover.
+  ///
+  /// In fr, this message translates to:
+  /// **'{shop} prépare votre produit. Confirmez la réception dès que vous l’avez : le paiement protégé lui sera alors versé.'**
+  String purchasePaidWaitingHandover(String shop);
+
+  /// No description provided for @purchaseHandedOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique indique vous avoir remis le produit le {date}. Sans réclamation de votre part, le paiement lui sera versé à partir du {releaseDate}.'**
+  String purchaseHandedOver(String date, String releaseDate);
+
+  /// No description provided for @purchaseConfirmReception.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai reçu mon produit'**
+  String get purchaseConfirmReception;
+
+  /// No description provided for @purchaseConfirmReceptionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la réception ?'**
+  String get purchaseConfirmReceptionTitle;
+
+  /// No description provided for @purchaseConfirmReceptionMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement protégé sera versé à {shop}. Ne confirmez qu’une fois le produit en main et en bon état.'**
+  String purchaseConfirmReceptionMessage(String shop);
+
+  /// No description provided for @purchaseReceptionConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception confirmée. Merci !'**
+  String get purchaseReceptionConfirmed;
+
+  /// No description provided for @purchaseDeliveredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit reçu'**
+  String get purchaseDeliveredTitle;
+
+  /// No description provided for @purchaseDeliveredMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat terminé le {date}.'**
+  String purchaseDeliveredMessage(String date);
+
+  /// No description provided for @purchaseReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get purchaseReport;
+
+  /// No description provided for @purchaseReportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get purchaseReportTitle;
+
+  /// No description provided for @purchaseReportHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez le problème : produit absent, abîmé, différent…'**
+  String get purchaseReportHint;
+
+  /// No description provided for @purchaseReported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé : le paiement protégé est gelé jusqu’à ce qu’il soit réglé.'**
+  String get purchaseReported;
+
+  /// No description provided for @purchaseDisputeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé'**
+  String get purchaseDisputeTitle;
+
+  /// No description provided for @purchaseDisputeMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement protégé est gelé. Contactez la boutique ; une fois le problème réglé, indiquez-le ici.'**
+  String get purchaseDisputeMessage;
+
+  /// No description provided for @purchaseResolveProblem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le problème est réglé'**
+  String get purchaseResolveProblem;
+
+  /// No description provided for @purchaseProblemResolved.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est noté : la commande reprend son cours.'**
+  String get purchaseProblemResolved;
+
+  /// No description provided for @purchasePayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer'**
+  String get purchasePayTitle;
+
+  /// No description provided for @purchaseNothingToPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à payer sur cette commande pour le moment.'**
+  String get purchaseNothingToPay;
+
+  /// No description provided for @purchaseRemainingToPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste à payer : {amount} à {shop}'**
+  String purchaseRemainingToPay(String amount, String shop);
+
+  /// No description provided for @purchasePaymentMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment payez-vous ?'**
+  String get purchasePaymentMode;
+
+  /// No description provided for @purchaseRecommended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recommandé'**
+  String get purchaseRecommended;
+
+  /// No description provided for @purchaseModeAppDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mobile Money depuis l’application. L’argent reste protégé jusqu’à la réception du produit.'**
+  String get purchaseModeAppDetail;
+
+  /// No description provided for @purchaseModeOffAppDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà payé en main propre ou par transfert : joignez la preuve, la boutique la vérifie.'**
+  String get purchaseModeOffAppDetail;
+
+  /// No description provided for @purchaseAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get purchaseAmount;
+
+  /// No description provided for @purchaseAmountTooHigh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au plus {amount}.'**
+  String purchaseAmountTooHigh(String amount);
+
+  /// No description provided for @purchasePayingNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro Mobile Money à débiter'**
+  String get purchasePayingNumber;
+
+  /// No description provided for @purchaseOperatorRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez l’opérateur.'**
+  String get purchaseOperatorRequired;
+
+  /// No description provided for @purchasePayNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer maintenant'**
+  String get purchasePayNow;
+
+  /// No description provided for @purchasePayNowFootnote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous validerez le paiement sur votre téléphone. Il est retenu jusqu’à la réception du produit.'**
+  String get purchasePayNowFootnote;
+
+  /// No description provided for @purchaseDeclarePayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer la preuve'**
+  String get purchaseDeclarePayment;
+
+  /// No description provided for @purchaseDeclareFootnote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce paiement compte dès que la boutique le confirme.'**
+  String get purchaseDeclareFootnote;
+
+  /// No description provided for @purchasePaidInApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} payés et protégés.'**
+  String purchasePaidInApp(String amount);
+
+  /// No description provided for @purchasePaymentDeclared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement envoyé à la boutique pour vérification.'**
+  String get purchasePaymentDeclared;
+
+  /// No description provided for @purchaseInAppUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement dans l’application n’est pas encore disponible. Payez la boutique directement et envoyez la preuve.'**
+  String get purchaseInAppUnavailable;
+
+  /// No description provided for @shopHomeAllHandled.
+  ///
+  /// In fr, this message translates to:
+  /// **'À jour'**
+  String get shopHomeAllHandled;
+
+  /// No description provided for @shopHomeToHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 à traiter} other{{count} à traiter}}'**
+  String shopHomeToHandle(int count);
+
+  /// No description provided for @shopHomeListedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible sur le marché'**
+  String get shopHomeListedTitle;
+
+  /// No description provided for @shopHomeListedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clients voient vos produits en vente et peuvent demander à les acheter à crédit.'**
+  String get shopHomeListedHint;
+
+  /// No description provided for @shopHomeListed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre boutique est visible sur le marché.'**
+  String get shopHomeListed;
+
+  /// No description provided for @shopHomeUnlisted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre boutique n’est plus visible sur le marché.'**
+  String get shopHomeUnlisted;
+
+  /// No description provided for @shopProductsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produits'**
+  String get shopProductsTitle;
+
+  /// No description provided for @shopProductsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque produit a un prix et un plan de paiement. Touchez-en un pour le modifier.'**
+  String get shopProductsHint;
+
+  /// No description provided for @shopProductsEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun produit'**
+  String get shopProductsEmptyTitle;
+
+  /// No description provided for @shopProductsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez ce que vous vendez à crédit : vos clients pourront le demander depuis le marché.'**
+  String get shopProductsEmpty;
+
+  /// No description provided for @shopProductAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un produit'**
+  String get shopProductAdd;
+
+  /// No description provided for @shopProductHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré'**
+  String get shopProductHidden;
+
+  /// No description provided for @shopProductNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau produit'**
+  String get shopProductNew;
+
+  /// No description provided for @shopProductEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le produit'**
+  String get shopProductEdit;
+
+  /// No description provided for @shopProductName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get shopProductName;
+
+  /// No description provided for @shopProductNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Réfrigérateur 180 L'**
+  String get shopProductNameHint;
+
+  /// No description provided for @shopProductNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un nom (2 caractères au moins).'**
+  String get shopProductNameRequired;
+
+  /// No description provided for @shopProductDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description (facultatif)'**
+  String get shopProductDescription;
+
+  /// No description provided for @shopProductPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix total'**
+  String get shopProductPrice;
+
+  /// No description provided for @shopProductPriceRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre {min} et {max}.'**
+  String shopProductPriceRange(String min, String max);
+
+  /// No description provided for @shopProductRhythm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rythme des paiements'**
+  String get shopProductRhythm;
+
+  /// No description provided for @shopProductInstallments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre d’échéances'**
+  String get shopProductInstallments;
+
+  /// No description provided for @shopProductPlanPreviewEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le prix pour voir le plan.'**
+  String get shopProductPlanPreviewEmpty;
+
+  /// No description provided for @shopProductOnSale.
+  ///
+  /// In fr, this message translates to:
+  /// **'En vente'**
+  String get shopProductOnSale;
+
+  /// No description provided for @shopProductOnSaleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré de la vente, il n’apparaît plus sur le marché ; les commandes en cours continuent.'**
+  String get shopProductOnSaleHint;
+
+  /// No description provided for @shopProductCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter le produit'**
+  String get shopProductCreate;
+
+  /// No description provided for @shopProductCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit ajouté.'**
+  String get shopProductCreated;
+
+  /// No description provided for @shopProductSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit enregistré.'**
+  String get shopProductSaved;
+
+  /// No description provided for @shopProductDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer ce produit ?'**
+  String get shopProductDeleteTitle;
+
+  /// No description provided for @shopProductDeleteMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il disparaît de votre catalogue. Un produit déjà commandé ne peut pas être supprimé : retirez-le de la vente.'**
+  String get shopProductDeleteMessage;
+
+  /// No description provided for @shopProductDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit supprimé.'**
+  String get shopProductDeleted;
+
+  /// No description provided for @shopOrdersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes'**
+  String get shopOrdersTitle;
+
+  /// No description provided for @shopOrdersToHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À traiter ({count})'**
+  String shopOrdersToHandle(int count);
+
+  /// No description provided for @shopOrdersActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get shopOrdersActive;
+
+  /// No description provided for @shopOrdersClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminées'**
+  String get shopOrdersClosed;
+
+  /// No description provided for @shopOrdersNothingToHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à traiter. Les nouvelles demandes et les paiements à vérifier arrivent ici.'**
+  String get shopOrdersNothingToHandle;
+
+  /// No description provided for @shopOrdersNoneActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune commande en cours.'**
+  String get shopOrdersNoneActive;
+
+  /// No description provided for @shopOrdersNoneClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune commande terminée.'**
+  String get shopOrdersNoneClosed;
+
+  /// No description provided for @shopOrderReasonNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle demande : acceptez ou refusez'**
+  String get shopOrderReasonNew;
+
+  /// No description provided for @shopOrderReasonDispute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé par le client'**
+  String get shopOrderReasonDispute;
+
+  /// No description provided for @shopOrderReasonCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} à vérifier'**
+  String shopOrderReasonCheck(String amount);
+
+  /// No description provided for @shopOrderReasonHandover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payée : remettez le produit'**
+  String get shopOrderReasonHandover;
+
+  /// No description provided for @shopOrderLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retard : {amount}'**
+  String shopOrderLate(String amount);
+
+  /// No description provided for @shopOrderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande'**
+  String get shopOrderTitle;
+
+  /// No description provided for @shopOrderCustomer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get shopOrderCustomer;
+
+  /// No description provided for @shopOrderEscrowHeld.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} protégés, versés à la réception.'**
+  String shopOrderEscrowHeld(String amount);
+
+  /// No description provided for @shopOrderNewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle demande'**
+  String get shopOrderNewTitle;
+
+  /// No description provided for @shopOrderNewMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'En acceptant, le plan de paiement démarre aujourd’hui. Vérifiez d’abord que le produit est disponible.'**
+  String get shopOrderNewMessage;
+
+  /// No description provided for @shopOrderAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get shopOrderAccept;
+
+  /// No description provided for @shopOrderAcceptTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter la demande ?'**
+  String get shopOrderAcceptTitle;
+
+  /// No description provided for @shopOrderAcceptMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{customer} pourra commencer à payer : {plan}.'**
+  String shopOrderAcceptMessage(String customer, String plan);
+
+  /// No description provided for @shopOrderAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande acceptée.'**
+  String get shopOrderAccepted;
+
+  /// No description provided for @shopOrderReject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get shopOrderReject;
+
+  /// No description provided for @shopOrderRejectTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser la demande'**
+  String get shopOrderRejectTitle;
+
+  /// No description provided for @shopOrderRejectHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expliquez au client pourquoi (rupture de stock…).'**
+  String get shopOrderRejectHint;
+
+  /// No description provided for @shopOrderRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande refusée.'**
+  String get shopOrderRejected;
+
+  /// No description provided for @shopOrderNextDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine échéance : {amount} {when}'**
+  String shopOrderNextDue(String amount, String when);
+
+  /// No description provided for @shopOrderActiveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client paie ses échéances. Vous serez prévenu des paiements à vérifier.'**
+  String get shopOrderActiveMessage;
+
+  /// No description provided for @shopOrderCheckBelow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un paiement déclaré attend votre vérification, plus bas.'**
+  String get shopOrderCheckBelow;
+
+  /// No description provided for @shopOrderPaidTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande payée'**
+  String get shopOrderPaidTitle;
+
+  /// No description provided for @shopOrderPaidMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettez le produit au client, puis indiquez-le ici.'**
+  String get shopOrderPaidMessage;
+
+  /// No description provided for @shopOrderHandover.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai remis le produit'**
+  String get shopOrderHandover;
+
+  /// No description provided for @shopOrderHandoverTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit remis ?'**
+  String get shopOrderHandoverTitle;
+
+  /// No description provided for @shopOrderHandoverMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{customer} sera invité à confirmer la réception. Sans réclamation sous 7 jours, vous pourrez débloquer le paiement protégé.'**
+  String shopOrderHandoverMessage(String customer);
+
+  /// No description provided for @shopOrderHandedOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise enregistrée.'**
+  String get shopOrderHandedOver;
+
+  /// No description provided for @shopOrderWaitingConfirmationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de la confirmation du client'**
+  String get shopOrderWaitingConfirmationTitle;
+
+  /// No description provided for @shopOrderReleaseAllowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'7 jours sont passés sans réclamation : vous pouvez débloquer le paiement.'**
+  String get shopOrderReleaseAllowed;
+
+  /// No description provided for @shopOrderReleaseFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans réclamation, vous pourrez débloquer le paiement à partir du {date}.'**
+  String shopOrderReleaseFrom(String date);
+
+  /// No description provided for @shopOrderRelease.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débloquer le paiement'**
+  String get shopOrderRelease;
+
+  /// No description provided for @shopOrderReleased.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement débloqué : il est versé sur votre compte.'**
+  String get shopOrderReleased;
+
+  /// No description provided for @shopOrderDisputeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé'**
+  String get shopOrderDisputeTitle;
+
+  /// No description provided for @shopOrderDisputeMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement protégé est gelé. Contactez le client ; il lèvera le signalement une fois le problème réglé.'**
+  String get shopOrderDisputeMessage;
+
+  /// No description provided for @shopOrderDeliveredMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client a confirmé la réception.'**
+  String get shopOrderDeliveredMessage;
+
+  /// No description provided for @shopOrderClosedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette commande est close.'**
+  String get shopOrderClosedMessage;
+
+  /// No description provided for @shopOrderCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la commande'**
+  String get shopOrderCancel;
+
+  /// No description provided for @shopOrderCancelTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la commande'**
+  String get shopOrderCancelTitle;
+
+  /// No description provided for @shopOrderCancelReasonHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif communiqué au client'**
+  String get shopOrderCancelReasonHint;
+
+  /// No description provided for @shopOrderCancelHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client sera prévenu.'**
+  String get shopOrderCancelHint;
+
+  /// No description provided for @shopOrderCancelRefundHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} payés dans l’application seront remboursés au client.'**
+  String shopOrderCancelRefundHint(String amount);
+
+  /// No description provided for @shopOrderCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée.'**
+  String get shopOrderCancelled;
+
+  /// No description provided for @shopPaymentConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get shopPaymentConfirm;
+
+  /// No description provided for @shopPaymentConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} confirmés.'**
+  String shopPaymentConfirmed(String amount);
+
+  /// No description provided for @shopPaymentContest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contester'**
+  String get shopPaymentContest;
+
+  /// No description provided for @shopPaymentContestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contester ce paiement'**
+  String get shopPaymentContestTitle;
+
+  /// No description provided for @shopPaymentContestHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : rien reçu sur le compte, montant différent…'**
+  String get shopPaymentContestHint;
+
+  /// No description provided for @shopPaymentContested.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement contesté.'**
+  String get shopPaymentContested;
+
+  /// No description provided for @shopStatsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statistiques'**
+  String get shopStatsTitle;
+
+  /// No description provided for @shopStatsThisMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissé ce mois-ci'**
+  String get shopStatsThisMonth;
+
+  /// No description provided for @shopStatsVsLastMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'{delta} par rapport au mois dernier'**
+  String shopStatsVsLastMonth(String delta);
+
+  /// No description provided for @shopStatsEscrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protégé'**
+  String get shopStatsEscrow;
+
+  /// No description provided for @shopStatsPaidOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versé'**
+  String get shopStatsPaidOut;
+
+  /// No description provided for @shopStatsOutstanding.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste à encaisser'**
+  String get shopStatsOutstanding;
+
+  /// No description provided for @shopStatsToCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiements à vérifier'**
+  String get shopStatsToCheck;
+
+  /// No description provided for @shopStatsOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes en cours'**
+  String get shopStatsOrders;
+
+  /// No description provided for @shopStatsOrdersDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'{pending} en attente · {delivered} livrées'**
+  String shopStatsOrdersDetail(int pending, int delivered);
+
+  /// No description provided for @shopStatsAcceptance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes acceptées'**
+  String get shopStatsAcceptance;
+
+  /// No description provided for @shopStatsInAppShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'{share} payé dans l’app'**
+  String shopStatsInAppShare(String share);
+
+  /// No description provided for @shopStatsMonthly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissements sur 6 mois'**
+  String get shopStatsMonthly;
+
+  /// No description provided for @shopStatsChartLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissements par mois, dans l’application et hors application'**
+  String get shopStatsChartLabel;
+
+  /// No description provided for @shopStatsMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois'**
+  String get shopStatsMonth;
+
+  /// No description provided for @shopStatsTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get shopStatsTotal;
+
+  /// No description provided for @shopStatsTopProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produits qui vendent'**
+  String get shopStatsTopProducts;
+
+  /// No description provided for @shopStatsOrderCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 commande} other{{count} commandes}}'**
+  String shopStatsOrderCount(int count);
+
+  /// No description provided for @errorAmountExceedsRemaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce montant dépasse ce qu’il reste à payer.'**
+  String get errorAmountExceedsRemaining;
+
+  /// No description provided for @errorDemoDisabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les données de démonstration ne sont pas activées sur ce serveur.'**
+  String get errorDemoDisabled;
+
+  /// No description provided for @errorInvalidAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant invalide.'**
+  String get errorInvalidAmount;
+
+  /// No description provided for @errorInvalidOperator.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opérateur non pris en charge.'**
+  String get errorInvalidOperator;
+
+  /// No description provided for @errorInvalidPaymentDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'La date du paiement ne peut pas être dans le futur.'**
+  String get errorInvalidPaymentDate;
+
+  /// No description provided for @errorOpenOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des achats ou des commandes sont en cours : terminez-les ou annulez-les d’abord.'**
+  String get errorOpenOrders;
+
+  /// No description provided for @errorOrderAlreadyOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà une commande en cours pour ce produit.'**
+  String get errorOrderAlreadyOpen;
+
+  /// No description provided for @errorOrderNotActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette commande n’est pas en cours de paiement.'**
+  String get errorOrderNotActive;
+
+  /// No description provided for @errorOrderNotDisputed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun problème n’est signalé sur cette commande.'**
+  String get errorOrderNotDisputed;
+
+  /// No description provided for @errorOrderNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette commande est introuvable.'**
+  String get errorOrderNotFound;
+
+  /// No description provided for @errorOrderNotPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande n’est pas encore entièrement payée.'**
+  String get errorOrderNotPaid;
+
+  /// No description provided for @errorOrderNotPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande a déjà reçu une réponse.'**
+  String get errorOrderNotPending;
+
+  /// No description provided for @errorOwnShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas acheter dans votre propre boutique.'**
+  String get errorOwnShop;
+
+  /// No description provided for @errorPaymentDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement a été refusé par l’opérateur. Vérifiez votre solde et réessayez.'**
+  String get errorPaymentDeclined;
+
+  /// No description provided for @errorPaymentNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce paiement est introuvable.'**
+  String get errorPaymentNotFound;
+
+  /// No description provided for @errorPaymentNotPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce paiement a déjà été vérifié.'**
+  String get errorPaymentNotPending;
+
+  /// No description provided for @errorPayoutAccountMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique n’a pas encore de compte de versement.'**
+  String get errorPayoutAccountMissing;
+
+  /// No description provided for @errorProductUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce produit n’est plus en vente.'**
+  String get errorProductUnavailable;
+
+  /// No description provided for @errorProofRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une preuve de paiement.'**
+  String get errorProofRequired;
+
+  /// No description provided for @errorProviderNotConfigured.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement dans l’application n’est pas encore disponible.'**
+  String get errorProviderNotConfigured;
+
+  /// No description provided for @errorRefundIncomplete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un remboursement n’a pas abouti. L’annulation est suspendue ; réessayez dans un instant.'**
+  String get errorRefundIncomplete;
+
+  /// No description provided for @errorReleaseNotYetAllowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement ne peut pas encore être débloqué.'**
+  String get errorReleaseNotYetAllowed;
+
+  /// No description provided for @errorTooManyOpenOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez trop d’achats en cours. Terminez-en un avant d’en commencer un autre.'**
+  String get errorTooManyOpenOrders;
+
+  /// No description provided for @errorProductHasOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce produit a déjà été commandé : retirez-le de la vente plutôt que de le supprimer.'**
+  String get errorProductHasOrders;
 }
 
 class _AppLocalizationsDelegate

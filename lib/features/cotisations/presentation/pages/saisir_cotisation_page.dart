@@ -32,6 +32,7 @@ import '../../application/cotisation_controller.dart';
 import '../../application/cotisations_providers.dart';
 import '../widgets/cotisation_form.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 const _calculateur = CalculateurCotisation();
 
@@ -68,6 +69,7 @@ class SaisirCotisationPage extends ConsumerWidget {
     if (enErreur) {
       return Scaffold(
         appBar: AppBar(
+          flexibleSpace: const AuroraEnTete(),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () => context.go(AppRouter.echeancierPath),
@@ -97,6 +99,7 @@ class SaisirCotisationPage extends ConsumerWidget {
     if (adminUid == null || tontine == null || tour == null) {
       return Scaffold(
         appBar: AppBar(
+          flexibleSpace: const AuroraEnTete(),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () => context.go(AppRouter.echeancierPath),
@@ -309,6 +312,7 @@ class _Contenu extends ConsumerWidget {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
+          flexibleSpace: const AuroraEnTete(),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             tooltip: context.l10n.commonBack,

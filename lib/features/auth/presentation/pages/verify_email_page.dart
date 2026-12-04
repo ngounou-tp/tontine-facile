@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../widgets/auth_form.dart';
+import '../widgets/auth_scaffold.dart';
 import '../../../../l10n/l10n.dart';
 
 /// Écran affiché tant que l'email de l'utilisateur n'est pas vérifié
@@ -76,71 +77,28 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
     final busy = ref.watch(authControllerProvider).isLoading;
     final email = widget.email ?? context.l10n.verifyYourAddressFallback;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: Column(children: [
-                const SizedBox(height: AppSpacing.xl),
-                Container(
-                  width: 88,
-                  height: 88,
-                  decoration: BoxDecoration(
-                    color: AppColors.canvas,
-                    borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
-                  ),
-                  child: const Icon(
-                    Icons.mark_email_unread_outlined,
-                    color: AppColors.indigo,
-                    size: 44,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  context.l10n.verifyTitle,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.screenTitle,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  context.l10n.verifyBodyLink(email),
-                  textAlign: TextAlign.center,
-                  style: AppTypography.body,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                SizedBox(
-                  width: double.infinity,
-                  child: AppButton(
-                    label: context.l10n.verifyDoneSignIn,
-                    variant: AppButtonVariant.accent,
-                    onPressed: () => context.go(AppRouter.connexionPath),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                SizedBox(
-                  width: double.infinity,
-                  child: AppButton(
-                    label: _secondesAvantRenvoi > 0
-                        ? context.l10n.verifyResendIn(_secondesAvantRenvoi)
-                        : context.l10n.verifyResend,
-                    variant: AppButtonVariant.secondary,
-                    onPressed:
-                        (busy || _secondesAvantRenvoi > 0 || widget.email == null) ? null : _renvoyer,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                AppButton(
-                  label: context.l10n.commonBack,
-                  variant: AppButtonVariant.tertiary,
-                  onPressed: () => context.go(AppRouter.connexionPath),
-                ),
-              ]),
-            ),
+    return AuthScaffold(
+      titre: context.l10n.verifyTitle,
+      badge: const BadgeIcone(icone: Icons.mark_email_unread_outlined),
+      onRetour: () => context.go(AppRouter.connexionPath),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(context.l10n.verifyBodyLink(email), style: AppTypography.body),
+          const SizedBox(height: AppSpacing.xl),
+          AppButton(
+            label: context.l10n.verifyDoneSignIn,
+            onPressed: () => context.go(AppRouter.connexionPath),
           ),
-        ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: _secondesAvantRenvoi > 0
+                ? context.l10n.verifyResendIn(_secondesAvantRenvoi)
+                : context.l10n.verifyResend,
+            variant: AppButtonVariant.secondary,
+            onPressed: (busy || _secondesAvantRenvoi > 0 || widget.email == null) ? null : _renvoyer,
+          ),
+        ],
       ),
     );
   }

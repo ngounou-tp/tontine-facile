@@ -1,14 +1,15 @@
-// Tests d'intégration : les repositories Supabase du client, contre une
-// vraie API PostgREST et la base migrée (RLS, fonctions SQL, jointures).
-// Lancés par `supabase/tests/run_api_local.sh` ; ignorés sinon.
+// Tests d'intégration : les repositories Supabase du client, contre l'API du
+// projet Supabase de DÉVELOPPEMENT en ligne (RLS, fonctions SQL, jointures).
+// Lancés par `supabase/tests/run_dev.sh` ; ignorés sinon. Chaque passage crée
+// ses propres comptes jetables (Auth admin), puis tente de les supprimer.
 @Tags(['integration'])
 library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestClient;
 import 'package:tontinefacile/core/errors/app_exception.dart';
@@ -36,29 +37,65 @@ import 'package:tontinefacile/domain/services/generateur_echeancier.dart';
 import 'package:tontinefacile/domain/services/reorganisateur_tours.dart';
 import 'package:tontinefacile/domain/value_objects/regle_periodicite.dart';
 
-final _url = Platform.environment['POSTGREST_URL'];
-final _secret = Platform.environment['POSTGREST_JWT_SECRET'];
+final _url = Platform.environment['SUPABASE_URL'];
+final _cleAnon = Platform.environment['SUPABASE_ANON_KEY'];
+final _cleSecrete = Platform.environment['SUPABASE_SECRET_KEY'];
 
-const _adele = '11111111-1111-1111-1111-111111111111';
-const _bruno = '22222222-2222-2222-2222-222222222222';
-const _chantal = '33333333-3333-3333-3333-333333333333';
-const _dora = '44444444-4444-4444-4444-444444444444';
+late String _adele, _bruno, _chantal, _dora;
 
-String _b64(List<int> octets) => base64Url.encode(octets).replaceAll('=', '');
+/// Jeton d'accès de chaque compte de test, par uid.
+final _jetons = <String, String>{};
 
-/// Jeton signé comme ceux de Supabase Auth.
-String _jwt(String uid) {
-  final entete = _b64(utf8.encode(jsonEncode({'alg': 'HS256', 'typ': 'JWT'})));
-  final contenu = _b64(utf8.encode(jsonEncode({
-    'sub': uid,
-    'role': 'authenticated',
-    'exp': DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/ 1000,
-  })));
-  final signature = Hmac(sha256, utf8.encode(_secret!)).convert(utf8.encode('$entete.$contenu'));
-  return '$entete.$contenu.${_b64(signature.bytes)}';
+/// En-têtes d'une clé d'API : les anciennes clés (JWT `eyJ…`) passent aussi
+/// en `Authorization`, les nouvelles (`sb_…`) seulement en `apikey`.
+Map<String, String> _entetesCle(String cle) =>
+    {'apikey': cle, if (cle.startsWith('eyJ')) 'Authorization': 'Bearer $cle'};
+
+Future<Map<String, dynamic>> _requete(
+  String methode,
+  String chemin, {
+  required Map<String, String> entetes,
+  Object? corps,
+}) async {
+  final client = HttpClient();
+  try {
+    final requete = await client.openUrl(methode, Uri.parse('$_url$chemin'));
+    entetes.forEach(requete.headers.set);
+    requete.headers.contentType = ContentType.json;
+    if (corps != null) requete.write(jsonEncode(corps));
+    final reponse = await requete.close();
+    final texte = await reponse.transform(utf8.decoder).join();
+    if (reponse.statusCode >= 300) throw HttpException('$methode $chemin → ${reponse.statusCode} $texte');
+    final valeur = texte.isEmpty ? null : jsonDecode(texte);
+    return valeur is Map<String, dynamic> ? valeur : const {};
+  } finally {
+    client.close();
+  }
 }
 
-PostgrestClient _db(String uid) => PostgrestClient(_url!, headers: {'Authorization': 'Bearer ${_jwt(uid)}'});
+/// Crée un compte confirmé sur le projet de développement et s'y connecte.
+Future<String> _creerCompte(String prenom) async {
+  final email = 'it-${DateTime.now().microsecondsSinceEpoch}-$prenom@example.com';
+  final motDePasse = 'It-${Random.secure().nextInt(1 << 32)}-${Random.secure().nextInt(1 << 32)}';
+  final compte = await _requete(
+    'POST',
+    '/auth/v1/admin/users',
+    entetes: _entetesCle(_cleSecrete!),
+    corps: {'email': email, 'password': motDePasse, 'email_confirm': true},
+  );
+  final uid = compte['id'] as String;
+  final session = await _requete(
+    'POST',
+    '/auth/v1/token?grant_type=password',
+    entetes: _entetesCle(_cleAnon!),
+    corps: {'email': email, 'password': motDePasse},
+  );
+  _jetons[uid] = session['access_token'] as String;
+  return uid;
+}
+
+PostgrestClient _db(String uid) =>
+    PostgrestClient('$_url/rest/v1', headers: {'apikey': _cleAnon!, 'Authorization': 'Bearer ${_jetons[uid]}'});
 
 class _StockageMemoire implements StockagePreuves {
   final fichiers = <String, Uint8List>{};
@@ -92,7 +129,29 @@ Tontine _brouillon(String nom) => Tontine(
     );
 
 void main() {
-  final ignore = _url == null || _secret == null ? 'lancé par supabase/tests/run_api_local.sh' : null;
+  final ignore = _url == null || _cleAnon == null || _cleSecrete == null
+      ? 'lancé par supabase/tests/run_dev.sh (projet de développement)'
+      : null;
+
+  setUpAll(() async {
+    if (ignore != null) return;
+    _adele = await _creerCompte('adele');
+    _bruno = await _creerCompte('bruno');
+    _chantal = await _creerCompte('chantal');
+    _dora = await _creerCompte('dora');
+  });
+
+  // Ménage : un compte encore référencé (créateur d'une invitation...) peut
+  // être refusé ; il reste alors dans le projet de développement, sans gêne.
+  tearDownAll(() async {
+    for (final uid in _jetons.keys) {
+      try {
+        await _requete('DELETE', '/auth/v1/admin/users/$uid', entetes: _entetesCle(_cleSecrete!));
+      } on HttpException {
+        // voir ci-dessus
+      }
+    }
+  });
   final stockage = _StockageMemoire();
 
   test('cycle complet : création, invitation, adhésion, noms, échéancier, déclaration, validation', () async {

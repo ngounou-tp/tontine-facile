@@ -27,6 +27,7 @@ import '../../application/membres_providers.dart';
 import '../widgets/nombre_de_noms_field.dart' show formatterNombreDeNoms;
 import '../widgets/parts_editor.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 /// Liste des membres et des noms de la tontine courante, avec les actions
 /// d'ajout, d'attribution des parts et de génération de l'échéancier une
@@ -48,6 +49,7 @@ class MembresPage extends ConsumerWidget {
       child: AppScaffold(
         selectedNavIndex: 1,
         appBar: AppBar(
+          flexibleSpace: const AuroraEnTete(),
           title: Text(context.l10n.membersTitle),
           bottom: TabBar(
             tabs: [

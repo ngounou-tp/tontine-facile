@@ -6,6 +6,7 @@ import '../../app/router.dart';
 import '../state/flash_message.dart';
 import '../widgets/coming_soon_view.dart';
 import '../../l10n/l10n.dart';
+import '../widgets/aurora.dart';
 
 /// Destination temporaire pour les parcours dont l'écran métier n'est pas
 /// encore intégré. Chaque route reste navigable et sécurisée dès maintenant.
@@ -24,6 +25,7 @@ class RoutePlaceholderPage extends ConsumerWidget {
     FlashMessageListener.attach(ref, context);
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: context.l10n.commonBack,

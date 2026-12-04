@@ -1,17 +1,39 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
+import '../shared/widgets/aurora.dart';
+
+/// Palette : un bleu nuit profond pour la confiance, un indigo royal pour
+/// l'action, un safran chaud pour l'argent qui circule. Tous les gris sont
+/// teintés de bleu (une seule famille froide).
 abstract final class AppColors {
-  static const ink = Color(0xFF16255A);
-  static const slate = Color(0xFF4A4F5C);
-  static const canvas = Color(0xFFEEF0F6);
+  /// Texte principal et fonds sombres.
+  static const ink = Color(0xFF101B45);
+
+  /// Le plus profond du dégradé des écrans de marque (accueil, connexion).
+  static const inkDeep = Color(0xFF070E2B);
+  static const slate = Color(0xFF586079);
+  static const canvas = Color(0xFFF4F5FA);
   static const surface = Color(0xFFFFFFFF);
-  static const indigo = Color(0xFF2F4590);
-  static const success = Color(0xFF2F7D5D);
+
+  /// Action principale.
+  static const indigo = Color(0xFF3148C4);
+
+  /// Reflet du dégradé principal : jamais seul, jamais en texte.
+  static const indigoBright = Color(0xFF4F69E6);
+
+  /// Fond teinté d'un élément indigo (icône, sélection, aperçu).
+  static const indigoSoft = Color(0xFFEBEEFC);
+  static const success = Color(0xFF1E8A5A);
   static const warning = Color(0xFFC98A16);
-  static const accent = Color(0xFFE2A03F);
-  static const danger = Color(0xFFB5432F);
-  static const line = Color(0xFFD3D8E4);
+
+  /// Safran : l'argent, le tour gagnant, le point de la cagnotte. Avec
+  /// parcimonie — un seul élément safran par écran.
+  static const accent = Color(0xFFF2B13E);
+  static const accentSoft = Color(0xFFFDF3DE);
+  static const danger = Color(0xFFC2412D);
+  static const line = Color(0xFFE2E6F0);
 
   /// Texte posé sur un fond teinté `warning` : l'ambre de [warning] seul
   /// tombe sous 3:1 de contraste en 12 px, illisible au soleil.
@@ -20,6 +42,19 @@ abstract final class AppColors {
   /// Texte secondaire sur les cartes foncées ([ink]) : blanc à 72 %, assez
   /// lisible sans concurrencer le chiffre principal.
   static const onInkMuted = Color(0xB8FFFFFF);
+
+  /// Repères des opérateurs Mobile Money : une pastille de leur couleur aide
+  /// à reconnaître d'un coup d'œil le compte choisi. Jamais de logo, jamais
+  /// en fond d'un grand élément.
+  static const operatorMtn = Color(0xFFFFCB05);
+  static const operatorOrange = Color(0xFFFF7900);
+
+  /// Séries des graphiques d'encaissement : dans l'application / hors
+  /// application. Paire validée (bande de luminosité, séparation pour les
+  /// daltonismes) ; l'ambre est sous 3:1 sur blanc, d'où légende et
+  /// tableau des valeurs toujours affichés avec le graphique.
+  static const serieApplication = indigo;
+  static const serieHorsApplication = Color(0xFFE39A2C);
 
   /// Teintes des avatars à initiales : sourdes et assez foncées pour que les
   /// initiales restent lisibles sur leur propre fond teinté à 14 %.
@@ -33,6 +68,151 @@ abstract final class AppColors {
   ];
 }
 
+/// Dégradés de marque. Toujours sur un grand fond ou un bouton principal,
+/// jamais sur du texte.
+abstract final class AppGradients {
+  /// Fond des écrans de marque : nuit profonde vers indigo, en diagonale.
+  static const hero = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [AppColors.inkDeep, AppColors.ink, Color(0xFF1C2C7C)],
+    stops: [0, 0.5, 1],
+  );
+
+  /// Lueur safran en haut à droite : le « soleil levant » de la marque.
+  static final glowWarm = RadialGradient(
+    center: const Alignment(1.1, -1.0),
+    radius: 0.9,
+    colors: [AppColors.accent.withValues(alpha: 0.30), AppColors.accent.withValues(alpha: 0)],
+  );
+
+  /// Lueur indigo en bas à gauche, pour la profondeur.
+  static final glowCool = RadialGradient(
+    center: const Alignment(-1.0, 0.9),
+    radius: 1.0,
+    colors: [AppColors.indigoBright.withValues(alpha: 0.42), AppColors.indigoBright.withValues(alpha: 0)],
+  );
+
+  /// Bouton principal : un reflet clair en haut à gauche, comme une
+  /// lumière venue d'en haut.
+  static const primary = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [AppColors.indigoBright, AppColors.indigo],
+  );
+
+  /// Bouton safran (action principale sur fond sombre).
+  static const accent = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFF8C866), AppColors.accent],
+  );
+}
+
+/// Une nappe de couleur floue du fond animé : elle dérive autour de son
+/// [ancre] (coordonnées d'alignement, -1 → 1) sur une courbe de Lissajous.
+class AuroraNappe {
+  const AuroraNappe({
+    required this.couleur,
+    required this.ancre,
+    required this.rayon,
+    this.amplitude = 0.3,
+    this.frequenceX = 1,
+    this.frequenceY = 1,
+    this.phase = 0,
+  });
+
+  final Color couleur;
+  final Alignment ancre;
+
+  /// Rayon, en fraction du plus grand côté de la surface.
+  final double rayon;
+  final double amplitude;
+  final int frequenceX;
+  final int frequenceY;
+  final double phase;
+}
+
+class AuroraPalette {
+  const AuroraPalette({required this.base, required this.nappes, this.grainClair = 0, this.grainSombre = 0.025});
+
+  /// Dégradé de fond, du haut-gauche au bas-droit.
+  final List<Color> base;
+  final List<AuroraNappe> nappes;
+  final double grainClair;
+  final double grainSombre;
+}
+
+/// Fond animé de l'app : un dégradé vivant mais lent (un tour en
+/// [cycle]), en deux ambiances.
+abstract final class AppAurora {
+  static const cycle = Duration(seconds: 30);
+
+  /// Fond de toutes les pages : nacre froide, pervenche, lilas et champagne
+  /// — assez pâle pour que les cartes blanches et le texte restent nets.
+  static const clair = AuroraPalette(
+    base: [Color(0xFFF7F6FB), Color(0xFFEEF0F8)],
+    nappes: [
+      AuroraNappe(couleur: Color(0x8CB9C6FF), ancre: Alignment(-0.9, -0.9), rayon: 0.75, amplitude: 0.35),
+      AuroraNappe(couleur: Color(0x73DCCFF8), ancre: Alignment(0.9, -0.2), rayon: 0.7, frequenceY: 2, phase: 1.7),
+      AuroraNappe(couleur: Color(0x66FFE2B3), ancre: Alignment(0.3, 1.0), rayon: 0.7, amplitude: 0.35, frequenceX: 2, phase: 3.1),
+      AuroraNappe(couleur: Color(0x4DC8ECF0), ancre: Alignment(-0.9, 0.5), rayon: 0.55, amplitude: 0.25, phase: 4.2),
+    ],
+    grainSombre: 0.022,
+  );
+
+  /// Écrans de marque et en-têtes : nuit profonde, lueurs indigo, safran
+  /// et bleu canard qui passent lentement.
+  static const sombre = AuroraPalette(
+    base: [AppColors.inkDeep, AppColors.ink, Color(0xFF1C2C7C)],
+    nappes: [
+      AuroraNappe(couleur: Color(0x734F69E6), ancre: Alignment(-1.0, 0.9), rayon: 0.8, amplitude: 0.35),
+      AuroraNappe(couleur: Color(0x47F2B13E), ancre: Alignment(1.1, -1.0), rayon: 0.65, amplitude: 0.3, frequenceX: 2, phase: 2.2),
+      AuroraNappe(couleur: Color(0x4D1E7F93), ancre: Alignment(0.8, 0.7), rayon: 0.6, amplitude: 0.3, frequenceY: 2, phase: 4.0),
+    ],
+    grainClair: 0.035,
+    grainSombre: 0.05,
+  );
+
+  /// En-têtes : une bande étroite, où le safran virerait au gris sur le
+  /// bleu nuit ; seulement de l'indigo et du bleu canard, plus serrés.
+  static const entete = AuroraPalette(
+    base: [AppColors.inkDeep, AppColors.ink, Color(0xFF1C2C7C)],
+    nappes: [
+      AuroraNappe(couleur: Color(0x804F69E6), ancre: Alignment(-0.6, 0.0), rayon: 0.45, amplitude: 0.6),
+      AuroraNappe(couleur: Color(0x591E7F93), ancre: Alignment(0.7, 0.0), rayon: 0.4, amplitude: 0.5, frequenceX: 2, phase: 2.4),
+    ],
+    grainClair: 0.035,
+    grainSombre: 0.05,
+  );
+
+  /// Remplissage animé du bouton principal : le reflet tourne lentement.
+  static const boutonPrincipal = [AppColors.indigoBright, AppColors.indigo, Color(0xFF2A3AA6)];
+
+  /// Remplissage animé du bouton safran.
+  static const boutonSafran = [Color(0xFFF8C866), AppColors.accent, Color(0xFFE39A2C)];
+}
+
+/// Ombres teintées : une seule source de lumière, en haut. Jamais de noir
+/// pur, qui salit le blanc des cartes.
+abstract final class AppShadows {
+  /// Carte posée sur le fond clair.
+  static const soft = [
+    BoxShadow(color: Color(0x0F101B45), blurRadius: 24, offset: Offset(0, 8)),
+    BoxShadow(color: Color(0x0A101B45), blurRadius: 4, offset: Offset(0, 1)),
+  ];
+
+  /// Élément flottant sur un fond de marque (illustrations).
+  static const floating = [
+    BoxShadow(color: Color(0x5207102E), blurRadius: 40, offset: Offset(0, 20)),
+  ];
+
+  /// Halo coloré sous le bouton principal.
+  static final primary = [
+    BoxShadow(color: AppColors.indigo.withValues(alpha: 0.32), blurRadius: 18, offset: const Offset(0, 8)),
+  ];
+}
+
 abstract final class AppSpacing {
   static const xxs = 4.0;
   static const xs = 8.0;
@@ -41,8 +221,11 @@ abstract final class AppSpacing {
   static const lg = 24.0;
   static const xl = 32.0;
   static const xxl = 48.0;
-  static const cardRadius = 16.0;
-  static const controlRadius = 12.0;
+  static const cardRadius = 20.0;
+  static const controlRadius = 14.0;
+
+  /// Feuille blanche posée sur un fond de marque (haut arrondi).
+  static const sheetRadius = 32.0;
 }
 
 /// Courbes et durées de toutes les animations de l'app. Une animation d'UI
@@ -70,43 +253,57 @@ abstract final class AppMotion {
 
   /// Échelle d'un élément pressé : assez pour être senti, pas pour être vu.
   static const pressedScale = 0.97;
+
+  /// Décalage entre deux éléments d'une entrée en cascade : assez pour
+  /// guider l'œil de haut en bas, trop court pour faire attendre.
+  static const stagger = Duration(milliseconds: 45);
 }
 
 abstract final class AppTypography {
+  /// Plus Jakarta Sans (licence OFL, `assets/fonts/OFL.txt`) partout :
+  /// géométrique et chaleureuse, très lisible sur les petits Android.
+  static const famille = 'PlusJakartaSans';
+
   /// Chiffres à chasse fixe : les montants ne « dansent » pas quand ils
   /// changent et s'alignent en colonne dans les listes.
   static const _tabular = [FontFeature.tabularFigures()];
 
-  /// H1 (32px Sora Bold) : titres principaux, notamment le nom de l'app sur
-  /// les écrans d'authentification.
-  static const pageTitle = TextStyle(fontFamily: 'Sora', fontSize: 32, fontWeight: FontWeight.w600, height: 40 / 32, letterSpacing: -0.6, color: AppColors.ink);
-  static const amountXl = TextStyle(fontFamily: 'Sora', fontSize: 34, fontWeight: FontWeight.w600, height: 40 / 34, letterSpacing: -0.8, color: AppColors.ink, fontFeatures: _tabular);
-  static const screenTitle = TextStyle(fontFamily: 'Sora', fontSize: 24, fontWeight: FontWeight.w600, height: 32 / 24, letterSpacing: -0.4, color: AppColors.ink);
+  /// H1 (32 px, gras) : titres des écrans de marque (accueil, connexion).
+  static const pageTitle = TextStyle(fontFamily: famille, fontSize: 32, fontWeight: FontWeight.w700, height: 38 / 32, letterSpacing: -0.9, color: AppColors.ink);
+  static const amountXl = TextStyle(fontFamily: famille, fontSize: 34, fontWeight: FontWeight.w700, height: 40 / 34, letterSpacing: -1.0, color: AppColors.ink, fontFeatures: _tabular);
+  static const screenTitle = TextStyle(fontFamily: famille, fontSize: 24, fontWeight: FontWeight.w700, height: 30 / 24, letterSpacing: -0.6, color: AppColors.ink);
 
   /// Titre de section à l'intérieur d'un écran (« Tour en cours »,
   /// « Membres actifs ») : plus discret que [screenTitle], qui reste réservé
   /// au titre principal.
-  static const sectionTitle = TextStyle(fontFamily: 'Sora', fontSize: 18, fontWeight: FontWeight.w600, height: 24 / 18, letterSpacing: -0.2, color: AppColors.ink);
-  static const amount = TextStyle(fontFamily: 'Sora', fontSize: 20, fontWeight: FontWeight.w500, height: 28 / 20, color: AppColors.ink, fontFeatures: _tabular);
+  static const sectionTitle = TextStyle(fontFamily: famille, fontSize: 18, fontWeight: FontWeight.w700, height: 24 / 18, letterSpacing: -0.3, color: AppColors.ink);
+  static const amount = TextStyle(fontFamily: famille, fontSize: 20, fontWeight: FontWeight.w600, height: 28 / 20, color: AppColors.ink, fontFeatures: _tabular);
 
   /// Montant dans une ligne de liste : même corps que [body], chiffres
   /// tabulaires et graisse marquée pour se lire en premier.
-  static const amountInline = TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, height: 24 / 16, color: AppColors.ink, fontFeatures: _tabular);
-  static const body = TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w400, height: 24 / 16, color: AppColors.ink);
-  static const bodyStrong = TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600, height: 24 / 16, color: AppColors.ink);
-  static const secondary = TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w400, height: 20 / 14, color: AppColors.slate);
-  static const micro = TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600, height: 16 / 12, color: AppColors.slate);
+  static const amountInline = TextStyle(fontFamily: famille, fontSize: 16, fontWeight: FontWeight.w600, height: 24 / 16, color: AppColors.ink, fontFeatures: _tabular);
+  static const body = TextStyle(fontFamily: famille, fontSize: 16, fontWeight: FontWeight.w400, height: 24 / 16, color: AppColors.ink);
+
+  /// Texte d'un écran de marque, sur fond sombre.
+  static const onBrand = TextStyle(fontFamily: famille, fontSize: 16, fontWeight: FontWeight.w400, height: 24 / 16, color: AppColors.onInkMuted);
+  static const bodyStrong = TextStyle(fontFamily: famille, fontSize: 16, fontWeight: FontWeight.w600, height: 24 / 16, color: AppColors.ink);
+  static const secondary = TextStyle(fontFamily: famille, fontSize: 14, fontWeight: FontWeight.w400, height: 20 / 14, color: AppColors.slate);
+  /// Libellé d'un champ de formulaire, posé au-dessus de la saisie.
+  static const label = TextStyle(fontFamily: famille, fontSize: 14, fontWeight: FontWeight.w600, height: 20 / 14, color: AppColors.ink);
+  static const micro = TextStyle(fontFamily: famille, fontSize: 12, fontWeight: FontWeight.w600, height: 16 / 12, color: AppColors.slate);
 
   /// Sur-titre en capitales (« TOUR 3 · EN COURS ») : l'espacement élargi
   /// compense la lecture plus difficile des capitales.
-  static const overline = TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600, height: 16 / 12, letterSpacing: 0.8, color: AppColors.slate);
+  static const overline = TextStyle(fontFamily: famille, fontSize: 12, fontWeight: FontWeight.w700, height: 16 / 12, letterSpacing: 0.9, color: AppColors.slate);
 }
 
 abstract final class AppTheme {
   static ThemeData get light {
     final base = ThemeData.light(useMaterial3: true);
     return base.copyWith(
-      scaffoldBackgroundColor: AppColors.canvas,
+      // Les pages sont transparentes : le fond animé ([AuroraFond]) est posé
+      // derrière chacune par la transition de page (voir plus bas).
+      scaffoldBackgroundColor: Colors.transparent,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.indigo,
         brightness: Brightness.light,
@@ -117,8 +314,11 @@ abstract final class AppTheme {
         secondary: AppColors.accent,
         onSurface: AppColors.ink,
       ),
+      // En-tête : la nuit animée ([AuroraEnTete], posée par chaque AppBar
+      // dans `flexibleSpace`) ; ce bleu nuit n'est qu'un repli.
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.indigo,
+        backgroundColor: AppColors.ink,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         foregroundColor: AppColors.surface,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -126,7 +326,7 @@ abstract final class AppTheme {
         actionsIconTheme: IconThemeData(color: AppColors.surface),
         titleTextStyle: TextStyle(
           color: AppColors.surface,
-          fontFamily: 'Sora',
+          fontFamily: AppTypography.famille,
           fontSize: 20,
           fontWeight: FontWeight.w600,
         ),
@@ -139,12 +339,12 @@ abstract final class AppTheme {
         labelColor: AppColors.surface,
         unselectedLabelColor: Color(0xB3FFFFFF),
         indicatorColor: AppColors.accent,
-        labelStyle: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w400),
+        labelStyle: TextStyle(fontFamily: AppTypography.famille, fontSize: 14, fontWeight: FontWeight.w600),
+        unselectedLabelStyle: TextStyle(fontFamily: AppTypography.famille, fontSize: 14, fontWeight: FontWeight.w400),
       ),
-      textTheme: base.textTheme.apply(fontFamily: 'Inter').copyWith(
-        headlineMedium: const TextStyle(color: AppColors.ink, fontFamily: 'Sora', fontSize: 28, fontWeight: FontWeight.w600, height: 1.1),
-        titleLarge: const TextStyle(color: AppColors.ink, fontFamily: 'Sora', fontSize: 20, fontWeight: FontWeight.w600),
+      textTheme: base.textTheme.apply(fontFamily: AppTypography.famille).copyWith(
+        headlineMedium: const TextStyle(color: AppColors.ink, fontFamily: AppTypography.famille, fontSize: 28, fontWeight: FontWeight.w600, height: 1.1),
+        titleLarge: const TextStyle(color: AppColors.ink, fontFamily: AppTypography.famille, fontSize: 20, fontWeight: FontWeight.w600),
         bodyLarge: const TextStyle(color: AppColors.ink, fontSize: 16, height: 1.4),
         bodyMedium: const TextStyle(color: AppColors.slate, fontSize: 14, height: 1.35),
       ),
@@ -154,33 +354,37 @@ abstract final class AppTheme {
         shadowColor: Colors.transparent,
         indicatorColor: AppColors.canvas,
         labelTextStyle: WidgetStatePropertyAll(
-          const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w500),
+          const TextStyle(fontFamily: AppTypography.famille, fontSize: 12, fontWeight: FontWeight.w500),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius)),
-          textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600),
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(fontFamily: AppTypography.famille, fontSize: 16, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius)),
-          textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600),
+          shape: const StadiumBorder(),
+          side: const BorderSide(color: AppColors.line, width: 1.5),
+          textStyle: const TextStyle(fontFamily: AppTypography.famille, fontSize: 16, fontWeight: FontWeight.w700),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius)),
-          textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 15, fontWeight: FontWeight.w600),
+          foregroundColor: AppColors.indigo,
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(fontFamily: AppTypography.famille, fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.cardRadius), side: const BorderSide(color: AppColors.line)),
       ),
       // Toasts flottants, au-dessus de la barre de navigation : un SnackBar
@@ -188,7 +392,7 @@ abstract final class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.ink,
-        contentTextStyle: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.surface),
+        contentTextStyle: const TextStyle(fontFamily: AppTypography.famille, fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.surface),
         actionTextColor: AppColors.accent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius)),
         insetPadding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
@@ -213,20 +417,36 @@ abstract final class AppTheme {
       // Transition « iOS » sur iOS, transition Android moderne (glissement +
       // fondu, comme les apps Google récentes) ailleurs : la page arrive d'où
       // l'œil l'attend, au lieu d'un zoom générique.
+      //
+      // Chaque page reçoit son fond animé ici : elle reste opaque pendant la
+      // transition, et toutes partagent la même horloge (aucun saut).
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android: AuroraPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
+          TargetPlatform.iOS: AuroraPageTransitionsBuilder(CupertinoPageTransitionsBuilder()),
+          TargetPlatform.windows: AuroraPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
+          TargetPlatform.macOS: AuroraPageTransitionsBuilder(CupertinoPageTransitionsBuilder()),
+          TargetPlatform.linux: AuroraPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
+          TargetPlatform.fuchsia: AuroraPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
         },
       ),
+      // Champs « remplis » : un fond teinté sans bordure au repos, une
+      // bordure indigo nette au focus — l'œil voit tout de suite où il écrit.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        fillColor: AppColors.canvas,
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 16),
+        prefixIconColor: AppColors.slate,
+        suffixIconColor: AppColors.slate,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius), borderSide: const BorderSide(color: AppColors.line)),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius), borderSide: const BorderSide(color: AppColors.line)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius), borderSide: const BorderSide(color: AppColors.indigo, width: 2)),
-        hintStyle: const TextStyle(color: AppColors.slate, fontFamily: 'Inter', fontSize: 15),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius), borderSide: const BorderSide(color: AppColors.indigo, width: 1.6)),
+        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius), borderSide: const BorderSide(color: AppColors.danger)),
+        focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius), borderSide: const BorderSide(color: AppColors.danger, width: 1.6)),
+        hintStyle: const TextStyle(color: AppColors.slate, fontFamily: AppTypography.famille, fontSize: 15),
+        labelStyle: const TextStyle(color: AppColors.slate, fontFamily: AppTypography.famille, fontSize: 15, fontWeight: FontWeight.w500),
+        floatingLabelStyle: const TextStyle(color: AppColors.indigo, fontFamily: AppTypography.famille, fontSize: 15, fontWeight: FontWeight.w600),
+        errorStyle: const TextStyle(color: AppColors.danger, fontFamily: AppTypography.famille, fontSize: 13, fontWeight: FontWeight.w500),
       ),
     );
   }

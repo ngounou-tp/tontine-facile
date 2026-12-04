@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import 'aurora.dart';
 
 enum AppButtonVariant { primary, secondary, tertiary, destructive, accent }
 
@@ -13,11 +14,14 @@ enum AppButtonVariant { primary, secondary, tertiary, destructive, accent }
 const _tailleMinimale = Size(64, 56);
 
 class AppButton extends StatefulWidget {
-  const AppButton({super.key, required this.label, required this.onPressed, this.icon, this.variant = AppButtonVariant.primary, this.busy = false});
+  const AppButton({super.key, required this.label, required this.onPressed, this.icon, this.iconEnFin = false, this.variant = AppButtonVariant.primary, this.busy = false});
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+
+  /// Icône après le libellé (flèche « continuer ») plutôt qu'avant.
+  final bool iconEnFin;
   final AppButtonVariant variant;
   final bool busy;
 
@@ -61,7 +65,8 @@ class _AppButtonState extends State<AppButton> {
   Widget build(BuildContext context) {
     final busy = widget.busy;
     final onPressed = busy ? null : widget.onPressed;
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius));
+    // Pilule : la forme des actions, distincte des cartes et des champs.
+    const shape = StadiumBorder();
 
     // FittedBox (plutôt que Flexible/Expanded) : les boutons Material
     // calculent leur taille préférée en interrogeant la largeur intrinsèque
@@ -85,8 +90,9 @@ class _AppButtonState extends State<AppButton> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (widget.icon != null) ...[Icon(widget.icon, size: 20), const SizedBox(width: AppSpacing.xs)],
+                if (widget.icon != null && !widget.iconEnFin) ...[Icon(widget.icon, size: 20), const SizedBox(width: AppSpacing.xs)],
                 Text(widget.label),
+                if (widget.icon != null && widget.iconEnFin) ...[const SizedBox(width: AppSpacing.xs), Icon(widget.icon, size: 20)],
               ],
             ),
           ),
@@ -104,11 +110,19 @@ class _AppButtonState extends State<AppButton> {
       AppButtonVariant.primary => FilledButton(
           onPressed: onPressed,
           statesController: _etats,
+          // Le dégradé du fond suit la forme en pilule.
+          clipBehavior: Clip.antiAlias,
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.indigo,
             foregroundColor: AppColors.surface,
+            disabledForegroundColor: AppColors.surface.withValues(alpha: 0.7),
             minimumSize: _tailleMinimale,
             shape: shape,
+            backgroundBuilder: (context, etats, enfant) => FondBoutonAnime(
+              couleurs: AppAurora.boutonPrincipal,
+              desactive: etats.contains(WidgetState.disabled),
+              child: enfant,
+            ),
           ),
           child: child,
         ),
@@ -117,7 +131,10 @@ class _AppButtonState extends State<AppButton> {
           statesController: _etats,
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.indigo,
-            side: const BorderSide(color: AppColors.indigo),
+            // Fond blanc : sur le fond animé, un bouton seulement cerclé
+            // se perdrait.
+            backgroundColor: AppColors.surface,
+            side: const BorderSide(color: AppColors.line, width: 1.5),
             minimumSize: _tailleMinimale,
             shape: shape,
           ),
@@ -146,26 +163,40 @@ class _AppButtonState extends State<AppButton> {
       AppButtonVariant.accent => FilledButton(
           onPressed: onPressed,
           statesController: _etats,
+          // Le dégradé du fond suit la forme en pilule.
+          clipBehavior: Clip.antiAlias,
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.accent,
             foregroundColor: AppColors.ink,
-            // Désactivé : ambre délavé plutôt que le gris Material, pour que
+            // Désactivé : safran délavé plutôt que le gris Material, pour que
             // le bouton principal reste reconnaissable.
-            disabledBackgroundColor: AppColors.accent.withValues(alpha: 0.4),
             disabledForegroundColor: AppColors.ink.withValues(alpha: 0.5),
             minimumSize: _tailleMinimale,
             shape: shape,
+            backgroundBuilder: (context, etats, enfant) => FondBoutonAnime(
+              couleurs: AppAurora.boutonSafran,
+              desactive: etats.contains(WidgetState.disabled),
+              child: enfant,
+            ),
           ),
           child: child,
         ),
     };
 
+    // Halo teinté sous le bouton principal actif : il « flotte » au-dessus
+    // de la page, les autres variantes restent à plat.
+    final halo = widget.variant == AppButtonVariant.primary && onPressed != null;
     final reduireAnimations = MediaQuery.disableAnimationsOf(context);
     return AnimatedScale(
       scale: _enfonce && !reduireAnimations ? AppMotion.pressedScale : 1,
       duration: AppMotion.press,
       curve: AppMotion.easeOut,
-      child: button,
+      child: halo
+          ? DecoratedBox(
+              decoration: ShapeDecoration(shape: shape, shadows: AppShadows.primary),
+              child: button,
+            )
+          : button,
     );
   }
 }

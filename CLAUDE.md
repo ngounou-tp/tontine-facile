@@ -23,11 +23,17 @@ Pour tout travail sur l'interface (écran, widget, thème, animation dans `lib/`
 
 - Tests : `flutter test`
 - Analyse : `flutter analyze`
-- Base de données (pgTAP, sans Docker) : `supabase/tests/run_local.sh`
-- Repositories Supabase et Edge Functions contre PostgREST : `supabase/tests/run_api_local.sh`
+- Backend contre le projet Supabase de DÉVELOPPEMENT (pgTAP, repositories, Edge Functions) :
+  `SUPABASE_DB_URL=... SUPABASE_SECRET_KEY=... supabase/tests/run_dev.sh` — jamais contre la production
+- Déploiement : `supabase/deploy.sh dev` puis, une fois validé, `supabase/deploy.sh prod`
 - Edge Functions (Deno) : `cd supabase/functions && deno test tests/*.ts`
 
 ## Backend
 
-Supabase (Postgres + RLS) : schéma et fonctions dans `supabase/migrations/`. Toute écriture sensible passe
+Deux projets Supabase en ligne, aucune pile locale : développement (`env/dev.json`, `APP_ENV=dev`) et
+production (`env/prod.json`, `APP_ENV=prod`). Supabase (Postgres + RLS) : schéma et fonctions dans `supabase/migrations/`. Toute écriture sensible passe
 par la RLS ou une fonction SQL ; chaque nouvelle règle d'accès a son test pgTAP dans `supabase/tests/database/`.
+
+Marché : l'argent payé dans l'application ne passe que par l'Edge Function `marketplace-escrow` (séquestre,
+clé d'idempotence par paiement) ; un paiement hors application exige une preuve. Secrets du projet dev :
+`PAIEMENTS_SIMULES=true` (aucun argent réel) et `DEMO_SEED_ENABLED=true` (`seed-demo`, jamais en production).

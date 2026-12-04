@@ -25,6 +25,7 @@ import '../widgets/dashboard_stats_grid.dart';
 import '../widgets/pending_declarations_banner.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 /// Tableau de bord de l'administratrice : vue d'ensemble de sa tontine
 /// (montant distribué par tour, tour en cours, progression de la collecte,
@@ -44,6 +45,7 @@ class HomePage extends ConsumerWidget {
     return AppScaffold(
       selectedNavIndex: 0,
       appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
         title: Text(tontineAsync.value?.nom ?? AppConstants.appName),
         actions: [
           IconButton(

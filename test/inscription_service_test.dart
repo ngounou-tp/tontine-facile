@@ -91,17 +91,21 @@ void main() {
   });
 
   group('inscription', () {
-    test('sans code : compte créé et connecté', () async {
+    test('sans confirmation : compte créé, session refermée, connexion avec les identifiants', () async {
       final issue = await service.inscrire(email: 'bruno@example.com', password: 'secret1');
 
-      expect(issue, IssueInscription.connecte);
-      expect(auth.currentUser?.email, 'bruno@example.com');
+      expect(issue, IssueInscription.aConnecter);
+      expect(auth.currentUser, isNull);
+      final utilisateur = await service.connecter(email: 'bruno@example.com', password: 'secret1');
+      expect(utilisateur.email, 'bruno@example.com');
     });
 
-    test("avec un code : le compte rejoint aussitôt le groupe, qui devient l'affiché", () async {
+    test("avec un code : réclamé à la première connexion, le groupe devient l'affiché", () async {
       groupes.invitations['ABC123'] = (groupeId: 'g1', membreId: 'm-bruno', nomGroupe: 'Njangi');
 
       await service.inscrire(email: 'bruno@example.com', password: 'secret1', codeInvitation: ' abc123 ');
+      expect(preferences.codeInvitationEnAttente, 'ABC123');
+      await service.connecter(email: 'bruno@example.com', password: 'secret1');
 
       final session = await sessionOu((s) => s?.profil != null);
       expect(session!.profil!.tontineId, 'g1');

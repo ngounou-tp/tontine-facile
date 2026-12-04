@@ -1,0 +1,101 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../data/repositories/marche_repository.dart';
+import '../../../data/repositories/supabase_marche_repository.dart';
+import '../../../domain/entities/marche.dart';
+import '../../../domain/services/statistiques_boutique.dart';
+import '../../auth/application/auth_providers.dart';
+
+final marcheRepositoryProvider = Provider<MarcheRepository>((ref) {
+  return SupabaseMarcheRepository(
+    client: ref.watch(supabaseClientProvider),
+    changes: ref.watch(tableChangesProvider),
+  );
+});
+
+// ------------------------------------------------------------------ client
+
+/// Boutiques du marché ; rechargées à chaque ouverture de l'écran.
+final boutiquesMarcheProvider = FutureProvider.autoDispose<List<BoutiqueMarche>>((ref) {
+  return ref.watch(marcheRepositoryProvider).boutiques();
+});
+
+final produitsMarcheProvider = FutureProvider.autoDispose.family<List<Produit>, String>((ref, boutiqueId) {
+  return ref.watch(marcheRepositoryProvider).produits(boutiqueId);
+});
+
+/// Achats du compte connecté, en direct.
+final mesAchatsProvider = StreamProvider.autoDispose<List<Commande>>((ref) {
+  final uid = ref.watch(authStateProvider.select((etat) => etat.value?.uid));
+  if (uid == null) return const Stream.empty();
+  return ref.watch(marcheRepositoryProvider).watchMesAchats(uid);
+});
+
+/// Un achat du compte connecté ; `null` s'il n'existe pas (ou plus).
+final achatProvider = Provider.autoDispose.family<AsyncValue<Commande?>, String>((ref, commandeId) {
+  return ref.watch(mesAchatsProvider).whenData(
+        (achats) => achats.where((c) => c.id == commandeId).firstOrNull,
+      );
+});
+
+// ---------------------------------------------------------------- boutique
+
+String? _boutiqueCourante(Ref ref) => ref.watch(
+      sessionProvider.select((session) {
+        final profil = session.value?.profil;
+        return profil != null && profil.estBoutique ? profil.groupeId : null;
+      }),
+    );
+
+final produitsBoutiqueProvider = StreamProvider.autoDispose<List<Produit>>((ref) {
+  final boutiqueId = _boutiqueCourante(ref);
+  if (boutiqueId == null) return Stream.value(const []);
+  return ref.watch(marcheRepositoryProvider).watchProduitsBoutique(boutiqueId);
+});
+
+final commandesBoutiqueProvider = StreamProvider.autoDispose<List<Commande>>((ref) {
+  final boutiqueId = _boutiqueCourante(ref);
+  if (boutiqueId == null) return Stream.value(const []);
+  return ref.watch(marcheRepositoryProvider).watchCommandesBoutique(boutiqueId);
+});
+
+final commandeBoutiqueProvider = Provider.autoDispose.family<AsyncValue<Commande?>, String>((ref, commandeId) {
+  return ref.watch(commandesBoutiqueProvider).whenData(
+        (commandes) => commandes.where((c) => c.id == commandeId).firstOrNull,
+      );
+});
+
+final statistiquesBoutiqueProvider = Provider.autoDispose<AsyncValue<StatistiquesBoutique>>((ref) {
+  return ref.watch(commandesBoutiqueProvider).whenData(
+        (commandes) => StatistiquesBoutique.calculer(commandes, aujourdhui: DateTime.now()),
+      );
+});
+
+final boutiquePublieeProvider = FutureProvider.autoDispose<bool>((ref) async {
+  final boutiqueId = _boutiqueCourante(ref);
+  if (boutiqueId == null) return false;
+  return ref.watch(marcheRepositoryProvider).estPubliee(boutiqueId);
+});
+
+// ----------------------------------------------------------------- actions
+
+/// Action en cours sur le marché (demande, paiement, validation...) : les
+/// écrans le suivent pour désactiver leurs boutons pendant la requête.
+final actionMarcheProvider = AsyncNotifierProvider<ActionMarcheController, void>(ActionMarcheController.new);
+
+class ActionMarcheController extends AsyncNotifier<void> {
+  @override
+  Future<void> build() async {}
+
+  Future<T> executer<T>(Future<T> Function(MarcheRepository depot) action) async {
+    state = const AsyncLoading();
+    try {
+      final resultat = await action(ref.read(marcheRepositoryProvider));
+      state = const AsyncData(null);
+      return resultat;
+    } catch (erreur, pile) {
+      state = AsyncError(erreur, pile);
+      rethrow;
+    }
+  }
+}

@@ -14,6 +14,7 @@ import '../../../tontine/application/tontine_providers.dart';
 import '../../application/membres_controller.dart';
 import '../widgets/membre_form.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 import '../widgets/nombre_de_noms_field.dart' show formatterNombreDeNoms;
 
 /// Ajoute un nouveau membre (placeholder, sans compte) et lui génère aussitôt
@@ -74,6 +75,7 @@ class _AjouterMembrePageState extends ConsumerState<AjouterMembrePage> {
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: context.l10n.commonBack,

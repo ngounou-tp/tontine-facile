@@ -13,6 +13,7 @@ import '../../../../domain/enums/mode_parts.dart';
 import '../../../../domain/enums/regle_penalite.dart';
 import '../../../../domain/value_objects/regle_periodicite.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/step_header.dart';
 import '../../../../shared/state/flash_message.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
@@ -23,6 +24,7 @@ import '../widgets/periodicite_field.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 List<String> _titresEtapes(AppLocalizations l10n) => [
       l10n.createStepGroup,
@@ -204,6 +206,7 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: _etape > 0 ? l10n.createPreviousStep : l10n.commonBack,
@@ -224,34 +227,11 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.createStepOf(_etape + 1, _nombreEtapes),
-                    style: AppTypography.micro.copyWith(color: AppColors.slate),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(_titresEtapes(l10n)[_etape], style: AppTypography.screenTitle),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: List.generate(
-                      _nombreEtapes,
-                      (index) => Expanded(
-                        child: Container(
-                          margin: EdgeInsets.only(right: index < _nombreEtapes - 1 ? AppSpacing.xs : 0),
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: index <= _etape ? AppColors.indigo : AppColors.surface,
-                            border: Border.all(color: AppColors.line),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+              child: StepHeader(
+                etape: _etape,
+                total: _nombreEtapes,
+                titre: _titresEtapes(l10n)[_etape],
               ),
             ),
             Expanded(
@@ -320,7 +300,7 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.fieldGroupName, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(l10n.fieldGroupName, style: AppTypography.label),
         const SizedBox(height: AppSpacing.xs),
         TextFormField(
           controller: _nomGroupe,
@@ -328,7 +308,7 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
           decoration: InputDecoration(hintText: l10n.fieldGroupNameHint),
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(l10n.fieldYourFullName, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(l10n.fieldYourFullName, style: AppTypography.label),
         const SizedBox(height: AppSpacing.xs),
         TextFormField(
           controller: _nomAdmin,
@@ -336,7 +316,7 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
           decoration: InputDecoration(hintText: l10n.fieldFullNameHint),
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(l10n.fieldAmountPerName, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(l10n.fieldAmountPerName, style: AppTypography.label),
         const SizedBox(height: AppSpacing.xs),
         TextFormField(
           controller: _montant,
@@ -347,7 +327,7 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(l10n.fieldNamesCount, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(l10n.fieldNamesCount, style: AppTypography.label),
         const SizedBox(height: AppSpacing.xs),
         TextFormField(
           controller: _nombreDeNoms,
@@ -360,7 +340,7 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
           style: AppTypography.secondary,
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(l10n.fieldFirstDueDate, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(l10n.fieldFirstDueDate, style: AppTypography.label),
         const SizedBox(height: AppSpacing.xs),
         InkWell(
           borderRadius: BorderRadius.circular(AppSpacing.controlRadius),

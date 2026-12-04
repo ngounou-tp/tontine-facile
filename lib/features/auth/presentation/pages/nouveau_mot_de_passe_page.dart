@@ -9,7 +9,7 @@ import '../../../../shared/state/flash_message.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../application/auth_controller.dart';
 import '../widgets/auth_form.dart' show messageErreurAuth;
-import '../widgets/auth_header.dart';
+import '../widgets/auth_scaffold.dart';
 
 /// Ouvert par le lien de réinitialisation reçu par email : la session est
 /// temporaire tant qu'un nouveau mot de passe n'a pas été choisi.
@@ -57,55 +57,39 @@ class _NouveauMotDePassePageState extends ConsumerState<NouveauMotDePassePage> {
       tooltip: l10n.authTogglePasswordVisibility,
     );
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const AuthHeader(),
-                    const SizedBox(height: AppSpacing.xl),
-                    Text(l10n.newPasswordTitle, style: AppTypography.screenTitle),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(l10n.authPasswordLabel, style: AppTypography.bodyStrong),
-                    const SizedBox(height: AppSpacing.xs),
-                    TextFormField(
-                      controller: _motDePasse,
-                      obscureText: _masque,
-                      autofillHints: const [AutofillHints.newPassword],
-                      validator: (valeur) =>
-                          (valeur?.length ?? 0) < 6 ? l10n.authPasswordTooShort : null,
-                      decoration: InputDecoration(suffixIcon: bascule),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(l10n.authConfirmPasswordLabel, style: AppTypography.bodyStrong),
-                    const SizedBox(height: AppSpacing.xs),
-                    TextFormField(
-                      controller: _confirmation,
-                      obscureText: _masque,
-                      autofillHints: const [AutofillHints.newPassword],
-                      onFieldSubmitted: (_) => busy ? null : _enregistrer(),
-                      validator: (valeur) =>
-                          valeur != _motDePasse.text ? l10n.authPasswordsDoNotMatch : null,
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    AppButton(
-                      label: l10n.newPasswordSubmit,
-                      variant: AppButtonVariant.accent,
-                      busy: busy,
-                      onPressed: busy ? null : _enregistrer,
-                    ),
-                  ],
-                ),
-              ),
+    return AuthScaffold(
+      titre: l10n.newPasswordTitle,
+      badge: const BadgeIcone(icone: Icons.key_rounded, pointSafran: false),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              controller: _motDePasse,
+              obscureText: _masque,
+              autofocus: true,
+              autofillHints: const [AutofillHints.newPassword],
+              textInputAction: TextInputAction.next,
+              validator: (valeur) => (valeur?.length ?? 0) < 6 ? l10n.authPasswordTooShort : null,
+              decoration: InputDecoration(labelText: l10n.authPasswordLabel, prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20), suffixIcon: bascule),
             ),
-          ),
+            const SizedBox(height: AppSpacing.sm),
+            TextFormField(
+              controller: _confirmation,
+              obscureText: _masque,
+              autofillHints: const [AutofillHints.newPassword],
+              onFieldSubmitted: (_) => busy ? null : _enregistrer(),
+              validator: (valeur) => valeur != _motDePasse.text ? l10n.authPasswordsDoNotMatch : null,
+              decoration: InputDecoration(labelText: l10n.authConfirmPasswordLabel, prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20)),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            AppButton(
+              label: l10n.newPasswordSubmit,
+              busy: busy,
+              onPressed: busy ? null : _enregistrer,
+            ),
+          ],
         ),
       ),
     );

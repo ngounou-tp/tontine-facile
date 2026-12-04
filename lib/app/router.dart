@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../domain/entities/session.dart';
 import '../domain/entities/tontine.dart';
+import '../features/auth/application/auth_controller.dart';
 import '../features/auth/application/auth_providers.dart';
 import '../features/auth/presentation/pages/choix_parcours_page.dart';
 import '../features/auth/presentation/pages/connexion_page.dart';
@@ -12,6 +13,9 @@ import '../features/auth/presentation/pages/inscription_page.dart';
 import '../features/auth/presentation/pages/nouveau_mot_de_passe_page.dart';
 import '../features/auth/presentation/pages/rejoindre_tontine_page.dart';
 import '../features/auth/presentation/pages/verify_email_page.dart';
+import '../features/boutique/presentation/pages/boutique_home_page.dart';
+import '../features/boutique/presentation/pages/creer_boutique_page.dart';
+import '../features/boutique/presentation/pages/versement_page.dart';
 import '../features/cotisations/presentation/pages/declarations_en_attente_page.dart';
 import '../features/cotisations/presentation/pages/detail_declaration_page.dart';
 import '../features/cotisations/presentation/pages/saisir_cotisation_page.dart';
@@ -25,6 +29,17 @@ import '../features/membres/presentation/pages/membres_page.dart';
 import '../features/onboarding/application/onboarding_provider.dart';
 import '../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../features/groupes/presentation/pages/mes_groupes_page.dart';
+import '../features/marche/presentation/pages/achat_page.dart';
+import '../features/marche/presentation/pages/boutique_marche_page.dart';
+import '../features/marche/presentation/pages/commande_boutique_page.dart';
+import '../features/marche/presentation/pages/commandes_boutique_page.dart';
+import '../features/marche/presentation/pages/demande_achat_page.dart';
+import '../features/marche/presentation/pages/marche_page.dart';
+import '../features/marche/presentation/pages/mes_achats_page.dart';
+import '../features/marche/presentation/pages/payer_achat_page.dart';
+import '../features/marche/presentation/pages/produit_form_page.dart';
+import '../features/marche/presentation/pages/produits_boutique_page.dart';
+import '../features/marche/presentation/pages/statistiques_boutique_page.dart';
 import '../features/tontine/presentation/pages/creer_tontine_page.dart';
 import '../features/tontine/presentation/pages/home_page.dart';
 import '../features/tontine/presentation/pages/modifier_tontine_page.dart';
@@ -54,6 +69,9 @@ abstract final class AppRouter {
   static const verifyEmailPath = '/verifier-email';
   static const choixPath = '/bienvenue';
   static const creerTontinePath = '/creer-tontine';
+  static const creerBoutiquePath = '/creer-boutique';
+  static const boutiquePath = '/boutique';
+  static const versementPath = '$boutiquePath/versement';
   static const accueilPath = '/accueil';
   static const espaceMembrePath = '/espace-membre';
   static const membresPath = '/membres';
@@ -63,6 +81,23 @@ abstract final class AppRouter {
   static const declarationsPath = '/declarations';
   static const groupesPath = '/groupes';
   static const nouveauMotDePassePath = '/nouveau-mot-de-passe';
+
+  // Marché : ouvert à tout compte connecté, avec ou sans groupe.
+  static const marchePath = '/marche';
+  static String boutiqueMarchePath(String boutiqueId) => '$marchePath/boutiques/$boutiqueId';
+  static String demandeAchatPath(String boutiqueId, String produitId) =>
+      '${boutiqueMarchePath(boutiqueId)}/produits/$produitId';
+  static const achatsPath = '/achats';
+  static String achatPath(String commandeId) => '$achatsPath/$commandeId';
+  static String payerAchatPath(String commandeId) => '${achatPath(commandeId)}/payer';
+
+  // Vente à crédit, côté boutique (bureau seulement).
+  static const produitsBoutiquePath = '$boutiquePath/produits';
+  static const nouveauProduitPath = '$produitsBoutiquePath/nouveau';
+  static String produitPath(String produitId) => '$produitsBoutiquePath/$produitId';
+  static const commandesBoutiquePath = '$boutiquePath/commandes';
+  static String commandeBoutiquePath(String commandeId) => '$commandesBoutiquePath/$commandeId';
+  static const statistiquesBoutiquePath = '$boutiquePath/statistiques';
 
   static final routes = <RouteBase>[
     GoRoute(
@@ -77,7 +112,7 @@ abstract final class AppRouter {
     GoRoute(
       path: connexionPath,
       name: 'connexion',
-      builder: (_, _) => const ConnexionPage(),
+      builder: (_, state) => ConnexionPage(email: state.extra as String?),
     ),
     GoRoute(
       path: inscriptionPath,
@@ -103,6 +138,84 @@ abstract final class AppRouter {
       path: creerTontinePath,
       name: 'creer-tontine',
       builder: (_, _) => const CreerTontinePage(),
+    ),
+    GoRoute(
+      path: creerBoutiquePath,
+      name: 'creer-boutique',
+      builder: (_, _) => const CreerBoutiquePage(),
+    ),
+    GoRoute(
+      path: boutiquePath,
+      name: 'boutique',
+      builder: (_, _) => const BoutiqueHomePage(),
+    ),
+    GoRoute(
+      path: versementPath,
+      name: 'versement',
+      builder: (_, _) => const VersementPage(),
+    ),
+    GoRoute(
+      path: produitsBoutiquePath,
+      name: 'produits-boutique',
+      builder: (_, _) => const ProduitsBoutiquePage(),
+    ),
+    GoRoute(
+      path: nouveauProduitPath,
+      name: 'nouveau-produit',
+      builder: (_, _) => const ProduitFormPage(),
+    ),
+    GoRoute(
+      path: '$produitsBoutiquePath/:produitId',
+      name: 'produit',
+      builder: (_, state) => ProduitFormPage(produitId: state.pathParameters['produitId']),
+    ),
+    GoRoute(
+      path: commandesBoutiquePath,
+      name: 'commandes-boutique',
+      builder: (_, _) => const CommandesBoutiquePage(),
+    ),
+    GoRoute(
+      path: '$commandesBoutiquePath/:commandeId',
+      name: 'commande-boutique',
+      builder: (_, state) => CommandeBoutiquePage(commandeId: state.pathParameters['commandeId']!),
+    ),
+    GoRoute(
+      path: statistiquesBoutiquePath,
+      name: 'statistiques-boutique',
+      builder: (_, _) => const StatistiquesBoutiquePage(),
+    ),
+    GoRoute(
+      path: marchePath,
+      name: 'marche',
+      builder: (_, _) => const MarchePage(),
+    ),
+    GoRoute(
+      path: '$marchePath/boutiques/:boutiqueId',
+      name: 'boutique-marche',
+      builder: (_, state) => BoutiqueMarchePage(boutiqueId: state.pathParameters['boutiqueId']!),
+    ),
+    GoRoute(
+      path: '$marchePath/boutiques/:boutiqueId/produits/:produitId',
+      name: 'demande-achat',
+      builder: (_, state) => DemandeAchatPage(
+        boutiqueId: state.pathParameters['boutiqueId']!,
+        produitId: state.pathParameters['produitId']!,
+      ),
+    ),
+    GoRoute(
+      path: achatsPath,
+      name: 'achats',
+      builder: (_, _) => const MesAchatsPage(),
+    ),
+    GoRoute(
+      path: '$achatsPath/:commandeId',
+      name: 'achat',
+      builder: (_, state) => AchatPage(commandeId: state.pathParameters['commandeId']!),
+    ),
+    GoRoute(
+      path: '$achatsPath/:commandeId/payer',
+      name: 'payer-achat',
+      builder: (_, state) => PayerAchatPage(commandeId: state.pathParameters['commandeId']!),
     ),
     GoRoute(
       path: nouveauMotDePassePath,
@@ -209,9 +322,18 @@ abstract final class AppRouter {
           : connexionPath;
     }
 
+    // Inscription en cours : la session brièvement ouverte par la création
+    // du compte (sans confirmation d'e-mail) est aussitôt refermée ; on
+    // reste sur l'écran plutôt que d'y faire clignoter « Bienvenue ».
+    if (location == inscriptionPath && ref.read(authControllerProvider).isLoading) return null;
+
     // Session ouverte par un lien de réinitialisation : choisir le nouveau
     // mot de passe, quel que soit l'état des groupes.
     if (location == nouveauMotDePassePath) return null;
+
+    // Marché et achats : accessibles à tout compte, qu'il gère une tontine,
+    // une boutique ou rien du tout (acheteur seulement).
+    if (_estMarche(location)) return null;
 
     // Aucun groupe encore : créer une tontine ou en rejoindre une.
     final profil = session.profil;
@@ -221,8 +343,23 @@ abstract final class AppRouter {
 
     // Avec au moins un groupe, on peut toujours en créer ou en rejoindre
     // un autre, et passer de l'un à l'autre.
-    if (location == groupesPath || location == creerTontinePath || location == rejoindrePath) {
+    if (location == groupesPath ||
+        location == creerTontinePath ||
+        location == creerBoutiquePath ||
+        location == rejoindrePath) {
       return null;
+    }
+
+    // Boutique : ses propres écrans, aucun écran de tontine. Le compte de
+    // versement n'est modifiable que par le propriétaire (le serveur le
+    // refuse aussi).
+    final dansBoutique = location == boutiquePath || location.startsWith('$boutiquePath/');
+    if (profil.estBoutique) {
+      if (location == versementPath && !profil.estProprietaire) return boutiquePath;
+      // Catalogue, commandes et chiffres : réservés au bureau de la
+      // boutique (le serveur le refuse aussi, RLS).
+      if (_estGestionBoutique(location) && !profil.estGestionnaire) return boutiquePath;
+      return dansBoutique ? null : boutiquePath;
     }
 
     final tontineState = ref.read(currentTontineProvider);
@@ -233,7 +370,7 @@ abstract final class AppRouter {
 
     final accueil = profil.estGestionnaire ? accueilPath : espaceMembrePath;
     if (_isPublic(location) || location == choixPath || location == rootPath ||
-        location == verifyEmailPath) {
+        location == verifyEmailPath || dansBoutique) {
       return accueil;
     }
 
@@ -258,9 +395,19 @@ abstract final class AppRouter {
   static bool _isPublic(String location) =>
       location == connexionPath || location == inscriptionPath || location == onboardingPath;
 
+  static bool _estMarche(String location) =>
+      location == marchePath ||
+      location.startsWith('$marchePath/') ||
+      location == achatsPath ||
+      location.startsWith('$achatsPath/');
+
+  static bool _estGestionBoutique(String location) => [produitsBoutiquePath, commandesBoutiquePath, statistiquesBoutiquePath]
+      .any((racine) => location == racine || location.startsWith('$racine/'));
+
   static bool _isNoProfileDestination(String location) =>
       location == rejoindrePath ||
       location == creerTontinePath ||
+      location == creerBoutiquePath ||
       location == choixPath;
 
   // `$reglagesPath/tontine` et `$cotisationsPath/` n'y figurent pas :

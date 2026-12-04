@@ -31,6 +31,7 @@ import '../../../tontine/application/tontine_providers.dart';
 import '../../application/cotisations_providers.dart';
 import '../../application/declaration_controller.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 /// Détail d'une déclaration de paiement, avec preuve. Les actions de
 /// traitement (validation ou refus) ne sont visibles que pour
@@ -118,6 +119,7 @@ class DetailDeclarationPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: context.l10n.commonBack,

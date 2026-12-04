@@ -58,7 +58,12 @@
   "authPasswordsDoNotMatch": "Les mots de passe ne correspondent pas.",
   "authInvalidEmail": "Saisissez une adresse e-mail valide.",
   "authPasswordTooShort": "Le mot de passe doit contenir au moins 6 caractères.",
-  "authTagline": "Le registre de votre tontine, toujours à jour",
+  "authEmailHint": "nom@exemple.com",
+  "loginTitle": "Bon retour parmi nous",
+  "loginSubtitle": "Connectez-vous pour retrouver vos tontines et vos boutiques.",
+  "loginNoAccount": "Pas encore de compte ?",
+  "signupSubtitle": "Un e-mail et un mot de passe suffisent. Vous créerez ou rejoindrez un groupe juste après.",
+  "signupAccountCreated": "Compte créé. Connectez-vous avec votre e-mail et votre mot de passe.",
   "loginEnterEmailForReset": "Saisissez votre e-mail pour recevoir le lien de réinitialisation.",
   "loginResetLinkSent": "Un lien de réinitialisation a été envoyé à votre adresse e-mail.",
   "loginSubmit": "Se connecter",
@@ -79,9 +84,9 @@
   },
   "welcomeSubtitle": "Comment souhaitez-vous commencer ?",
   "welcomeCreateTitle": "Créer une tontine",
-  "welcomeCreateDescription": "Démarrez un nouveau groupe, invitez vos membres et suivez les cotisations dès aujourd'hui.",
+  "welcomeCreateDescription": "Créez le groupe, invitez les membres, suivez chaque cotisation.",
   "welcomeJoinTitle": "Rejoindre une tontine",
-  "welcomeJoinDescription": "Vous avez reçu un code de votre trésorier ? Rejoignez son groupe en quelques secondes.",
+  "welcomeJoinDescription": "Un code reçu de votre trésorier ? Rejoignez son groupe.",
   "commonSignOut": "Se déconnecter",
   "joinEnterSixChars": "Saisissez les 6 caractères du code d’invitation.",
   "joinSuccess": "Vous avez rejoint la tontine.",
@@ -989,5 +994,698 @@
   "settingsDeleteAccountTitle": "Supprimer votre compte ?",
   "settingsDeleteAccountMessage": "Votre compte et vos coordonnées seront effacés. Les cotisations et l'historique restent dans vos groupes, sans votre nom de compte, pour ne pas fausser les comptes des autres membres. Un groupe dont vous êtes le seul membre sera supprimé. Cette action est irréversible.",
   "settingsDeleteAccountConfirm": "Supprimer définitivement",
-  "errorTransferOwnershipRequired": "Vous êtes le seul propriétaire d'un groupe : nommez d'abord un autre propriétaire avant de supprimer votre compte."
+  "errorTransferOwnershipRequired": "Vous êtes le seul propriétaire d'un groupe : nommez d'abord un autre propriétaire avant de supprimer votre compte.",
+  "errorInvalidPhone": "Ce numéro n'est pas un numéro mobile camerounais valide.",
+  "errorNotAShop": "Ce groupe n'est pas une boutique.",
+  "commonEdit": "Modifier",
+  "groupTypeTontine": "Tontine",
+  "groupTypeSavings": "Caisse",
+  "groupTypeShop": "Boutique",
+  "groupsCreateSection": "Créer ou rejoindre",
+  "groupsOpenShop": "Ouvrir une boutique",
+  "welcomeShopTitle": "Ouvrir ma boutique",
+  "welcomeShopDescription": "Vendez en paiements échelonnés, encaissez sur Mobile Money.",
+  "categoryAppliances": "Électroménager",
+  "categoryPhones": "Téléphonie",
+  "categoryFashion": "Mode & beauté",
+  "categoryHome": "Maison",
+  "categoryFood": "Alimentation",
+  "categoryBuilding": "Matériaux",
+  "categoryServices": "Services",
+  "categoryOther": "Autre",
+  "operatorMtn": "MTN MoMo",
+  "operatorOrange": "Orange Money",
+  "shopCreateTitle": "Ouvrir ma boutique",
+  "shopStepIdentity": "Votre boutique",
+  "shopStepIdentitySubtitle": "Son nom et ce que vous vendez : c'est ce que vos clients verront.",
+  "shopStepContact": "Où vous trouver",
+  "shopStepContactSubtitle": "Vos clients sauront où vous êtes et qui appeler.",
+  "shopStepPayout": "Recevoir l'argent",
+  "shopStepPayoutSubtitle": "Le compte Mobile Money où arrivent les paiements de vos clients.",
+  "shopStepReview": "Tout est prêt ?",
+  "shopStepReviewSubtitle": "Vérifiez avant d'ouvrir. Tout reste modifiable ensuite.",
+  "shopFieldName": "Nom de la boutique",
+  "shopFieldNameHint": "Ex. Électro Akwa",
+  "shopFieldCategory": "Ce que vous vendez",
+  "shopFieldTown": "Ville",
+  "shopFieldTownHint": "Ex. Douala",
+  "shopFieldContactPhone": "Téléphone de la boutique",
+  "shopFieldContactPhoneHelp": "Le numéro que vos clients peuvent appeler.",
+  "shopFieldDescription": "Description (facultatif)",
+  "shopFieldDescriptionHint": "Ex. Téléviseurs et réfrigérateurs, livraison dans tout Douala.",
+  "shopFieldOperator": "Opérateur",
+  "shopFieldPayoutPhone": "Numéro Mobile Money",
+  "shopFieldHolder": "Nom du titulaire",
+  "shopFieldHolderHelp": "Tel qu'enregistré chez l'opérateur : vos clients le voient au moment de payer.",
+  "shopUseContactPhone": "Utiliser le numéro de la boutique",
+  "shopOperatorDetected": "{operator} reconnu d'après le numéro",
+  "@shopOperatorDetected": {
+    "placeholders": {
+      "operator": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPayoutSkip": "Ajouter plus tard",
+  "shopPayoutSkipHint": "Sans compte de versement, vos clients ne pourront pas encore payer en ligne.",
+  "shopPayoutSecurity": "Seul le propriétaire de la boutique peut modifier ce compte.",
+  "shopReviewPayoutLater": "À ajouter plus tard",
+  "shopSubmit": "Ouvrir ma boutique",
+  "shopErrorName": "Donnez un nom d'au moins 2 lettres.",
+  "shopErrorCategory": "Choisissez ce que vous vendez.",
+  "shopErrorTown": "Indiquez votre ville.",
+  "shopErrorPhone": "9 chiffres commençant par 6, par exemple 677 12 34 56.",
+  "shopErrorHolder": "Indiquez le nom du titulaire.",
+  "shopErrorOperator": "Choisissez l'opérateur.",
+  "shopSuccessTitle": "Votre boutique est ouverte",
+  "shopSuccessMessage": "{name} est prête. Encore quelques pas et vos premiers clients pourront payer.",
+  "@shopSuccessMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shopSuccessCta": "Aller à ma boutique",
+  "shopHomeFirstSteps": "Premiers pas",
+  "shopHomeProgress": "{done} sur {total}",
+  "@shopHomeProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shopTaskOpened": "Boutique ouverte",
+  "shopTaskOpenedDescription": "Votre vitrine existe : nom, ville et contact.",
+  "shopTaskPayout": "Ajouter le compte de versement",
+  "shopTaskPayoutDescription": "Pour recevoir les paiements Mobile Money.",
+  "shopTaskProducts": "Ajouter vos produits",
+  "shopTaskProductsDescription": "Avec leur prix et leur plan de paiement.",
+  "shopTaskCustomers": "Inviter vos premiers clients",
+  "shopTaskCustomersDescription": "Ils suivront leurs paiements depuis leur téléphone.",
+  "shopHomePayoutSection": "Encaissement",
+  "shopHomePayoutMissing": "Aucun compte de versement",
+  "shopHomePayoutMissingOwner": "Ajoutez-le pour que vos clients puissent payer.",
+  "shopHomePayoutMissingOther": "Le propriétaire doit l'ajouter.",
+  "shopHomePayoutAdd": "Ajouter le compte",
+  "shopHomeAboutSection": "La boutique",
+  "shopHomeContact": "Contact",
+  "shopHomeNotFound": "Cette boutique n'est plus accessible.",
+  "payoutTitle": "Compte de versement",
+  "payoutSubtitle": "Les paiements de vos clients arrivent sur ce compte.",
+  "payoutSave": "Enregistrer le compte",
+  "payoutSaved": "Compte de versement enregistré.",
+  "commonCopyNumber": "Copier le numéro",
+  "commonNumberCopied": "Numéro copié.",
+  "commonDelete": "Supprimer",
+  "commonLess": "Moins",
+  "commonMore": "Plus",
+  "reasonRequired": "Indiquez un motif.",
+  "demoTitle": "Données de démonstration",
+  "demoDescription": "Projet de développement : crée des tontines, des boutiques, des produits, des achats et des paiements fictifs autour de votre compte pour essayer chaque écran.",
+  "demoMenu": "Démonstration",
+  "demoLoad": "Charger les données de démo",
+  "demoLoadMessage": "Les données de démonstration existantes seront remplacées. Vos propres groupes ne sont pas touchés.",
+  "demoLoadConfirm": "Charger",
+  "demoLoaded": "Données de démonstration prêtes.",
+  "welcomeBuyTitle": "Acheter à crédit",
+  "welcomeBuyDescription": "Choisissez un produit dans une boutique et payez-le petit à petit.",
+  "groupsMarketSection": "Acheter",
+  "groupsExploreMarket": "Explorer le marché",
+  "marketTitle": "Marché",
+  "marketHeadline": "Achetez maintenant, payez petit à petit",
+  "marketSubtitle": "Des boutiques qui vendent à crédit, avec un plan de paiement clair.",
+  "marketSearchHint": "Boutique, ville…",
+  "marketAllCategories": "Tout",
+  "marketEmpty": "Aucune boutique ne vend encore à crédit.",
+  "marketNoResult": "Aucune boutique ne correspond à votre recherche.",
+  "marketShopSummary": "{count, plural, =1{1 produit} other{{count} produits}} · dès {minPrice}",
+  "@marketShopSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minPrice": {
+        "type": "String"
+      }
+    }
+  },
+  "marketProductsSection": "{count, plural, =1{1 produit} other{{count} produits}}",
+  "@marketProductsSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marketNoProducts": "Cette boutique n’a aucun produit en vente pour le moment.",
+  "marketBuyOnCredit": "Acheter à crédit",
+  "escrowTitle": "Paiement protégé",
+  "escrowExplanation": "Payé dans l’application, votre argent est retenu jusqu’à ce que vous confirmiez avoir reçu le produit. En cas d’annulation, il vous est remboursé.",
+  "paymentModeApp": "Dans l’application",
+  "paymentModeOffApp": "Directement à la boutique",
+  "periodicityWeekly": "Chaque semaine",
+  "periodicityMonthly": "Chaque mois",
+  "planWeekly": "{count, plural, =1{1 paiement de {amount}} other{{count} semaines × {amount}}}",
+  "@planWeekly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planMonthly": "{count, plural, =1{1 paiement de {amount}} other{{count} mois × {amount}}}",
+  "@planMonthly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStatusPending": "En attente",
+  "orderStatusRejected": "Refusée",
+  "orderStatusCancelled": "Annulée",
+  "orderStatusActive": "En cours",
+  "orderStatusPaid": "Payée",
+  "orderStatusDelivered": "Livrée",
+  "orderStatusDisputed": "Problème signalé",
+  "paymentStatusPending": "À vérifier",
+  "paymentStatusConfirmed": "Confirmé",
+  "paymentStatusContested": "Contesté",
+  "paymentStatusEscrow": "Protégé",
+  "paymentStatusReleased": "Versé",
+  "paymentStatusRefunded": "Remboursé",
+  "purchaseRequestTitle": "Demande d’achat",
+  "purchaseSchedulePreview": "Votre plan de paiement",
+  "purchaseInstallmentNumber": "Échéance {number}",
+  "@purchaseInstallmentNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "purchaseInstallmentPartial": "{amount} déjà payés",
+  "@purchaseInstallmentPartial": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseFirstDueOnAcceptance": "À l’acceptation",
+  "purchaseMoreInstallments": "{count, plural, =1{+ 1 autre échéance} other{+ {count} autres échéances}}",
+  "@purchaseMoreInstallments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchaseHowItWorks": "Comment ça marche",
+  "purchaseStepAccept": "La boutique accepte votre demande.",
+  "purchaseStepPay": "Vous payez les échéances, dans l’application ou à la boutique.",
+  "purchaseStepReceive": "Une fois tout payé, vous récupérez le produit et confirmez la réception.",
+  "purchaseYourDetails": "Vos coordonnées",
+  "purchaseFullName": "Nom complet",
+  "purchaseNameRequired": "Indiquez votre nom (2 caractères au moins).",
+  "purchasePhone": "Téléphone",
+  "purchasePhoneHelp": "La boutique vous appellera à ce numéro.",
+  "purchaseMessage": "Message à la boutique (facultatif)",
+  "purchaseMessageHint": "Couleur, taille, date de retrait souhaitée…",
+  "purchaseSendRequest": "Envoyer la demande",
+  "purchaseNoChargeYet": "Rien n’est débité maintenant : vous payez après l’acceptation.",
+  "purchaseRequestSent": "Demande envoyée à la boutique.",
+  "purchasesTitle": "Mes achats",
+  "purchasesEmptyTitle": "Aucun achat pour l’instant",
+  "purchasesEmpty": "Trouvez un produit sur le marché et payez-le en plusieurs fois.",
+  "purchasesExplore": "Explorer le marché",
+  "purchasesToPay": "À payer",
+  "purchasesWaiting": "En attente",
+  "purchasesDone": "Terminés",
+  "purchasesLeftToPay": "Reste à payer",
+  "purchasesNextDue": "Prochaine échéance : {amount} {when} · {product}",
+  "@purchasesNextDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasesPaidTotal": "Déjà payé",
+  "purchasesInEscrow": "Protégé",
+  "purchaseTitle": "Mon achat",
+  "purchaseNotFound": "Cette commande est introuvable.",
+  "purchasePaidOf": "{paid} sur {total}",
+  "@purchasePaidOf": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseRemaining": "reste {amount}",
+  "@purchaseRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseLate": "En retard : {amount}",
+  "@purchaseLate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseNextInstallment": "Prochaine échéance : {amount} {when}",
+  "@purchaseNextInstallment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseConfirmReceptionHint": "Tout est payé : confirmez la réception une fois le produit en main.",
+  "purchaseViewProof": "Voir la preuve",
+  "purchaseHeldInEscrow": "{amount} protégés",
+  "@purchaseHeldInEscrow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseBeingChecked": "{amount} en vérification",
+  "@purchaseBeingChecked": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasePlanSection": "Plan de paiement",
+  "purchasePaymentsSection": "{count, plural, =1{1 paiement} other{{count} paiements}}",
+  "@purchasePaymentsSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchaseShopContact": "Boutique",
+  "purchaseRequestedOn": "Demande du {date}",
+  "@purchaseRequestedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasePendingTitle": "Demande envoyée",
+  "purchasePendingMessage": "{shop} doit l’accepter avant que vous ne commenciez à payer.",
+  "@purchasePendingMessage": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseWithdraw": "Retirer ma demande",
+  "purchaseWithdrawTitle": "Retirer la demande ?",
+  "purchaseWithdrawMessage": "La boutique ne la verra plus. Vous pourrez en envoyer une autre.",
+  "purchaseWithdrawn": "Demande retirée.",
+  "purchaseRejectedTitle": "Demande refusée",
+  "purchaseRejectedNoReason": "La boutique n’a pas donné de motif.",
+  "purchaseCancelledTitle": "Commande annulée",
+  "purchaseCancelledMessage": "Cette commande n’est plus active.",
+  "purchaseRefunded": "Les paiements faits dans l’application vous ont été remboursés.",
+  "purchaseActiveMessage": "Payez à votre rythme : chaque paiement réduit le reste, même partiel.",
+  "purchasePay": "Payer une échéance",
+  "purchaseAllDeclared": "Tout le reste est déjà déclaré : la boutique vérifie vos paiements.",
+  "purchasePaidTitle": "Tout est payé",
+  "purchasePaidWaitingHandover": "{shop} prépare votre produit. Confirmez la réception dès que vous l’avez : le paiement protégé lui sera alors versé.",
+  "@purchasePaidWaitingHandover": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseHandedOver": "La boutique indique vous avoir remis le produit le {date}. Sans réclamation de votre part, le paiement lui sera versé à partir du {releaseDate}.",
+  "@purchaseHandedOver": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "releaseDate": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseConfirmReception": "J’ai reçu mon produit",
+  "purchaseConfirmReceptionTitle": "Confirmer la réception ?",
+  "purchaseConfirmReceptionMessage": "Le paiement protégé sera versé à {shop}. Ne confirmez qu’une fois le produit en main et en bon état.",
+  "@purchaseConfirmReceptionMessage": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseReceptionConfirmed": "Réception confirmée. Merci !",
+  "purchaseDeliveredTitle": "Produit reçu",
+  "purchaseDeliveredMessage": "Achat terminé le {date}.",
+  "@purchaseDeliveredMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseReport": "Signaler un problème",
+  "purchaseReportTitle": "Signaler un problème",
+  "purchaseReportHint": "Décrivez le problème : produit absent, abîmé, différent…",
+  "purchaseReported": "Problème signalé : le paiement protégé est gelé jusqu’à ce qu’il soit réglé.",
+  "purchaseDisputeTitle": "Problème signalé",
+  "purchaseDisputeMessage": "Le paiement protégé est gelé. Contactez la boutique ; une fois le problème réglé, indiquez-le ici.",
+  "purchaseResolveProblem": "Le problème est réglé",
+  "purchaseProblemResolved": "C’est noté : la commande reprend son cours.",
+  "purchasePayTitle": "Payer",
+  "purchaseNothingToPay": "Rien à payer sur cette commande pour le moment.",
+  "purchaseRemainingToPay": "Reste à payer : {amount} à {shop}",
+  "@purchaseRemainingToPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasePaymentMode": "Comment payez-vous ?",
+  "purchaseRecommended": "Recommandé",
+  "purchaseModeAppDetail": "Mobile Money depuis l’application. L’argent reste protégé jusqu’à la réception du produit.",
+  "purchaseModeOffAppDetail": "Vous avez déjà payé en main propre ou par transfert : joignez la preuve, la boutique la vérifie.",
+  "purchaseAmount": "Montant",
+  "purchaseAmountTooHigh": "Au plus {amount}.",
+  "@purchaseAmountTooHigh": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasePayingNumber": "Numéro Mobile Money à débiter",
+  "purchaseOperatorRequired": "Choisissez l’opérateur.",
+  "purchasePayNow": "Payer maintenant",
+  "purchasePayNowFootnote": "Vous validerez le paiement sur votre téléphone. Il est retenu jusqu’à la réception du produit.",
+  "purchaseDeclarePayment": "Envoyer la preuve",
+  "purchaseDeclareFootnote": "Ce paiement compte dès que la boutique le confirme.",
+  "purchasePaidInApp": "{amount} payés et protégés.",
+  "@purchasePaidInApp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasePaymentDeclared": "Paiement envoyé à la boutique pour vérification.",
+  "purchaseInAppUnavailable": "Le paiement dans l’application n’est pas encore disponible. Payez la boutique directement et envoyez la preuve.",
+  "shopHomeAllHandled": "À jour",
+  "shopHomeToHandle": "{count, plural, =1{1 à traiter} other{{count} à traiter}}",
+  "@shopHomeToHandle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shopHomeListedTitle": "Visible sur le marché",
+  "shopHomeListedHint": "Les clients voient vos produits en vente et peuvent demander à les acheter à crédit.",
+  "shopHomeListed": "Votre boutique est visible sur le marché.",
+  "shopHomeUnlisted": "Votre boutique n’est plus visible sur le marché.",
+  "shopProductsTitle": "Produits",
+  "shopProductsHint": "Chaque produit a un prix et un plan de paiement. Touchez-en un pour le modifier.",
+  "shopProductsEmptyTitle": "Aucun produit",
+  "shopProductsEmpty": "Ajoutez ce que vous vendez à crédit : vos clients pourront le demander depuis le marché.",
+  "shopProductAdd": "Ajouter un produit",
+  "shopProductHidden": "Retiré",
+  "shopProductNew": "Nouveau produit",
+  "shopProductEdit": "Modifier le produit",
+  "shopProductName": "Nom",
+  "shopProductNameHint": "Ex. : Réfrigérateur 180 L",
+  "shopProductNameRequired": "Indiquez un nom (2 caractères au moins).",
+  "shopProductDescription": "Description (facultatif)",
+  "shopProductPrice": "Prix total",
+  "shopProductPriceRange": "Entre {min} et {max}.",
+  "@shopProductPriceRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "shopProductRhythm": "Rythme des paiements",
+  "shopProductInstallments": "Nombre d’échéances",
+  "shopProductPlanPreviewEmpty": "Indiquez le prix pour voir le plan.",
+  "shopProductOnSale": "En vente",
+  "shopProductOnSaleHint": "Retiré de la vente, il n’apparaît plus sur le marché ; les commandes en cours continuent.",
+  "shopProductCreate": "Ajouter le produit",
+  "shopProductCreated": "Produit ajouté.",
+  "shopProductSaved": "Produit enregistré.",
+  "shopProductDeleteTitle": "Supprimer ce produit ?",
+  "shopProductDeleteMessage": "Il disparaît de votre catalogue. Un produit déjà commandé ne peut pas être supprimé : retirez-le de la vente.",
+  "shopProductDeleted": "Produit supprimé.",
+  "shopOrdersTitle": "Commandes",
+  "shopOrdersToHandle": "À traiter ({count})",
+  "@shopOrdersToHandle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shopOrdersActive": "En cours",
+  "shopOrdersClosed": "Terminées",
+  "shopOrdersNothingToHandle": "Rien à traiter. Les nouvelles demandes et les paiements à vérifier arrivent ici.",
+  "shopOrdersNoneActive": "Aucune commande en cours.",
+  "shopOrdersNoneClosed": "Aucune commande terminée.",
+  "shopOrderReasonNew": "Nouvelle demande : acceptez ou refusez",
+  "shopOrderReasonDispute": "Problème signalé par le client",
+  "shopOrderReasonCheck": "{amount} à vérifier",
+  "@shopOrderReasonCheck": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shopOrderReasonHandover": "Payée : remettez le produit",
+  "shopOrderLate": "Retard : {amount}",
+  "@shopOrderLate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shopOrderTitle": "Commande",
+  "shopOrderCustomer": "Client",
+  "shopOrderEscrowHeld": "{amount} protégés, versés à la réception.",
+  "@shopOrderEscrowHeld": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shopOrderNewTitle": "Nouvelle demande",
+  "shopOrderNewMessage": "En acceptant, le plan de paiement démarre aujourd’hui. Vérifiez d’abord que le produit est disponible.",
+  "shopOrderAccept": "Accepter",
+  "shopOrderAcceptTitle": "Accepter la demande ?",
+  "shopOrderAcceptMessage": "{customer} pourra commencer à payer : {plan}.",
+  "@shopOrderAcceptMessage": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "shopOrderAccepted": "Demande acceptée.",
+  "shopOrderReject": "Refuser",
+  "shopOrderRejectTitle": "Refuser la demande",
+  "shopOrderRejectHint": "Expliquez au client pourquoi (rupture de stock…).",
+  "shopOrderRejected": "Demande refusée.",
+  "shopOrderNextDue": "Prochaine échéance : {amount} {when}",
+  "@shopOrderNextDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "shopOrderActiveMessage": "Le client paie ses échéances. Vous serez prévenu des paiements à vérifier.",
+  "shopOrderCheckBelow": "Un paiement déclaré attend votre vérification, plus bas.",
+  "shopOrderPaidTitle": "Commande payée",
+  "shopOrderPaidMessage": "Remettez le produit au client, puis indiquez-le ici.",
+  "shopOrderHandover": "J’ai remis le produit",
+  "shopOrderHandoverTitle": "Produit remis ?",
+  "shopOrderHandoverMessage": "{customer} sera invité à confirmer la réception. Sans réclamation sous 7 jours, vous pourrez débloquer le paiement protégé.",
+  "@shopOrderHandoverMessage": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
+  "shopOrderHandedOver": "Remise enregistrée.",
+  "shopOrderWaitingConfirmationTitle": "En attente de la confirmation du client",
+  "shopOrderReleaseAllowed": "7 jours sont passés sans réclamation : vous pouvez débloquer le paiement.",
+  "shopOrderReleaseFrom": "Sans réclamation, vous pourrez débloquer le paiement à partir du {date}.",
+  "@shopOrderReleaseFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "shopOrderRelease": "Débloquer le paiement",
+  "shopOrderReleased": "Paiement débloqué : il est versé sur votre compte.",
+  "shopOrderDisputeTitle": "Problème signalé",
+  "shopOrderDisputeMessage": "Le paiement protégé est gelé. Contactez le client ; il lèvera le signalement une fois le problème réglé.",
+  "shopOrderDeliveredMessage": "Le client a confirmé la réception.",
+  "shopOrderClosedMessage": "Cette commande est close.",
+  "shopOrderCancel": "Annuler la commande",
+  "shopOrderCancelTitle": "Annuler la commande",
+  "shopOrderCancelReasonHint": "Motif communiqué au client",
+  "shopOrderCancelHint": "Le client sera prévenu.",
+  "shopOrderCancelRefundHint": "{amount} payés dans l’application seront remboursés au client.",
+  "@shopOrderCancelRefundHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shopOrderCancelled": "Commande annulée.",
+  "shopPaymentConfirm": "Confirmer",
+  "shopPaymentConfirmed": "{amount} confirmés.",
+  "@shopPaymentConfirmed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPaymentContest": "Contester",
+  "shopPaymentContestTitle": "Contester ce paiement",
+  "shopPaymentContestHint": "Ex. : rien reçu sur le compte, montant différent…",
+  "shopPaymentContested": "Paiement contesté.",
+  "shopStatsTitle": "Statistiques",
+  "shopStatsThisMonth": "Encaissé ce mois-ci",
+  "shopStatsVsLastMonth": "{delta} par rapport au mois dernier",
+  "@shopStatsVsLastMonth": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "shopStatsEscrow": "Protégé",
+  "shopStatsPaidOut": "Versé",
+  "shopStatsOutstanding": "Reste à encaisser",
+  "shopStatsToCheck": "Paiements à vérifier",
+  "shopStatsOrders": "Commandes en cours",
+  "shopStatsOrdersDetail": "{pending} en attente · {delivered} livrées",
+  "@shopStatsOrdersDetail": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      },
+      "delivered": {
+        "type": "int"
+      }
+    }
+  },
+  "shopStatsAcceptance": "Demandes acceptées",
+  "shopStatsInAppShare": "{share} payé dans l’app",
+  "@shopStatsInAppShare": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "shopStatsMonthly": "Encaissements sur 6 mois",
+  "shopStatsChartLabel": "Encaissements par mois, dans l’application et hors application",
+  "shopStatsMonth": "Mois",
+  "shopStatsTotal": "Total",
+  "shopStatsTopProducts": "Produits qui vendent",
+  "shopStatsOrderCount": "{count, plural, =1{1 commande} other{{count} commandes}}",
+  "@shopStatsOrderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorAmountExceedsRemaining": "Ce montant dépasse ce qu’il reste à payer.",
+  "errorDemoDisabled": "Les données de démonstration ne sont pas activées sur ce serveur.",
+  "errorInvalidAmount": "Montant invalide.",
+  "errorInvalidOperator": "Opérateur non pris en charge.",
+  "errorInvalidPaymentDate": "La date du paiement ne peut pas être dans le futur.",
+  "errorOpenOrders": "Des achats ou des commandes sont en cours : terminez-les ou annulez-les d’abord.",
+  "errorOrderAlreadyOpen": "Vous avez déjà une commande en cours pour ce produit.",
+  "errorOrderNotActive": "Cette commande n’est pas en cours de paiement.",
+  "errorOrderNotDisputed": "Aucun problème n’est signalé sur cette commande.",
+  "errorOrderNotFound": "Cette commande est introuvable.",
+  "errorOrderNotPaid": "La commande n’est pas encore entièrement payée.",
+  "errorOrderNotPending": "Cette demande a déjà reçu une réponse.",
+  "errorOwnShop": "Vous ne pouvez pas acheter dans votre propre boutique.",
+  "errorPaymentDeclined": "Le paiement a été refusé par l’opérateur. Vérifiez votre solde et réessayez.",
+  "errorPaymentNotFound": "Ce paiement est introuvable.",
+  "errorPaymentNotPending": "Ce paiement a déjà été vérifié.",
+  "errorPayoutAccountMissing": "La boutique n’a pas encore de compte de versement.",
+  "errorProductUnavailable": "Ce produit n’est plus en vente.",
+  "errorProofRequired": "Ajoutez une preuve de paiement.",
+  "errorProviderNotConfigured": "Le paiement dans l’application n’est pas encore disponible.",
+  "errorRefundIncomplete": "Un remboursement n’a pas abouti. L’annulation est suspendue ; réessayez dans un instant.",
+  "errorReleaseNotYetAllowed": "Le paiement ne peut pas encore être débloqué.",
+  "errorTooManyOpenOrders": "Vous avez trop d’achats en cours. Terminez-en un avant d’en commencer un autre.",
+  "errorProductHasOrders": "Ce produit a déjà été commandé : retirez-le de la vente plutôt que de le supprimer."
 }

@@ -4,11 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
-import '../../../../shared/widgets/app_button.dart';
 import '../../application/auth_controller.dart';
 import '../../../../data/services/inscription_service.dart';
 import '../widgets/auth_form.dart';
-import '../widgets/auth_header.dart';
+import '../widgets/auth_scaffold.dart';
 import '../../../../l10n/l10n.dart';
 
 class InscriptionPage extends ConsumerStatefulWidget {
@@ -53,9 +52,11 @@ class _InscriptionPageState extends ConsumerState<InscriptionPage> {
         // connexion (voir `InscriptionService.inscrire`).
         case IssueInscription.confirmationRequise:
           context.go(AppRouter.verifyEmailPath, extra: email);
-        // Connecté : le routeur oriente selon les groupes du compte.
-        case IssueInscription.connecte:
-          context.go(widget.codeInvitation == null ? AppRouter.choixPath : AppRouter.rootPath);
+        // Compte actif sans confirmation (développement) : on se connecte
+        // avec ses identifiants, e-mail déjà rempli.
+        case IssueInscription.aConnecter:
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.signupAccountCreated)));
+          context.go(AppRouter.connexionPath, extra: email);
       }
     } catch (error) {
       if (mounted) {
@@ -66,26 +67,64 @@ class _InscriptionPageState extends ConsumerState<InscriptionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final busy = ref.watch(authControllerProvider).isLoading;
-    return Scaffold(
-      appBar: AppBar(leading: IconButton(icon: const Icon(Icons.arrow_back), tooltip: context.l10n.commonBack, onPressed: () => context.go(AppRouter.connexionPath))),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: Column(children: [
-                const AuthHeader(),
-                const SizedBox(height: AppSpacing.lg),
-                Text(context.l10n.signupTitle, style: Theme.of(context).textTheme.headlineMedium),
-                const SizedBox(height: AppSpacing.lg),
-                AuthForm(formKey: _formKey, emailController: _email, passwordController: _password, confirmPasswordController: _confirmation, submitLabel: context.l10n.signupSubmit, onSubmit: _inscrire, busy: busy),
-                AppButton(label: context.l10n.signupHaveAccount, variant: AppButtonVariant.tertiary, onPressed: busy ? null : () => context.go(AppRouter.connexionPath)),
-              ]),
-            ),
+    final code = widget.codeInvitation;
+    return AuthScaffold(
+      titre: l10n.signupTitle,
+      sousTitre: l10n.signupSubtitle,
+      onRetour: () => context.go(AppRouter.connexionPath),
+      pied: TextButton(
+        onPressed: busy ? null : () => context.go(AppRouter.connexionPath),
+        child: Text(l10n.signupHaveAccount),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Inscription pour rejoindre un groupe : on rappelle le code, qui
+          // sera réclamé à la première connexion.
+          if (code != null) ...[
+            _RappelCode(code: code),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          AuthForm(
+            formKey: _formKey,
+            emailController: _email,
+            passwordController: _password,
+            confirmPasswordController: _confirmation,
+            submitLabel: l10n.signupSubmit,
+            onSubmit: _inscrire,
+            busy: busy,
           ),
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RappelCode extends StatelessWidget {
+  const _RappelCode({required this.code});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.indigoSoft,
+        borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.qr_code_2_rounded, color: AppColors.indigo),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(context.l10n.welcomeJoinTitle, style: AppTypography.label)),
+          Text(
+            code,
+            style: AppTypography.bodyStrong.copyWith(color: AppColors.indigo, letterSpacing: 2, fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/entities/adhesion.dart';
+import '../../domain/entities/boutique.dart';
 import '../../domain/entities/tontine.dart';
 import '../supabase/supabase_codecs.dart';
 import '../supabase/supabase_errors.dart';
@@ -61,6 +62,18 @@ class SupabaseGroupesRepository implements GroupesRepository {
           'p_name': tontine.nom,
           'p_admin_full_name': nomCompletAdmin,
           'p_settings': reglagesToRow(tontine),
+        });
+        return id as String;
+      });
+
+  @override
+  Future<String> creerBoutique({required Boutique boutique, required String nomCompletProprietaire}) =>
+      guardSupabase(() async {
+        final id = await _db.rpc('create_shop', params: {
+          'p_name': boutique.nom.trim(),
+          'p_owner_full_name': nomCompletProprietaire,
+          'p_profile': profilBoutiqueToRow(boutique),
+          'p_payout': boutique.versement == null ? null : compteVersementToRow(boutique.versement!),
         });
         return id as String;
       });

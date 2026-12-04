@@ -1,6 +1,7 @@
 #!/bin/bash
-# Prépare une session cloud Claude Code : Flutter (analyze/test) et
-# PostgreSQL 16 + pgTAP (tests SQL du backend Supabase, voir supabase/tests).
+# Prépare une session cloud Claude Code : Flutter (analyze/test), Deno (Edge
+# Functions) et, en option, psql + pg_prove pour `supabase/tests/run_dev.sh`
+# (tests contre le projet Supabase de DÉVELOPPEMENT en ligne ; aucune base locale).
 set -euo pipefail
 
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
@@ -19,17 +20,10 @@ flutter --version >/dev/null
 cd "$CLAUDE_PROJECT_DIR"
 flutter pub get
 
-if ! dpkg -s postgresql-16-pgtap >/dev/null 2>&1; then
+# Clients pour run_dev.sh (pas de serveur PostgreSQL local).
+if ! command -v pg_prove >/dev/null 2>&1; then
   apt-get update -qq
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql-16 postgresql-16-pgtap libtap-parser-sourcehandler-pgtap-perl >/dev/null
-fi
-echo 'export PATH="/usr/lib/postgresql/16/bin:$PATH"' >> "${CLAUDE_ENV_FILE:-/dev/null}"
-
-# PostgREST (tests d'intégration des repositories : supabase/tests/run_api_local.sh)
-if [ ! -x /opt/postgrest/postgrest ]; then
-  mkdir -p /opt/postgrest
-  curl -sSL https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz \
-    | tar xJ -C /opt/postgrest
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql-client libtap-parser-sourcehandler-pgtap-perl >/dev/null || true
 fi
 
 # Deno (Edge Functions Supabase : supabase/functions)

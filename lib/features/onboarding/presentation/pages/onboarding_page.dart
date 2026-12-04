@@ -5,20 +5,25 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/amount_formatter.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/app_progress_bar.dart';
+import '../../../../shared/widgets/brand_backdrop.dart';
 import '../../../../shared/widgets/member_avatar.dart';
 import '../../../../shared/widgets/tontine_logo.dart';
 import '../../application/onboarding_provider.dart';
-import '../../../../core/constants/app_constants.dart';
-import '../../../../l10n/l10n.dart';
 
 /// Découverte de l'app au tout premier lancement : trois écrans qui
 /// montrent, avec les vrais composants de l'app, ce qu'elle fait pour la
 /// tontine — le cercle des tours, la collecte suivie au franc près, et les
 /// déclarations de paiement validées par l'administratrice.
+///
+/// Mise en page : les illustrations flottent sur le fond de marque (on les
+/// fait glisser du doigt), le texte et les actions vivent dans une feuille
+/// blanche fixe en bas, à portée du pouce. Le texte change en fondu.
 ///
 /// Affiché une seule fois par appareil (voir [onboardingVuProvider]) ;
 /// « Passer » mène directement à la connexion.
@@ -41,17 +46,17 @@ final _etapes = [
   _Etape(
     titre: (l10n) => l10n.onboarding1Title,
     texte: (l10n) => l10n.onboarding1Text(AppConstants.appName),
-    illustration: _IllustrationCercle(),
+    illustration: const _IllustrationCercle(),
   ),
   _Etape(
     titre: (l10n) => l10n.onboarding2Title,
     texte: (l10n) => l10n.onboarding2Text,
-    illustration: _IllustrationCollecte(),
+    illustration: const _IllustrationCollecte(),
   ),
   _Etape(
     titre: (l10n) => l10n.onboarding3Title,
     texte: (l10n) => l10n.onboarding3Text,
-    illustration: _IllustrationDeclaration(),
+    illustration: const _IllustrationDeclaration(),
   ),
 ];
 
@@ -88,149 +93,222 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.canvas,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // En-tête : marque à gauche, « Passer » à droite (masqué sur la
-            // dernière page, où le bouton principal fait déjà terminer).
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.sm, 0),
-              child: Row(
-                children: [
-                  const TontineLogo(size: 32),
-                  const SizedBox(width: AppSpacing.xs),
-                  const Expanded(child: Text(AppConstants.appName, style: AppTypography.bodyStrong)),
-                  AnimatedOpacity(
-                    opacity: _derniere ? 0 : 1,
-                    duration: AppMotion.fast,
-                    child: IgnorePointer(
-                      ignoring: _derniere,
-                      child: TextButton(
-                        onPressed: () => _terminer(AppRouter.connexionPath),
-                        child: Text(context.l10n.onboardingSkip),
+    final l10n = context.l10n;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.inkDeep,
+        body: BrandBackdrop(
+          child: Column(
+            children: [
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.sm, 0),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Align(alignment: Alignment.centerLeft, child: MarqueSurFondSombre()),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pages,
-                itemCount: _etapes.length,
-                onPageChanged: (page) {
-                  HapticFeedback.selectionClick();
-                  setState(() => _page = page);
-                },
-                itemBuilder: (context, index) => _PageEtape(
-                  etape: _etapes[index],
-                  index: index,
-                  controleur: _pages,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
-              child: Column(
-                children: [
-                  _Indicateur(nombre: _etapes.length, actif: _page),
-                  const SizedBox(height: AppSpacing.lg),
-                  SizedBox(
-                    width: double.infinity,
-                    child: AppButton(
-                      label: _derniere ? context.l10n.onboardingStart : context.l10n.commonNext,
-                      icon: _derniere ? null : Icons.arrow_forward,
-                      variant: AppButtonVariant.accent,
-                      onPressed: _suivant,
-                    ),
-                  ),
-                  // Emplacement réservé : le bouton principal ne saute pas
-                  // quand l'action secondaire apparaît sur la dernière page.
-                  SizedBox(
-                    height: 48,
-                    child: AnimatedOpacity(
-                      opacity: _derniere ? 1 : 0,
-                      duration: AppMotion.medium,
-                      child: IgnorePointer(
-                        ignoring: !_derniere,
-                        child: TextButton(
-                          onPressed: () => _terminer(AppRouter.rejoindrePath),
-                          child: Text(context.l10n.onboardingHaveCode),
+                      const SizedBox(width: AppSpacing.xs),
+                      // Masqué sur la dernière page, où le bouton principal
+                      // fait déjà terminer.
+                      AnimatedOpacity(
+                        opacity: _derniere ? 0 : 1,
+                        duration: AppMotion.fast,
+                        child: IgnorePointer(
+                          ignoring: _derniere,
+                          child: TextButton(
+                            onPressed: () => _terminer(AppRouter.connexionPath),
+                            style: TextButton.styleFrom(foregroundColor: AppColors.surface),
+                            child: Text(l10n.onboardingSkip),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ],
+              Expanded(
+                child: PageView.builder(
+                  controller: _pages,
+                  itemCount: _etapes.length,
+                  onPageChanged: (page) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _page = page);
+                  },
+                  itemBuilder: (context, index) => _PageIllustration(
+                    illustration: _etapes[index].illustration,
+                    index: index,
+                    controleur: _pages,
+                  ),
+                ),
+              ),
+              _Feuille(
+                page: _page,
+                derniere: _derniere,
+                onSuivant: _suivant,
+                onCode: () => _terminer(AppRouter.rejoindrePath),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Une page : illustration dans un panneau foncé, puis titre et texte. Au
-/// glissement, l'illustration se déplace moins vite que la page et s'estompe
-/// (parallaxe) : la profondeur rend le geste plus physique.
-class _PageEtape extends StatelessWidget {
-  const _PageEtape({required this.etape, required this.index, required this.controleur});
+/// Feuille blanche du bas : pagination, texte de l'étape, actions.
+class _Feuille extends StatelessWidget {
+  const _Feuille({required this.page, required this.derniere, required this.onSuivant, required this.onCode});
 
-  final _Etape etape;
+  final int page;
+  final bool derniere;
+  final VoidCallback onSuivant;
+  final VoidCallback onCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final reduire = MediaQuery.disableAnimationsOf(context);
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.sheetRadius)),
+      ),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg + AppSpacing.xxs,
+        AppSpacing.lg,
+        AppSpacing.xs + MediaQuery.paddingOf(context).bottom,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Indicateur(nombre: _etapes.length, actif: page),
+              const SizedBox(height: AppSpacing.md + AppSpacing.xxs),
+              // Les trois textes sont superposés : la feuille prend la
+              // hauteur du plus long et ne saute pas d'une page à l'autre.
+              Stack(
+                children: [
+                  for (var i = 0; i < _etapes.length; i++)
+                    ExcludeSemantics(
+                      excluding: i != page,
+                      child: AnimatedOpacity(
+                        opacity: i == page ? 1 : 0,
+                        duration: AppMotion.medium,
+                        curve: AppMotion.easeOut,
+                        child: AnimatedSlide(
+                          offset: reduire || i == page ? Offset.zero : Offset(i < page ? -0.04 : 0.04, 0),
+                          duration: AppMotion.medium,
+                          curve: AppMotion.easeOut,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _etapes[i].titre(l10n),
+                                style: AppTypography.pageTitle.copyWith(fontSize: 28, height: 34 / 28),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(_etapes[i].texte(l10n), style: AppTypography.body.copyWith(color: AppColors.slate)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox(
+                width: double.infinity,
+                child: AppButton(
+                  label: derniere ? l10n.onboardingStart : l10n.commonNext,
+                  icon: Icons.arrow_forward_rounded,
+                  iconEnFin: true,
+                  onPressed: onSuivant,
+                ),
+              ),
+              // Emplacement réservé : le bouton principal ne saute pas
+              // quand l'action secondaire apparaît sur la dernière page.
+              SizedBox(
+                height: 48,
+                width: double.infinity,
+                child: AnimatedOpacity(
+                  opacity: derniere ? 1 : 0,
+                  duration: AppMotion.medium,
+                  child: IgnorePointer(
+                    ignoring: !derniere,
+                    child: Center(
+                      child: TextButton(onPressed: onCode, child: Text(l10n.onboardingHaveCode)),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Une illustration sur le fond de marque. Au glissement, elle se déplace
+/// moins vite que la page et s'estompe (parallaxe) : la profondeur rend le
+/// geste plus physique.
+class _PageIllustration extends StatelessWidget {
+  const _PageIllustration({required this.illustration, required this.index, required this.controleur});
+
+  final Widget illustration;
   final int index;
   final PageController controleur;
 
   @override
   Widget build(BuildContext context) {
     final reduireAnimations = MediaQuery.disableAnimationsOf(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Container(
-              width: double.infinity,
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // Halo derrière l'illustration.
+        const ExcludeSemantics(
+          child: SizedBox.square(
+            dimension: 320,
+            child: DecoratedBox(
               decoration: BoxDecoration(
-                color: AppColors.ink,
-                borderRadius: BorderRadius.circular(28),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: AnimatedBuilder(
-                animation: controleur,
-                builder: (context, child) {
-                  final page = controleur.hasClients && controleur.position.haveDimensions
-                      ? controleur.page ?? controleur.initialPage.toDouble()
-                      : 0.0;
-                  final decalage = (index - page).clamp(-1.0, 1.0);
-                  if (reduireAnimations) return child!;
-                  return Opacity(
-                    opacity: 1 - decalage.abs() * 0.5,
-                    child: Transform.translate(offset: Offset(decalage * 90, 0), child: child),
-                  );
-                },
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: FittedBox(fit: BoxFit.scaleDown, child: etape.illustration),
-                  ),
-                ),
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [Color(0x554F69E6), Color(0x004F69E6)]),
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(etape.titre(context.l10n), style: AppTypography.pageTitle.copyWith(fontSize: 28, height: 34 / 28)),
-          const SizedBox(height: AppSpacing.sm),
-          Text(etape.texte(context.l10n), style: AppTypography.body.copyWith(color: AppColors.slate)),
-        ],
-      ),
+        ),
+        AnimatedBuilder(
+          animation: controleur,
+          builder: (context, child) {
+            final page = controleur.hasClients && controleur.position.haveDimensions
+                ? controleur.page ?? controleur.initialPage.toDouble()
+                : 0.0;
+            final decalage = (index - page).clamp(-1.0, 1.0);
+            if (reduireAnimations) return child!;
+            return Opacity(
+              opacity: 1 - decalage.abs() * 0.6,
+              child: Transform.translate(offset: Offset(decalage * 110, 0), child: child),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xl),
+            child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: illustration)),
+          ),
+        ),
+      ],
     );
   }
 }
 
-/// Points de pagination : le point actif s'allonge en pilule.
+/// Points de pagination : le point actif s'allonge en pilule indigo.
 class _Indicateur extends StatelessWidget {
   const _Indicateur({required this.nombre, required this.actif});
 
@@ -243,17 +321,17 @@ class _Indicateur extends StatelessWidget {
       label: context.l10n.createStepOf(actif + 1, nombre),
       child: ExcludeSemantics(
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             for (var i = 0; i < nombre; i++)
               AnimatedContainer(
                 duration: AppMotion.medium,
                 curve: AppMotion.easeOut,
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: i == actif ? 24 : 8,
+                margin: const EdgeInsets.only(right: 6),
+                width: i == actif ? 28 : 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: i == actif ? AppColors.indigo : AppColors.line,
+                  gradient: i == actif ? AppGradients.primary : null,
+                  color: i == actif ? null : AppColors.line,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -264,9 +342,60 @@ class _Indicateur extends StatelessWidget {
   }
 }
 
-/// Le cercle des membres : le point ambre (celui qui reçoit la cagnotte)
+/// Entrée d'un élément d'illustration : fondu + montée + léger zoom depuis
+/// 0,94 (jamais depuis rien), après [retard]. Joué une fois.
+class _Entree extends StatelessWidget {
+  const _Entree({required this.child, this.retard = Duration.zero});
+
+  final Widget child;
+  final Duration retard;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduire = MediaQuery.disableAnimationsOf(context);
+    final total = retard + const Duration(milliseconds: 480);
+    final debut = retard.inMicroseconds / total.inMicroseconds;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: reduire ? 1 : 0, end: 1),
+      duration: total,
+      builder: (context, t, enfant) {
+        final v = AppMotion.easeOut.transform(((t - debut) / (1 - debut)).clamp(0.0, 1.0));
+        return Opacity(
+          opacity: v,
+          child: Transform.translate(
+            offset: Offset(0, (1 - v) * 18),
+            child: Transform.scale(scale: 0.94 + 0.06 * v, child: enfant),
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+}
+
+/// Pastille blanche flottante (notification, reçu) posée sur une carte.
+class _Pastille extends StatelessWidget {
+  const _Pastille({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.xs, AppSpacing.xs, AppSpacing.sm, AppSpacing.xs),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: AppShadows.floating,
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Le cercle des membres : le point safran (celui qui reçoit la cagnotte)
 /// fait le tour du cercle une fois, puis s'arrête — on comprend le principe
-/// de la tontine sans lire.
+/// de la tontine sans lire. La cagnotte apparaît ensuite.
 class _IllustrationCercle extends StatelessWidget {
   const _IllustrationCercle();
 
@@ -276,23 +405,59 @@ class _IllustrationCercle extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: reduireAnimations ? 4 : 0, end: 4),
-          duration: const Duration(milliseconds: 1400),
-          curve: Curves.easeOutCubic,
-          builder: (context, valeur, _) => TontineLogo(
-            size: 200,
-            activeIndex: valeur.round(),
-            backgroundColor: Colors.transparent,
+        SizedBox(
+          width: 280,
+          height: 240,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              // Anneau de verre autour du cercle.
+              Container(
+                width: 236,
+                height: 236,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.04),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                ),
+              ),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: reduireAnimations ? 4 : 0, end: 4),
+                duration: const Duration(milliseconds: 1400),
+                curve: Curves.easeOutCubic,
+                builder: (context, valeur, _) => TontineLogo(
+                  size: 220,
+                  activeIndex: valeur.round(),
+                  backgroundColor: Colors.transparent,
+                ),
+              ),
+              Positioned(
+                right: -28,
+                top: -14,
+                child: _Entree(
+                  retard: const Duration(milliseconds: 1300),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                    decoration: BoxDecoration(
+                      gradient: AppGradients.accent,
+                      borderRadius: BorderRadius.circular(999),
+                      boxShadow: AppShadows.floating,
+                    ),
+                    child: Text(
+                      '+ ${formatAmount(250000)}',
+                      style: AppTypography.label.copyWith(color: AppColors.ink, fontFeatures: const [FontFeature.tabularFigures()]),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        Container(
+        GlassSurface(
+          radius: 999,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: AppColors.surface.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(999),
-          ),
           child: Text(
             context.l10n.onboardingCircleCaption,
             style: AppTypography.secondary.copyWith(color: AppColors.surface),
@@ -303,27 +468,70 @@ class _IllustrationCercle extends StatelessWidget {
   }
 }
 
-/// Une collecte en cours, avec les vrais composants de l'app.
+/// Une collecte en cours, avec les vrais composants de l'app : une carte
+/// posée sur une seconde carte de verre (profondeur), et la notification
+/// d'un paiement qui arrive.
 class _IllustrationCollecte extends StatelessWidget {
   const _IllustrationCollecte();
 
   @override
   Widget build(BuildContext context) {
-    return _MiniCarte(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+    // La pile prend la taille de la carte ; la marge garde la place des
+    // éléments qui débordent (carte de verre, notification).
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xl),
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Text(context.l10n.onboardingCollectOverline, style: AppTypography.overline),
-          const SizedBox(height: AppSpacing.xs),
-          Text(formatAmount(37500), style: AppTypography.amountXl.copyWith(fontSize: 30)),
-          Text(context.l10n.tourCollectedOf(formatAmount(50000)), style: AppTypography.secondary),
-          const SizedBox(height: AppSpacing.md),
-          const AppProgressBar(value: 0.75, color: AppColors.accent),
-          const SizedBox(height: AppSpacing.md),
-          _LigneMembre(nom: 'Aïcha Ndiaye', pastille: AppPill(label: context.l10n.statusPaid, tone: AppTone.success)),
-          _LigneMembre(nom: 'Rose Domche', pastille: AppPill(label: context.l10n.statusPaid, tone: AppTone.success)),
-          _LigneMembre(nom: 'Fatou Diallo', pastille: AppPill(label: context.l10n.statusLate, tone: AppTone.danger)),
+          Positioned.fill(
+            child: Transform.translate(
+              offset: const Offset(16, -14),
+              child: Transform.rotate(
+                angle: 0.06,
+                child: const GlassSurface(radius: AppSpacing.lg, child: SizedBox.expand()),
+              ),
+            ),
+          ),
+          Transform.rotate(
+            angle: -0.025,
+            child: _MiniCarte(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(context.l10n.onboardingCollectOverline, style: AppTypography.overline),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(formatAmount(37500), style: AppTypography.amountXl.copyWith(fontSize: 30)),
+                  Text(context.l10n.tourCollectedOf(formatAmount(50000)), style: AppTypography.secondary),
+                  const SizedBox(height: AppSpacing.md),
+                  const AppProgressBar(value: 0.75, color: AppColors.accent),
+                  const SizedBox(height: AppSpacing.md),
+                  _LigneMembre(nom: 'Aïcha Ndiaye', pastille: AppPill(label: context.l10n.statusPaid, tone: AppTone.success)),
+                  _LigneMembre(nom: 'Rose Domche', pastille: AppPill(label: context.l10n.statusPaid, tone: AppTone.success)),
+                  _LigneMembre(nom: 'Fatou Diallo', pastille: AppPill(label: context.l10n.statusLate, tone: AppTone.danger)),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            left: -16,
+            bottom: -22,
+            child: _Entree(
+              retard: const Duration(milliseconds: 500),
+              child: _Pastille(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const MemberAvatar(nomComplet: 'Rose Domche', size: 28),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text('+ ${formatAmount(12500)}', style: AppTypography.label.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+                    const SizedBox(width: AppSpacing.xxs),
+                    const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 18),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -342,62 +550,96 @@ class _IllustrationDeclaration extends StatelessWidget {
       duration: const Duration(milliseconds: 1500),
       builder: (context, t, _) {
         final validee = t > 0.6;
-        return _MiniCarte(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+        return Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Stack(
+            clipBehavior: Clip.none,
             children: [
-              Row(
-                children: [
-                  const MemberAvatar(nomComplet: 'Fatou Diallo', size: 44),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              _MiniCarte(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
                       children: [
-                        const Text('Fatou Diallo', style: AppTypography.bodyStrong),
-                        Text(context.l10n.onboardingDeclaredPayment, style: AppTypography.secondary),
+                        const MemberAvatar(nomComplet: 'Fatou Diallo', size: 44),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Fatou Diallo', style: AppTypography.bodyStrong),
+                              Text(context.l10n.onboardingDeclaredPayment, style: AppTypography.secondary),
+                            ],
+                          ),
+                        ),
+                        AnimatedSwitcher(
+                          duration: AppMotion.medium,
+                          transitionBuilder: (child, animation) => FadeTransition(
+                            opacity: animation,
+                            child: ScaleTransition(
+                              scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
+                              child: child,
+                            ),
+                          ),
+                          child: validee
+                              ? AppPill(key: const ValueKey('validee'), label: context.l10n.declStatusApproved, tone: AppTone.success)
+                              : AppPill(key: const ValueKey('attente'), label: context.l10n.declStatusPending, tone: AppTone.warning),
+                        ),
                       ],
                     ),
-                  ),
-                  AnimatedSwitcher(
-                    duration: AppMotion.medium,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: ScaleTransition(
-                        scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
-                        child: child,
+                    const SizedBox(height: AppSpacing.md),
+                    Text(formatAmount(12500), style: AppTypography.amountXl.copyWith(fontSize: 30)),
+                    const SizedBox(height: AppSpacing.sm),
+                    // La « preuve » : une capture de reçu Mobile Money stylisée.
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: AppColors.indigoSoft,
+                        borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
                       ),
-                    ),
-                    child: validee
-                        ? AppPill(key: const ValueKey('validee'), label: context.l10n.declStatusApproved, tone: AppTone.success)
-                        : AppPill(key: const ValueKey('attente'), label: context.l10n.declStatusPending, tone: AppTone.warning),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(formatAmount(12500), style: AppTypography.amountXl.copyWith(fontSize: 30)),
-              const SizedBox(height: AppSpacing.sm),
-              // La « preuve » : une capture de reçu Mobile Money stylisée.
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: AppColors.canvas,
-                  borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.receipt_long_outlined, color: AppColors.indigo, size: 20),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: Text(
-                        context.l10n.onboardingMobileMoneyReceipt,
-                        style: AppTypography.secondary,
-                        overflow: TextOverflow.ellipsis,
+                      child: Row(
+                        children: [
+                          const Icon(Icons.receipt_long_rounded, color: AppColors.indigo, size: 20),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              context.l10n.onboardingMobileMoneyReceipt,
+                              style: AppTypography.secondary.copyWith(color: AppColors.ink),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
+                ),
+              ),
+              // Le sceau de validation se pose sur la carte.
+              Positioned(
+                right: -18,
+                top: -22,
+                child: AnimatedOpacity(
+                  opacity: validee ? 1 : 0,
+                  duration: AppMotion.medium,
+                  curve: AppMotion.easeOut,
+                  child: AnimatedScale(
+                    scale: validee ? 1 : 0.7,
+                    duration: AppMotion.medium,
+                    curve: AppMotion.easeOut,
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(colors: [Color(0xFF3DBB85), AppColors.success]),
+                        border: Border.all(color: AppColors.surface, width: 3),
+                        boxShadow: AppShadows.floating,
+                      ),
+                      child: const Icon(Icons.check_rounded, color: AppColors.surface, size: 28),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -421,6 +663,7 @@ class _MiniCarte extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.lg),
+        boxShadow: AppShadows.floating,
       ),
       child: child,
     );

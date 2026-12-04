@@ -1,0 +1,6 @@
+{
+  "APP_ENV": "prod",
+  "SUPABASE_URL": "https://<ref-du-projet-prod>.supabase.co",
+  "SUPABASE_ANON_KEY": "<clé publishable/anon du projet prod>",
+  "GOOGLE_SERVER_CLIENT_ID": ""
+}

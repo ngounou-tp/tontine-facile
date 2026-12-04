@@ -3,11 +3,15 @@
 /// ailleurs, qu'une valeur métier devient une phrase lisible.
 library;
 
+import '../domain/entities/marche.dart';
+import '../domain/enums/categorie_boutique.dart';
 import '../domain/enums/jour_semaine.dart';
 import '../domain/enums/mode_parts.dart';
 import '../domain/enums/occurrence_mensuelle.dart';
+import '../domain/enums/operateur_mobile_money.dart';
 import '../domain/enums/regle_penalite.dart';
 import '../domain/enums/role_membre.dart';
+import '../domain/enums/type_groupe.dart';
 import '../domain/value_objects/regle_periodicite.dart';
 import 'l10n.dart';
 
@@ -80,5 +84,69 @@ extension RoleMembreLabel on RoleMembre {
         RoleMembre.tresorier => l10n.roleTreasurer,
         RoleMembre.commissaire => l10n.roleAuditor,
         RoleMembre.membre => l10n.roleMember,
+      };
+}
+
+extension TypeGroupeLabel on TypeGroupe {
+  String label(AppLocalizations l10n) => switch (this) {
+        TypeGroupe.tontine => l10n.groupTypeTontine,
+        TypeGroupe.caisse => l10n.groupTypeSavings,
+        TypeGroupe.commerce => l10n.groupTypeShop,
+      };
+}
+
+extension CategorieBoutiqueLabel on CategorieBoutique {
+  String label(AppLocalizations l10n) => switch (this) {
+        CategorieBoutique.electromenager => l10n.categoryAppliances,
+        CategorieBoutique.telephonie => l10n.categoryPhones,
+        CategorieBoutique.modeBeaute => l10n.categoryFashion,
+        CategorieBoutique.maison => l10n.categoryHome,
+        CategorieBoutique.alimentation => l10n.categoryFood,
+        CategorieBoutique.materiaux => l10n.categoryBuilding,
+        CategorieBoutique.services => l10n.categoryServices,
+        CategorieBoutique.autre => l10n.categoryOther,
+      };
+}
+
+extension OperateurMobileMoneyLabel on OperateurMobileMoney {
+  String label(AppLocalizations l10n) => switch (this) {
+        OperateurMobileMoney.mtn => l10n.operatorMtn,
+        OperateurMobileMoney.orange => l10n.operatorOrange,
+      };
+}
+
+extension StatutCommandeLabel on StatutCommande {
+  String label(AppLocalizations l10n) => switch (this) {
+        StatutCommande.enAttente => l10n.orderStatusPending,
+        StatutCommande.refusee => l10n.orderStatusRejected,
+        StatutCommande.annulee => l10n.orderStatusCancelled,
+        StatutCommande.enCours => l10n.orderStatusActive,
+        StatutCommande.soldee => l10n.orderStatusPaid,
+        StatutCommande.livree => l10n.orderStatusDelivered,
+        StatutCommande.litige => l10n.orderStatusDisputed,
+      };
+}
+
+extension StatutPaiementCommandeLabel on StatutPaiementCommande {
+  String label(AppLocalizations l10n) => switch (this) {
+        StatutPaiementCommande.enAttente => l10n.paymentStatusPending,
+        StatutPaiementCommande.confirme => l10n.paymentStatusConfirmed,
+        StatutPaiementCommande.conteste => l10n.paymentStatusContested,
+        StatutPaiementCommande.sequestre => l10n.paymentStatusEscrow,
+        StatutPaiementCommande.verse => l10n.paymentStatusReleased,
+        StatutPaiementCommande.rembourse => l10n.paymentStatusRefunded,
+      };
+}
+
+extension PeriodiciteAchatLabel on PeriodiciteAchat {
+  /// « 6 × 30 000 FCFA par mois ».
+  String plan(AppLocalizations l10n, int echeances, String montant) => switch (this) {
+        PeriodiciteAchat.hebdomadaire => l10n.planWeekly(echeances, montant),
+        PeriodiciteAchat.mensuelle => l10n.planMonthly(echeances, montant),
+      };
+
+  String label(AppLocalizations l10n) => switch (this) {
+        PeriodiciteAchat.hebdomadaire => l10n.periodicityWeekly,
+        PeriodiciteAchat.mensuelle => l10n.periodicityMonthly,
       };
 }

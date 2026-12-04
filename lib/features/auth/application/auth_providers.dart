@@ -99,7 +99,8 @@ final sessionProvider = StreamProvider<Session?>((ref) {
 final currentTontineProvider = FutureProvider<Tontine?>((ref) async {
   final session = await ref.watch(sessionProvider.future);
   final profil = session?.profil;
-  if (profil == null) return null;
+  // Une boutique n'a pas de tontine : voir `currentBoutiqueProvider`.
+  if (profil == null || profil.estBoutique) return null;
 
   return ref.watch(tontineRepositoryProvider).getTontine(profil.tontineId);
 });

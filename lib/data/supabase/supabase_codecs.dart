@@ -3,6 +3,7 @@
 library;
 
 import '../../domain/entities/adhesion.dart';
+import '../../domain/entities/boutique.dart';
 import '../../domain/entities/changement.dart';
 import '../../domain/entities/cotisation.dart';
 import '../../domain/entities/declaration.dart';
@@ -11,7 +12,9 @@ import '../../domain/entities/nom.dart';
 import '../../domain/entities/part.dart';
 import '../../domain/entities/tontine.dart';
 import '../../domain/entities/tour.dart';
+import '../../domain/enums/categorie_boutique.dart';
 import '../../domain/enums/mode_parts.dart';
+import '../../domain/enums/operateur_mobile_money.dart';
 import '../../domain/enums/origine_cotisation.dart';
 import '../../domain/enums/regle_penalite.dart';
 import '../../domain/enums/role_membre.dart';
@@ -19,6 +22,7 @@ import '../../domain/enums/statut_cotisation.dart';
 import '../../domain/enums/statut_declaration.dart';
 import '../../domain/enums/statut_tour.dart';
 import '../../domain/enums/type_groupe.dart';
+import '../../domain/value_objects/numero_cameroun.dart';
 import '../../domain/value_objects/regle_periodicite.dart';
 
 typedef Row = Map<String, dynamic>;
@@ -53,6 +57,48 @@ double decodeDouble(Object? value) => switch (value) {
 
 Set<RoleMembre> decodeRoles(Object? value) =>
     {for (final role in (value as List).cast<String>()) RoleMembre.fromId(role)};
+
+// --------------------------------------------------------------- boutiques
+
+/// Numéro national stocké par le serveur (contrainte `^6[0-9]{8}$`).
+NumeroCameroun decodeNumero(Object? value) {
+  final numero = NumeroCameroun.lire(value as String);
+  if (numero == null) throw FormatException('Numéro camerounais attendu : $value');
+  return numero;
+}
+
+/// `groups` + `shop_profiles` (+ `shop_payout_accounts`, absent pour qui
+/// n'a pas le droit de le lire) → [Boutique].
+Boutique boutiqueFromRows(Row groupe, Row profil, Row? versement) => Boutique(
+      id: groupe['id'] as String,
+      nom: groupe['name'] as String,
+      categorie: CategorieBoutique.fromId(profil['category'] as String),
+      ville: profil['town'] as String,
+      telephoneContact: decodeNumero(profil['contact_phone']),
+      description: profil['description'] as String?,
+      versement: versement == null ? null : compteVersementFromRow(versement),
+    );
+
+CompteVersement compteVersementFromRow(Row row) => CompteVersement(
+      operateur: OperateurMobileMoney.fromId(row['operator'] as String),
+      numero: decodeNumero(row['phone']),
+      titulaire: row['holder_name'] as String,
+    );
+
+/// Paramètre `p_profile` de `create_shop`.
+Row profilBoutiqueToRow(Boutique boutique) => {
+      'category': boutique.categorie.id,
+      'town': boutique.ville.trim(),
+      'contact_phone': boutique.telephoneContact.chiffres,
+      if (boutique.description?.trim().isNotEmpty ?? false) 'description': boutique.description!.trim(),
+    };
+
+/// Paramètre `p_payout` de `create_shop`.
+Row compteVersementToRow(CompteVersement compte) => {
+      'operator': compte.operateur.id,
+      'phone': compte.numero.chiffres,
+      'holder_name': compte.titulaire.trim(),
+    };
 
 // ----------------------------------------------------------------- groupes
 

@@ -1,33 +1,45 @@
-// Intégration : le dépôt de l'Edge Function contre une vraie API PostgREST
-// et la base migrée. Lancé par `supabase/tests/run_api_local.sh`.
+// Intégration : le dépôt de l'Edge Function contre l'API du projet Supabase
+// de DÉVELOPPEMENT en ligne. Lancé par `supabase/tests/run_dev.sh` ; ignoré
+// sinon. Crée ses comptes jetables (Auth admin) et les supprime à la fin.
 import { assertEquals, assertMatch } from 'jsr:@std/assert@1';
 import { PostgrestClient } from 'npm:@supabase/postgrest-js@2';
 
 import { depotSupabase } from '../../_shared/depot_supabase.ts';
 import { type Message, traiterNouvelleInvitation } from '../../_shared/traitement.ts';
 
-const url = Deno.env.get('POSTGREST_URL');
-const secret = Deno.env.get('POSTGREST_JWT_SECRET');
-const ignore = !url || !secret;
+const url = Deno.env.get('SUPABASE_URL');
+const cleAnon = Deno.env.get('SUPABASE_ANON_KEY');
+const cleSecrete = Deno.env.get('SUPABASE_SECRET_KEY');
+const ignore = !url || !cleAnon || !cleSecrete;
 
-const ADELE = '11111111-1111-1111-1111-111111111111';
-const BRUNO = '22222222-2222-2222-2222-222222222222';
-
-function b64(octets: Uint8Array): string {
-  return btoa(String.fromCharCode(...octets)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+/** Anciennes clés (JWT `eyJ…`) : aussi en `Authorization` ; nouvelles (`sb_…`) : `apikey` seul. */
+function entetesCle(cle: string): Record<string, string> {
+  return cle.startsWith('eyJ') ? { apikey: cle, Authorization: `Bearer ${cle}` } : { apikey: cle };
 }
 
-async function jwt(claims: Record<string, unknown>): Promise<string> {
-  const encodeur = new TextEncoder();
-  const entete = b64(encodeur.encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
-  const contenu = b64(encodeur.encode(JSON.stringify({ ...claims, exp: Math.floor(Date.now() / 1000) + 3600 })));
-  const cle = await crypto.subtle.importKey('raw', encodeur.encode(secret!), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const signature = new Uint8Array(await crypto.subtle.sign('HMAC', cle, encodeur.encode(`${entete}.${contenu}`)));
-  return `${entete}.${contenu}.${b64(signature)}`;
+async function requete(methode: string, chemin: string, cle: string, corps?: unknown) {
+  const reponse = await fetch(`${url}${chemin}`, {
+    method: methode,
+    headers: { ...entetesCle(cle), 'Content-Type': 'application/json' },
+    body: corps === undefined ? undefined : JSON.stringify(corps),
+  });
+  const texte = await reponse.text();
+  if (!reponse.ok) throw new Error(`${methode} ${chemin} → ${reponse.status} ${texte}`);
+  return texte ? JSON.parse(texte) : null;
 }
 
-async function client(claims: Record<string, unknown>) {
-  return new PostgrestClient(url!, { headers: { Authorization: `Bearer ${await jwt(claims)}` } });
+/** Compte confirmé, connecté : son uid et un client PostgREST à son nom. */
+async function compte(prenom: string) {
+  const email = `it-${Date.now()}-${prenom}@example.com`;
+  const motDePasse = `It-${crypto.randomUUID()}`;
+  const { id } = await requete('POST', '/auth/v1/admin/users', cleSecrete!, {
+    email, password: motDePasse, email_confirm: true,
+  });
+  const { access_token: jeton } = await requete('POST', '/auth/v1/token?grant_type=password', cleAnon!, {
+    email, password: motDePasse,
+  });
+  const db = new PostgrestClient(`${url}/rest/v1`, { headers: { apikey: cleAnon!, Authorization: `Bearer ${jeton}` } });
+  return { id: id as string, db };
 }
 
 const silencieux = { info() {}, warn() {}, error() {} };
@@ -36,9 +48,9 @@ Deno.test({
   name: "e-mail d'invitation : envoyé une fois, suivi lisible par le bureau seul, dans la langue de l'inviteur",
   ignore,
   async fn() {
-    const adele = await client({ sub: ADELE, role: 'authenticated' });
-    const bruno = await client({ sub: BRUNO, role: 'authenticated' });
-    const serveur = await client({ role: 'service_role' });
+    const { id: ADELE, db: adele } = await compte('adele');
+    const { id: BRUNO, db: bruno } = await compte('bruno');
+    const serveur = new PostgrestClient(`${url}/rest/v1`, { headers: entetesCle(cleSecrete!) });
 
     const { data: groupId, error: e1 } = await adele.rpc('create_tontine', {
       p_name: 'Njangi des e-mails',
@@ -86,5 +98,9 @@ Deno.test({
     assertEquals(falsification?.code, '42501');
 
     await serveur.from('profiles').update({ locale: null }).eq('id', ADELE);
+    // Ménage ; un compte encore référencé peut être refusé, sans gêne en dev.
+    for (const id of [ADELE, BRUNO]) {
+      await requete('DELETE', `/auth/v1/admin/users/${id}`, cleSecrete!).catch(() => {});
+    }
   },
 });

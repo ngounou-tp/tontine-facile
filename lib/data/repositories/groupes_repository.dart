@@ -1,4 +1,5 @@
 import '../../domain/entities/adhesion.dart';
+import '../../domain/entities/boutique.dart';
 import '../../domain/entities/tontine.dart';
 
 /// Aperçu public d'une invitation, lisible avant même de créer un compte.
@@ -13,6 +14,11 @@ abstract interface class GroupesRepository {
   /// Crée une tontine dont le compte courant devient propriétaire et
   /// trésorier. Renvoie l'identifiant du groupe.
   Future<String> creerTontine({required Tontine tontine, required String nomCompletAdmin});
+
+  /// Ouvre une boutique dont le compte courant devient propriétaire et
+  /// trésorier, avec son compte de versement s'il est déjà connu. Renvoie
+  /// l'identifiant du groupe.
+  Future<String> creerBoutique({required Boutique boutique, required String nomCompletProprietaire});
 
   /// `null` si le code est inconnu.
   Future<ApercuInvitation?> apercuInvitation(String code);

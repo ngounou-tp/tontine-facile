@@ -23,6 +23,7 @@ import '../widgets/motif_reorganisation_dialog.dart';
 import '../widgets/tour_card.dart';
 import '../widgets/tour_progress.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 /// Onglet Échéancier : programme complet des tours en lecture seule. Les
 /// tours pas encore remis (« À venir ») peuvent être réordonnés par
@@ -48,6 +49,7 @@ class EcheancierPage extends ConsumerWidget {
       child: AppScaffold(
         selectedNavIndex: 2,
         appBar: AppBar(
+          flexibleSpace: const AuroraEnTete(),
           title: Text(context.l10n.navSchedule),
           bottom: tours.isEmpty
               ? null

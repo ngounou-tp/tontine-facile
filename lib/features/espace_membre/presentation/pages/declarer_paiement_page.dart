@@ -19,6 +19,7 @@ import '../../../tontine/application/tontine_providers.dart';
 import '../../application/espace_membre_providers.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 /// Formulaire de déclaration de paiement par un membre : montant (possible
 /// partiel), date, et preuve obligatoire. N'affecte aucun total officiel —
@@ -123,6 +124,7 @@ class _DeclarerPaiementPageState extends ConsumerState<DeclarerPaiementPage> {
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: context.l10n.commonBack,

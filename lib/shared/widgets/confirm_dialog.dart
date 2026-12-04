@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import 'aurora.dart';
 import '../../l10n/l10n.dart';
 
 /// Demande confirmation avant une action lourde de conséquences. Le bouton
@@ -30,8 +31,13 @@ Future<bool> confirmer(
             backgroundColor: destructif ? AppColors.danger : AppColors.indigo,
             foregroundColor: AppColors.surface,
             minimumSize: const Size(0, 44),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius)),
+            shape: const StadiumBorder(),
+            // Une suppression reste rouge uni : le danger ne s'anime pas.
+            backgroundBuilder: destructif
+                ? null
+                : (context, etats, enfant) => FondBoutonAnime(couleurs: AppAurora.boutonPrincipal, child: enfant),
           ),
+          clipBehavior: Clip.antiAlias,
           child: Text(libelleConfirmation),
         ),
       ],

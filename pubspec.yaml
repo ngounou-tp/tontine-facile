@@ -79,17 +79,17 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Plus Jakarta Sans — SIL Open Font License 1.1 (assets/fonts/OFL.txt).
   fonts:
-    - family: Inter
+    - family: PlusJakartaSans
       fonts:
-        - asset: assets/fonts/TontineSans-Regular.ttf
-        - asset: assets/fonts/TontineSans-SemiBold.ttf
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
           weight: 600
-    - family: Sora
-      fonts:
-        - asset: assets/fonts/TontineSans-Regular.ttf
-        - asset: assets/fonts/TontineSans-SemiBold.ttf
-          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
 
   assets:
     - assets/images/

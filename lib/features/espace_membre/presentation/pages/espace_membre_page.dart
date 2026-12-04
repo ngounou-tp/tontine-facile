@@ -26,6 +26,7 @@ import '../../application/espace_membre_providers.dart';
 import '../widgets/mes_noms_list.dart';
 import '../widgets/situation_membre_card.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 /// Espace du membre (non-administratrice) : sa situation vis-à-vis de la
 /// tontine, ses noms et leur statut pour le tour en cours, historique de
@@ -58,6 +59,7 @@ class EspaceMembrePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
         title: Text(tontineAsync.value?.nom ?? context.l10n.memberSpaceTitle),
         actions: [
           IconButton(

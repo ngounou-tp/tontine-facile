@@ -50,7 +50,7 @@ class MemberCard extends StatelessWidget {
                         children: [
                           Expanded(child: Text(name, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium)),
                           const SizedBox(width: AppSpacing.sm),
-                          Text(amount, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'Sora')),
+                          Text(amount, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: AppTypography.famille)),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -114,7 +114,7 @@ class _Initials extends StatelessWidget {
       height: 48,
       alignment: Alignment.center,
       decoration: BoxDecoration(color: AppColors.canvas, border: Border.all(color: AppColors.line), borderRadius: BorderRadius.circular(AppSpacing.sm)),
-      child: Text(value, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'Sora')),
+      child: Text(value, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: AppTypography.famille)),
     );
   }
 }

@@ -19,6 +19,7 @@ import '../../application/membres_controller.dart';
 import '../../application/membres_providers.dart';
 import '../widgets/parts_editor.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 /// Crée un nouveau nom (part/tour) et lui attribue des détenteurs, ou
 /// réattribue les parts d'un nom existant si [nomId] est fourni.
@@ -83,6 +84,7 @@ class _AttribuerNomPageState extends ConsumerState<AttribuerNomPage> {
     if (nomsAsync.hasError) {
       return Scaffold(
         appBar: AppBar(
+          flexibleSpace: const AuroraEnTete(),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             tooltip: context.l10n.commonBack,
@@ -117,6 +119,7 @@ class _AttribuerNomPageState extends ConsumerState<AttribuerNomPage> {
       if (nomExistant == null) {
         return Scaffold(
           appBar: AppBar(
+            flexibleSpace: const AuroraEnTete(),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               tooltip: context.l10n.commonBack,
@@ -143,6 +146,7 @@ class _AttribuerNomPageState extends ConsumerState<AttribuerNomPage> {
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: context.l10n.commonBack,

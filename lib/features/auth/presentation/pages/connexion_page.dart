@@ -5,14 +5,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
-import '../../../../shared/widgets/app_button.dart';
 import '../../application/auth_controller.dart';
 import '../widgets/auth_form.dart';
-import '../widgets/auth_header.dart';
+import '../widgets/auth_scaffold.dart';
 import '../../../../l10n/l10n.dart';
 
 class ConnexionPage extends ConsumerStatefulWidget {
-  const ConnexionPage({super.key});
+  const ConnexionPage({this.email, super.key});
+
+  /// E-mail du compte tout juste créé : déjà rempli, il ne reste que le mot
+  /// de passe à saisir.
+  final String? email;
 
   @override
   ConsumerState<ConnexionPage> createState() => _ConnexionPageState();
@@ -20,7 +23,7 @@ class ConnexionPage extends ConsumerStatefulWidget {
 
 class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   final _formKey = GlobalKey<FormState>();
-  final _email = TextEditingController();
+  late final _email = TextEditingController(text: widget.email);
   final _password = TextEditingController();
 
   @override
@@ -76,100 +79,76 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final busy = ref.watch(authControllerProvider).isLoading;
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: AppSpacing.xl),
-                  const AuthHeader(),
-                  const SizedBox(height: AppSpacing.xl),
-                  AuthForm(
-                    formKey: _formKey,
-                    emailController: _email,
-                    passwordController: _password,
-                    submitLabel: context.l10n.loginSubmit,
-                    onSubmit: _connecter,
-                    busy: busy,
-                    extraBeforeSubmit: Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: busy ? null : _reinitialiserMotDePasse,
-                        child: Text(context.l10n.loginForgotPassword),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    children: [
-                      const Expanded(child: Divider(color: AppColors.line)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                        child: Text(context.l10n.commonOr, style: AppTypography.secondary),
-                      ),
-                      const Expanded(child: Divider(color: AppColors.line)),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: busy ? null : _continuerAvecGoogle,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.ink,
-                        side: const BorderSide(color: AppColors.indigo),
-                        minimumSize: const Size.fromHeight(56),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset('assets/images/google_logo.png', width: 20, height: 20),
-                          const SizedBox(width: AppSpacing.xs),
-                          Text(context.l10n.loginContinueWithGoogle),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Exigé par l'App Store dès qu'une connexion tierce est
-                  // proposée (règle 4.8) ; inutile ailleurs.
-                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: busy ? null : _continuerAvecApple,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.black,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size.fromHeight(56),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
-                          ),
-                        ),
-                        icon: const Icon(Icons.apple),
-                        label: Text(context.l10n.loginContinueWithApple),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.md),
-                  AppButton(
-                    label: context.l10n.loginCreateAccount,
-                    variant: AppButtonVariant.tertiary,
-                    onPressed: busy ? null : () => context.go(AppRouter.inscriptionPath),
-                  ),
-                ],
+    return AuthScaffold(
+      titre: l10n.loginTitle,
+      sousTitre: l10n.loginSubtitle,
+      pied: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(l10n.loginNoAccount, style: AppTypography.secondary),
+          TextButton(
+            onPressed: busy ? null : () => context.go(AppRouter.inscriptionPath),
+            child: Text(l10n.loginCreateAccount),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AuthForm(
+            formKey: _formKey,
+            emailController: _email,
+            passwordController: _password,
+            submitLabel: l10n.loginSubmit,
+            onSubmit: _connecter,
+            busy: busy,
+            focusMotDePasse: widget.email != null,
+            extraBeforeSubmit: Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: busy ? null : _reinitialiserMotDePasse,
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                child: Text(l10n.loginForgotPassword),
               ),
             ),
           ),
-        ),
+          const SizedBox(height: AppSpacing.md),
+          const SeparateurOu(),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton(
+            onPressed: busy ? null : _continuerAvecGoogle,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.ink,
+              minimumSize: const Size.fromHeight(52),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset('assets/images/google_logo.png', width: 20, height: 20),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(child: Text(l10n.loginContinueWithGoogle, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              ],
+            ),
+          ),
+          // Exigé par l'App Store dès qu'une connexion tierce est
+          // proposée (règle 4.8) ; inutile ailleurs.
+          if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+            const SizedBox(height: AppSpacing.sm),
+            FilledButton.icon(
+              onPressed: busy ? null : _continuerAvecApple,
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(52),
+              ),
+              icon: const Icon(Icons.apple),
+              label: Text(l10n.loginContinueWithApple),
+            ),
+          ],
+        ],
       ),
     );
   }

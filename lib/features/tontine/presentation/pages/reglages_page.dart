@@ -12,6 +12,7 @@ import '../../../auth/application/auth_controller.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 /// Onglet Réglages : menu des paramètres de l'application (tontine, profil
 /// utilisateur...) et actions de compte.
@@ -100,7 +101,10 @@ class ReglagesPage extends ConsumerWidget {
 
     return AppScaffold(
       selectedNavIndex: 4,
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
+        title: Text(l10n.settingsTitle),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),

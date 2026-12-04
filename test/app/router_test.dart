@@ -13,6 +13,7 @@ import 'package:tontinefacile/domain/enums/role_membre.dart';
 import 'package:tontinefacile/domain/enums/type_groupe.dart';
 import 'package:tontinefacile/domain/value_objects/regle_periodicite.dart';
 import 'package:tontinefacile/features/auth/application/auth_providers.dart';
+import 'package:tontinefacile/features/boutique/application/boutique_providers.dart';
 import 'package:tontinefacile/features/onboarding/application/onboarding_provider.dart';
 
 import '../support/fakes.dart';
@@ -61,6 +62,7 @@ void main() {
         authServiceProvider.overrideWithValue(FakeAuthService(utilisateur: utilisateur)),
         groupesRepositoryProvider.overrideWithValue(groupes),
         tontineRepositoryProvider.overrideWithValue(tontines),
+        boutiqueRepositoryProvider.overrideWithValue(FakeBoutiqueRepository()),
         preferencesSessionProvider.overrideWithValue(preferences),
         if (sharedPreferences != null) sharedPreferencesProvider.overrideWithValue(sharedPreferences),
       ],
@@ -217,4 +219,57 @@ void main() {
       expect(chemin(router), AppRouter.espaceMembrePath);
     },
   );
+
+  group('boutique', () {
+    Adhesion boutique(Set<RoleMembre> roles) => Adhesion(
+          groupeId: 'b1',
+          membreId: 'm-b1',
+          nomGroupe: 'Électro Akwa',
+          type: TypeGroupe.commerce,
+          roles: roles,
+        );
+
+    testWidgets('un compte sans groupe peut ouvrir une boutique', (tester) async {
+      final router = await pumpRouter(tester, conteneur(utilisateur: _utilisateur));
+
+      await aller(tester, router, AppRouter.creerBoutiquePath);
+
+      expect(chemin(router), AppRouter.creerBoutiquePath);
+    });
+
+    testWidgets('une boutique affichée mène à son accueil, jamais aux écrans de tontine', (tester) async {
+      groupes.ajouterAdhesion(_uid, boutique({RoleMembre.proprietaire, RoleMembre.tresorier}));
+      final router = await pumpRouter(tester, conteneur(utilisateur: _utilisateur));
+
+      for (final location in [AppRouter.rootPath, AppRouter.accueilPath, AppRouter.membresPath, AppRouter.choixPath]) {
+        await aller(tester, router, location);
+        expect(chemin(router), AppRouter.boutiquePath, reason: location);
+      }
+      await aller(tester, router, AppRouter.versementPath);
+      expect(chemin(router), AppRouter.versementPath, reason: 'la propriétaire gère le versement');
+
+      for (final location in [AppRouter.groupesPath, AppRouter.creerTontinePath, AppRouter.creerBoutiquePath]) {
+        await aller(tester, router, location);
+        expect(chemin(router), location);
+      }
+    });
+
+    testWidgets("seul le propriétaire ouvre l'écran du compte de versement", (tester) async {
+      groupes.ajouterAdhesion(_uid, boutique({RoleMembre.tresorier}));
+      final router = await pumpRouter(tester, conteneur(utilisateur: _utilisateur));
+
+      await aller(tester, router, AppRouter.versementPath);
+
+      expect(chemin(router), AppRouter.boutiquePath);
+    });
+
+    testWidgets("les écrans de boutique renvoient vers l'accueil quand une tontine est affichée", (tester) async {
+      groupes.ajouterAdhesion(_uid, _adhesion('g1', {RoleMembre.proprietaire}));
+      final router = await pumpRouter(tester, conteneur(utilisateur: _utilisateur));
+
+      await aller(tester, router, AppRouter.boutiquePath);
+
+      expect(chemin(router), AppRouter.accueilPath);
+    });
+  });
 }

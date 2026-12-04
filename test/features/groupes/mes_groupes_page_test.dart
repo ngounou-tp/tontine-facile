@@ -62,6 +62,7 @@ void main() {
         GoRoute(path: AppRouter.rootPath, builder: (_, _) => const Text('ACCUEIL')),
         GoRoute(path: AppRouter.groupesPath, builder: (_, _) => const MesGroupesPage()),
         GoRoute(path: AppRouter.creerTontinePath, builder: (_, _) => const Text('CREER')),
+        GoRoute(path: AppRouter.creerBoutiquePath, builder: (_, _) => const Text('CREER_BOUTIQUE')),
         GoRoute(path: AppRouter.rejoindrePath, builder: (_, _) => const Text('REJOINDRE')),
         GoRoute(path: AppRouter.nouveauMotDePassePath, builder: (_, _) => const NouveauMotDePassePage()),
       ],
@@ -77,9 +78,9 @@ void main() {
     await pump(tester, AppRouter.groupesPath);
 
     expect(find.text('Tontine des Dames'), findsOneWidget);
-    expect(find.text('Propriétaire · Trésorier(ère)'), findsOneWidget);
+    expect(find.text('Tontine · Propriétaire · Trésorier(ère)'), findsOneWidget);
     expect(find.text('Njangi du quartier'), findsOneWidget);
-    expect(find.text('Membre'), findsOneWidget);
+    expect(find.text('Tontine · Membre'), findsOneWidget);
     expect(find.text('Affiché'), findsOneWidget);
   });
 
@@ -118,5 +119,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.dernierMotDePasse, 'nouveau-secret');
     expect(find.text('ACCUEIL'), findsOneWidget);
+  });
+
+  testWidgets("une boutique se reconnaît à son type, et l'on peut en ouvrir une", (tester) async {
+    groupes.ajouterAdhesion(
+      _uid,
+      const Adhesion(
+        groupeId: 'b1',
+        membreId: 'm3',
+        nomGroupe: 'Électro Akwa',
+        type: TypeGroupe.commerce,
+        roles: {RoleMembre.proprietaire},
+      ),
+    );
+    await pump(tester, AppRouter.groupesPath);
+
+    expect(find.text('Boutique · Propriétaire'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Ouvrir une boutique'), 200);
+    await tester.tap(find.text('Ouvrir une boutique'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('CREER_BOUTIQUE'), findsOneWidget);
   });
 }

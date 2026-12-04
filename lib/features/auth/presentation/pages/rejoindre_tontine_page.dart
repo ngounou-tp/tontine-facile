@@ -11,6 +11,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../application/auth_controller.dart';
 import '../../application/auth_providers.dart';
 import '../widgets/auth_form.dart';
+import '../widgets/auth_scaffold.dart';
 import '../../../../l10n/l10n.dart';
 
 const _longueurCode = 6;
@@ -68,83 +69,56 @@ class _RejoindreTontinePageState extends ConsumerState<RejoindreTontinePage> {
   Widget build(BuildContext context) {
     final busy = ref.watch(authControllerProvider).isLoading;
     final authentifie = ref.watch(sessionProvider).value != null;
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: context.l10n.commonBack,
-          onPressed: () => context.go(
-            !authentifie
-                ? AppRouter.connexionPath
-                : (ref.read(sessionProvider).value?.profil == null
-                    ? AppRouter.choixPath
-                    : AppRouter.groupesPath),
-          ),
-        ),
+    return AuthScaffold(
+      titre: context.l10n.joinTitle,
+      sousTitre: context.l10n.joinSubtitle,
+      badge: const BadgeIcone(icone: Icons.qr_code_2_rounded),
+      onRetour: () => context.go(
+        !authentifie
+            ? AppRouter.connexionPath
+            : (ref.read(sessionProvider).value?.profil == null ? AppRouter.choixPath : AppRouter.groupesPath),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    context.l10n.joinTitle,
-                    textAlign: TextAlign.center,
-                    style: AppTypography.screenTitle,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    context.l10n.joinSubtitle,
-                    textAlign: TextAlign.center,
-                    style: AppTypography.secondary,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  _ChampCode(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    enabled: !busy,
-                    onChanged: (_) => setState(() {}),
-                    onComplete: busy ? null : _rejoindre,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(context.l10n.joinPasteHint, style: AppTypography.secondary),
-                      Text('${_code.length} / $_longueurCode', style: AppTypography.micro),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  // L'aperçu du groupe apparaît dès le 6e caractère : on sait
-                  // QUI on rejoint avant de valider.
-                  AnimatedSize(
-                    duration: AppMotion.medium,
-                    curve: AppMotion.easeOut,
-                    alignment: Alignment.topCenter,
-                    child: _code.length == _longueurCode
-                        ? _ApercuTontine(code: _code)
-                        : const SizedBox(width: double.infinity),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  SizedBox(
-                    width: double.infinity,
-                    child: AppButton(
-                      label: context.l10n.joinSubmit,
-                      variant: AppButtonVariant.accent,
-                      busy: busy,
-                      onPressed: busy || _code.length != _longueurCode ? null : _rejoindre,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ChampCode(
+            controller: _controller,
+            focusNode: _focusNode,
+            enabled: !busy,
+            onChanged: (_) => setState(() {}),
+            onComplete: busy ? null : _rejoindre,
           ),
-        ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              const Icon(Icons.content_paste_rounded, size: 16, color: AppColors.slate),
+              const SizedBox(width: AppSpacing.xxs),
+              Expanded(child: Text(context.l10n.joinPasteHint, style: AppTypography.secondary)),
+              Text('${_code.length} / $_longueurCode', style: AppTypography.micro),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          // L'aperçu du groupe apparaît dès le 6e caractère : on sait
+          // QUI on rejoint avant de valider.
+          AnimatedSize(
+            duration: AppMotion.medium,
+            curve: AppMotion.easeOut,
+            alignment: Alignment.topCenter,
+            child: _code.length == _longueurCode
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                    child: _ApercuTontine(code: _code),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+          AppButton(
+            label: context.l10n.joinSubmit,
+            icon: Icons.arrow_forward_rounded,
+            iconEnFin: true,
+            busy: busy,
+            onPressed: busy || _code.length != _longueurCode ? null : _rejoindre,
+          ),
+        ],
       ),
     );
   }
@@ -247,12 +221,16 @@ class _CaseCode extends StatelessWidget {
       height: 60,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: active || remplie ? AppColors.surface : AppColors.canvas,
         border: Border.all(
-          color: active ? AppColors.indigo : (remplie ? AppColors.ink.withValues(alpha: 0.35) : AppColors.line),
-          width: active ? 2 : 1,
+          color: active ? AppColors.indigo : (remplie ? AppColors.ink.withValues(alpha: 0.25) : AppColors.line),
+          width: active ? 1.6 : 1,
         ),
         borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
+        // La case attendue s'éclaire d'un halo indigo.
+        boxShadow: active
+            ? [BoxShadow(color: AppColors.indigo.withValues(alpha: 0.18), blurRadius: 0, spreadRadius: 4)]
+            : const [],
       ),
       // Chaque caractère arrive par un léger fondu + montée, pas d'un coup.
       child: AnimatedSwitcher(
@@ -287,17 +265,17 @@ class _ApercuTontine extends ConsumerWidget {
     final apercu = ref.watch(apercuInvitationProvider(code));
     return apercu.when(
       loading: () => _ApercuCard(
-        icon: Icons.hourglass_top_outlined,
+        icon: Icons.hourglass_top_rounded,
         label: Text(context.l10n.joinSearching, style: AppTypography.body),
       ),
       error: (error, _) => _ApercuCard(
-        icon: Icons.error_outline,
+        icon: Icons.error_outline_rounded,
         iconColor: AppColors.danger,
         label: Text(messageErreurAuth(error), style: AppTypography.body),
       ),
       data: (value) => value == null || value.dejaUtilisee
           ? _ApercuCard(
-              icon: Icons.error_outline,
+              icon: Icons.error_outline_rounded,
               iconColor: AppColors.danger,
               label: Text(
                 value == null
@@ -307,7 +285,7 @@ class _ApercuTontine extends ConsumerWidget {
               ),
             )
           : _ApercuCard(
-              icon: Icons.groups_outlined,
+              icon: Icons.groups_rounded,
               label: Text.rich(
                 TextSpan(
                   style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
@@ -326,7 +304,7 @@ class _ApercuTontine extends ConsumerWidget {
 }
 
 class _ApercuCard extends StatelessWidget {
-  const _ApercuCard({required this.icon, required this.label, this.iconColor = AppColors.ink});
+  const _ApercuCard({required this.icon, required this.label, this.iconColor = AppColors.indigo});
 
   final IconData icon;
   final Color iconColor;
@@ -334,15 +312,27 @@ class _ApercuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(children: [
-          CircleAvatar(backgroundColor: AppColors.canvas, child: Icon(icon, color: iconColor)),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(child: label),
-        ]),
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        border: Border.all(color: AppColors.line),
+        boxShadow: AppShadows.soft,
       ),
+      child: Row(children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: iconColor == AppColors.danger ? AppColors.danger.withValues(alpha: 0.1) : AppColors.indigoSoft,
+            borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
+          ),
+          child: Icon(icon, color: iconColor),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(child: label),
+      ]),
     );
   }
 }

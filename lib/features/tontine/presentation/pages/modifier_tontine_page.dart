@@ -25,6 +25,7 @@ import '../widgets/periodicite_field.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 /// Formulaire de modification de la tontine courante : tous les champs
 /// restent modifiables tant qu'aucun tour n'a démarré ([toursProvider]).
@@ -128,6 +129,7 @@ class _ModifierTontinePageState extends ConsumerState<ModifierTontinePage> {
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: context.l10n.commonBack,

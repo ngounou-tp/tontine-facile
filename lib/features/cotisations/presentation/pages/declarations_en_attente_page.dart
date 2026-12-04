@@ -18,6 +18,7 @@ import '../../../membres/application/membres_providers.dart';
 import '../../application/cotisations_providers.dart';
 import '../widgets/declaration_card.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 /// Onglet Déclarations : toutes les déclarations de paiement (en attente,
 /// validées, contestées), groupées par tour — le tour le plus récent en
@@ -42,7 +43,10 @@ class DeclarationsEnAttentePage extends ConsumerWidget {
 
     return AppScaffold(
       selectedNavIndex: 3,
-      appBar: AppBar(title: Text(context.l10n.navDeclarations)),
+      appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
+        title: Text(context.l10n.navDeclarations),
+      ),
       body: enErreur
           ? ErrorView(
               message: context.l10n.declListLoadError,

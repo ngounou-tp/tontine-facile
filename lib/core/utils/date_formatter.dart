@@ -34,6 +34,12 @@ String formatDateCourte(DateTime date) {
   return _anglais ? '$jour, $mois ${date.day}' : '$jour ${date.day} $mois';
 }
 
+/// `janv.` / `Jan` : axe des mois d'un graphique.
+String formatMoisCourt(DateTime date) => _moisCourants[date.month - 1];
+
+/// `janv. 2026` / `Jan 2026`.
+String formatMois(DateTime date) => '${_moisCourants[date.month - 1]} ${date.year}';
+
 /// Distance relative à aujourd'hui pour une échéance : « aujourd'hui »,
 /// « demain », « dans 5 jours », « il y a 2 jours ».
 String formatEcheanceRelative(DateTime date, {DateTime? maintenant}) {

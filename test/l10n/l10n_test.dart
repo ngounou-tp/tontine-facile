@@ -55,7 +55,8 @@ void main() {
       final code = Directory('lib')
           .listSync(recursive: true)
           .whereType<File>()
-          .where((f) => f.path.endsWith('.dart') && !f.path.contains('/l10n/gen/'))
+          // Séparateur normalisé : sous Windows, `path` utilise des `\`.
+          .where((f) => f.path.endsWith('.dart') && !f.path.replaceAll(r'\', '/').contains('/l10n/gen/'))
           .map((f) => f.readAsStringSync())
           .join('\n');
       final orphelines = cles.where((cle) => !RegExp('\\b$cle\\b').hasMatch(code)).toList();

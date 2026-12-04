@@ -32,9 +32,9 @@ void main() {
 
     expect(
       await notifier.inscrire(email: 'aicha@example.com', password: 'secret123'),
-      IssueInscription.connecte,
+      IssueInscription.aConnecter,
     );
-    await notifier.deconnecter();
+    // Sans confirmation d'e-mail, l'inscription ne laisse pas de session.
     expect(auth.currentUser, isNull);
 
     final utilisateur = await notifier.connecter(email: 'aicha@example.com', password: 'secret123');
@@ -59,6 +59,7 @@ void main() {
   test("un code d'invitation invalide renvoie un message clair", () async {
     final notifier = container.read(authControllerProvider.notifier);
     await notifier.inscrire(email: 'x@example.com', password: 'secret123');
+    await notifier.connecter(email: 'x@example.com', password: 'secret123');
 
     await expectLater(
       () => notifier.rejoindreAvecCode('ZZZZZZ'),

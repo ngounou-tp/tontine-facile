@@ -55,4 +55,19 @@ app.*.map.json
 /firestore-tests/node_modules/
 # Generated fresh from firestore.rules before every run (see scripts/copy-rules.mjs)
 /firestore-tests/firestore.test.rules
-env/live.json
+# Paramètres réels de chaque environnement (voir env/*.json.example).
+env/dev.json
+env/prod.json
+
+# Cache de la CLI Supabase (projet lié, branches locales)
+supabase/.branches/
+supabase/.temp/
+
+# Restes des Cloud Functions Firebase (build compilé, dépendances) : le backend
+# est passé aux Edge Functions Supabase.
+/functions/
+
+# Dépendances Node et fichiers d'environnement locaux, où qu'ils soient.
+node_modules/
+.env.local
+.env.*.local

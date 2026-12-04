@@ -2,18 +2,19 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "DjanguiBook (Supabase local)",
+      "name": "DjanguiBook (développement)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "args": ["--dart-define-from-file=env/local.json"]
+      "args": ["--dart-define-from-file=env/dev.json"]
     },
     {
-      "name": "DjanguiBook (Supabase en ligne)",
+      "name": "DjanguiBook (production)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "args": ["--dart-define-from-file=env/live.json"]
+      "flutterMode": "release",
+      "args": ["--dart-define-from-file=env/prod.json"]
     }
   ]
 }

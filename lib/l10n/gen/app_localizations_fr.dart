@@ -153,7 +153,25 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le mot de passe doit contenir au moins 6 caractères.';
 
   @override
-  String get authTagline => 'Le registre de votre tontine, toujours à jour';
+  String get authEmailHint => 'nom@exemple.com';
+
+  @override
+  String get loginTitle => 'Bon retour parmi nous';
+
+  @override
+  String get loginSubtitle =>
+      'Connectez-vous pour retrouver vos tontines et vos boutiques.';
+
+  @override
+  String get loginNoAccount => 'Pas encore de compte ?';
+
+  @override
+  String get signupSubtitle =>
+      'Un e-mail et un mot de passe suffisent. Vous créerez ou rejoindrez un groupe juste après.';
+
+  @override
+  String get signupAccountCreated =>
+      'Compte créé. Connectez-vous avec votre e-mail et votre mot de passe.';
 
   @override
   String get loginEnterEmailForReset =>
@@ -200,14 +218,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get welcomeCreateDescription =>
-      'Démarrez un nouveau groupe, invitez vos membres et suivez les cotisations dès aujourd\'hui.';
+      'Créez le groupe, invitez les membres, suivez chaque cotisation.';
 
   @override
   String get welcomeJoinTitle => 'Rejoindre une tontine';
 
   @override
   String get welcomeJoinDescription =>
-      'Vous avez reçu un code de votre trésorier ? Rejoignez son groupe en quelques secondes.';
+      'Un code reçu de votre trésorier ? Rejoignez son groupe.';
 
   @override
   String get commonSignOut => 'Se déconnecter';
@@ -1661,4 +1679,1271 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorTransferOwnershipRequired =>
       'Vous êtes le seul propriétaire d\'un groupe : nommez d\'abord un autre propriétaire avant de supprimer votre compte.';
+
+  @override
+  String get errorInvalidPhone =>
+      'Ce numéro n\'est pas un numéro mobile camerounais valide.';
+
+  @override
+  String get errorNotAShop => 'Ce groupe n\'est pas une boutique.';
+
+  @override
+  String get commonEdit => 'Modifier';
+
+  @override
+  String get groupTypeTontine => 'Tontine';
+
+  @override
+  String get groupTypeSavings => 'Caisse';
+
+  @override
+  String get groupTypeShop => 'Boutique';
+
+  @override
+  String get groupsCreateSection => 'Créer ou rejoindre';
+
+  @override
+  String get groupsOpenShop => 'Ouvrir une boutique';
+
+  @override
+  String get welcomeShopTitle => 'Ouvrir ma boutique';
+
+  @override
+  String get welcomeShopDescription =>
+      'Vendez en paiements échelonnés, encaissez sur Mobile Money.';
+
+  @override
+  String get categoryAppliances => 'Électroménager';
+
+  @override
+  String get categoryPhones => 'Téléphonie';
+
+  @override
+  String get categoryFashion => 'Mode & beauté';
+
+  @override
+  String get categoryHome => 'Maison';
+
+  @override
+  String get categoryFood => 'Alimentation';
+
+  @override
+  String get categoryBuilding => 'Matériaux';
+
+  @override
+  String get categoryServices => 'Services';
+
+  @override
+  String get categoryOther => 'Autre';
+
+  @override
+  String get operatorMtn => 'MTN MoMo';
+
+  @override
+  String get operatorOrange => 'Orange Money';
+
+  @override
+  String get shopCreateTitle => 'Ouvrir ma boutique';
+
+  @override
+  String get shopStepIdentity => 'Votre boutique';
+
+  @override
+  String get shopStepIdentitySubtitle =>
+      'Son nom et ce que vous vendez : c\'est ce que vos clients verront.';
+
+  @override
+  String get shopStepContact => 'Où vous trouver';
+
+  @override
+  String get shopStepContactSubtitle =>
+      'Vos clients sauront où vous êtes et qui appeler.';
+
+  @override
+  String get shopStepPayout => 'Recevoir l\'argent';
+
+  @override
+  String get shopStepPayoutSubtitle =>
+      'Le compte Mobile Money où arrivent les paiements de vos clients.';
+
+  @override
+  String get shopStepReview => 'Tout est prêt ?';
+
+  @override
+  String get shopStepReviewSubtitle =>
+      'Vérifiez avant d\'ouvrir. Tout reste modifiable ensuite.';
+
+  @override
+  String get shopFieldName => 'Nom de la boutique';
+
+  @override
+  String get shopFieldNameHint => 'Ex. Électro Akwa';
+
+  @override
+  String get shopFieldCategory => 'Ce que vous vendez';
+
+  @override
+  String get shopFieldTown => 'Ville';
+
+  @override
+  String get shopFieldTownHint => 'Ex. Douala';
+
+  @override
+  String get shopFieldContactPhone => 'Téléphone de la boutique';
+
+  @override
+  String get shopFieldContactPhoneHelp =>
+      'Le numéro que vos clients peuvent appeler.';
+
+  @override
+  String get shopFieldDescription => 'Description (facultatif)';
+
+  @override
+  String get shopFieldDescriptionHint =>
+      'Ex. Téléviseurs et réfrigérateurs, livraison dans tout Douala.';
+
+  @override
+  String get shopFieldOperator => 'Opérateur';
+
+  @override
+  String get shopFieldPayoutPhone => 'Numéro Mobile Money';
+
+  @override
+  String get shopFieldHolder => 'Nom du titulaire';
+
+  @override
+  String get shopFieldHolderHelp =>
+      'Tel qu\'enregistré chez l\'opérateur : vos clients le voient au moment de payer.';
+
+  @override
+  String get shopUseContactPhone => 'Utiliser le numéro de la boutique';
+
+  @override
+  String shopOperatorDetected(String operator) {
+    return '$operator reconnu d\'après le numéro';
+  }
+
+  @override
+  String get shopPayoutSkip => 'Ajouter plus tard';
+
+  @override
+  String get shopPayoutSkipHint =>
+      'Sans compte de versement, vos clients ne pourront pas encore payer en ligne.';
+
+  @override
+  String get shopPayoutSecurity =>
+      'Seul le propriétaire de la boutique peut modifier ce compte.';
+
+  @override
+  String get shopReviewPayoutLater => 'À ajouter plus tard';
+
+  @override
+  String get shopSubmit => 'Ouvrir ma boutique';
+
+  @override
+  String get shopErrorName => 'Donnez un nom d\'au moins 2 lettres.';
+
+  @override
+  String get shopErrorCategory => 'Choisissez ce que vous vendez.';
+
+  @override
+  String get shopErrorTown => 'Indiquez votre ville.';
+
+  @override
+  String get shopErrorPhone =>
+      '9 chiffres commençant par 6, par exemple 677 12 34 56.';
+
+  @override
+  String get shopErrorHolder => 'Indiquez le nom du titulaire.';
+
+  @override
+  String get shopErrorOperator => 'Choisissez l\'opérateur.';
+
+  @override
+  String get shopSuccessTitle => 'Votre boutique est ouverte';
+
+  @override
+  String shopSuccessMessage(String name) {
+    return '$name est prête. Encore quelques pas et vos premiers clients pourront payer.';
+  }
+
+  @override
+  String get shopSuccessCta => 'Aller à ma boutique';
+
+  @override
+  String get shopHomeFirstSteps => 'Premiers pas';
+
+  @override
+  String shopHomeProgress(int done, int total) {
+    return '$done sur $total';
+  }
+
+  @override
+  String get shopTaskOpened => 'Boutique ouverte';
+
+  @override
+  String get shopTaskOpenedDescription =>
+      'Votre vitrine existe : nom, ville et contact.';
+
+  @override
+  String get shopTaskPayout => 'Ajouter le compte de versement';
+
+  @override
+  String get shopTaskPayoutDescription =>
+      'Pour recevoir les paiements Mobile Money.';
+
+  @override
+  String get shopTaskProducts => 'Ajouter vos produits';
+
+  @override
+  String get shopTaskProductsDescription =>
+      'Avec leur prix et leur plan de paiement.';
+
+  @override
+  String get shopTaskCustomers => 'Inviter vos premiers clients';
+
+  @override
+  String get shopTaskCustomersDescription =>
+      'Ils suivront leurs paiements depuis leur téléphone.';
+
+  @override
+  String get shopHomePayoutSection => 'Encaissement';
+
+  @override
+  String get shopHomePayoutMissing => 'Aucun compte de versement';
+
+  @override
+  String get shopHomePayoutMissingOwner =>
+      'Ajoutez-le pour que vos clients puissent payer.';
+
+  @override
+  String get shopHomePayoutMissingOther => 'Le propriétaire doit l\'ajouter.';
+
+  @override
+  String get shopHomePayoutAdd => 'Ajouter le compte';
+
+  @override
+  String get shopHomeAboutSection => 'La boutique';
+
+  @override
+  String get shopHomeContact => 'Contact';
+
+  @override
+  String get shopHomeNotFound => 'Cette boutique n\'est plus accessible.';
+
+  @override
+  String get payoutTitle => 'Compte de versement';
+
+  @override
+  String get payoutSubtitle =>
+      'Les paiements de vos clients arrivent sur ce compte.';
+
+  @override
+  String get payoutSave => 'Enregistrer le compte';
+
+  @override
+  String get payoutSaved => 'Compte de versement enregistré.';
+
+  @override
+  String get commonCopyNumber => 'Copier le numéro';
+
+  @override
+  String get commonNumberCopied => 'Numéro copié.';
+
+  @override
+  String get commonDelete => 'Supprimer';
+
+  @override
+  String get commonLess => 'Moins';
+
+  @override
+  String get commonMore => 'Plus';
+
+  @override
+  String get reasonRequired => 'Indiquez un motif.';
+
+  @override
+  String get demoTitle => 'Données de démonstration';
+
+  @override
+  String get demoDescription =>
+      'Projet de développement : crée des tontines, des boutiques, des produits, des achats et des paiements fictifs autour de votre compte pour essayer chaque écran.';
+
+  @override
+  String get demoMenu => 'Démonstration';
+
+  @override
+  String get demoLoad => 'Charger les données de démo';
+
+  @override
+  String get demoLoadMessage =>
+      'Les données de démonstration existantes seront remplacées. Vos propres groupes ne sont pas touchés.';
+
+  @override
+  String get demoLoadConfirm => 'Charger';
+
+  @override
+  String get demoLoaded => 'Données de démonstration prêtes.';
+
+  @override
+  String get welcomeBuyTitle => 'Acheter à crédit';
+
+  @override
+  String get welcomeBuyDescription =>
+      'Choisissez un produit dans une boutique et payez-le petit à petit.';
+
+  @override
+  String get groupsMarketSection => 'Acheter';
+
+  @override
+  String get groupsExploreMarket => 'Explorer le marché';
+
+  @override
+  String get marketTitle => 'Marché';
+
+  @override
+  String get marketHeadline => 'Achetez maintenant, payez petit à petit';
+
+  @override
+  String get marketSubtitle =>
+      'Des boutiques qui vendent à crédit, avec un plan de paiement clair.';
+
+  @override
+  String get marketSearchHint => 'Boutique, ville…';
+
+  @override
+  String get marketAllCategories => 'Tout';
+
+  @override
+  String get marketEmpty => 'Aucune boutique ne vend encore à crédit.';
+
+  @override
+  String get marketNoResult =>
+      'Aucune boutique ne correspond à votre recherche.';
+
+  @override
+  String marketShopSummary(int count, String minPrice) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count produits',
+      one: '1 produit',
+    );
+    return '$_temp0 · dès $minPrice';
+  }
+
+  @override
+  String marketProductsSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count produits',
+      one: '1 produit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marketNoProducts =>
+      'Cette boutique n’a aucun produit en vente pour le moment.';
+
+  @override
+  String get marketBuyOnCredit => 'Acheter à crédit';
+
+  @override
+  String get escrowTitle => 'Paiement protégé';
+
+  @override
+  String get escrowExplanation =>
+      'Payé dans l’application, votre argent est retenu jusqu’à ce que vous confirmiez avoir reçu le produit. En cas d’annulation, il vous est remboursé.';
+
+  @override
+  String get paymentModeApp => 'Dans l’application';
+
+  @override
+  String get paymentModeOffApp => 'Directement à la boutique';
+
+  @override
+  String get periodicityWeekly => 'Chaque semaine';
+
+  @override
+  String get periodicityMonthly => 'Chaque mois';
+
+  @override
+  String planWeekly(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semaines × $amount',
+      one: '1 paiement de $amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planMonthly(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mois × $amount',
+      one: '1 paiement de $amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderStatusPending => 'En attente';
+
+  @override
+  String get orderStatusRejected => 'Refusée';
+
+  @override
+  String get orderStatusCancelled => 'Annulée';
+
+  @override
+  String get orderStatusActive => 'En cours';
+
+  @override
+  String get orderStatusPaid => 'Payée';
+
+  @override
+  String get orderStatusDelivered => 'Livrée';
+
+  @override
+  String get orderStatusDisputed => 'Problème signalé';
+
+  @override
+  String get paymentStatusPending => 'À vérifier';
+
+  @override
+  String get paymentStatusConfirmed => 'Confirmé';
+
+  @override
+  String get paymentStatusContested => 'Contesté';
+
+  @override
+  String get paymentStatusEscrow => 'Protégé';
+
+  @override
+  String get paymentStatusReleased => 'Versé';
+
+  @override
+  String get paymentStatusRefunded => 'Remboursé';
+
+  @override
+  String get purchaseRequestTitle => 'Demande d’achat';
+
+  @override
+  String get purchaseSchedulePreview => 'Votre plan de paiement';
+
+  @override
+  String purchaseInstallmentNumber(int number) {
+    return 'Échéance $number';
+  }
+
+  @override
+  String purchaseInstallmentPartial(String amount) {
+    return '$amount déjà payés';
+  }
+
+  @override
+  String get purchaseFirstDueOnAcceptance => 'À l’acceptation';
+
+  @override
+  String purchaseMoreInstallments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count autres échéances',
+      one: '+ 1 autre échéance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purchaseHowItWorks => 'Comment ça marche';
+
+  @override
+  String get purchaseStepAccept => 'La boutique accepte votre demande.';
+
+  @override
+  String get purchaseStepPay =>
+      'Vous payez les échéances, dans l’application ou à la boutique.';
+
+  @override
+  String get purchaseStepReceive =>
+      'Une fois tout payé, vous récupérez le produit et confirmez la réception.';
+
+  @override
+  String get purchaseYourDetails => 'Vos coordonnées';
+
+  @override
+  String get purchaseFullName => 'Nom complet';
+
+  @override
+  String get purchaseNameRequired =>
+      'Indiquez votre nom (2 caractères au moins).';
+
+  @override
+  String get purchasePhone => 'Téléphone';
+
+  @override
+  String get purchasePhoneHelp => 'La boutique vous appellera à ce numéro.';
+
+  @override
+  String get purchaseMessage => 'Message à la boutique (facultatif)';
+
+  @override
+  String get purchaseMessageHint =>
+      'Couleur, taille, date de retrait souhaitée…';
+
+  @override
+  String get purchaseSendRequest => 'Envoyer la demande';
+
+  @override
+  String get purchaseNoChargeYet =>
+      'Rien n’est débité maintenant : vous payez après l’acceptation.';
+
+  @override
+  String get purchaseRequestSent => 'Demande envoyée à la boutique.';
+
+  @override
+  String get purchasesTitle => 'Mes achats';
+
+  @override
+  String get purchasesEmptyTitle => 'Aucun achat pour l’instant';
+
+  @override
+  String get purchasesEmpty =>
+      'Trouvez un produit sur le marché et payez-le en plusieurs fois.';
+
+  @override
+  String get purchasesExplore => 'Explorer le marché';
+
+  @override
+  String get purchasesToPay => 'À payer';
+
+  @override
+  String get purchasesWaiting => 'En attente';
+
+  @override
+  String get purchasesDone => 'Terminés';
+
+  @override
+  String get purchasesLeftToPay => 'Reste à payer';
+
+  @override
+  String purchasesNextDue(String amount, String when, String product) {
+    return 'Prochaine échéance : $amount $when · $product';
+  }
+
+  @override
+  String get purchasesPaidTotal => 'Déjà payé';
+
+  @override
+  String get purchasesInEscrow => 'Protégé';
+
+  @override
+  String get purchaseTitle => 'Mon achat';
+
+  @override
+  String get purchaseNotFound => 'Cette commande est introuvable.';
+
+  @override
+  String purchasePaidOf(String paid, String total) {
+    return '$paid sur $total';
+  }
+
+  @override
+  String purchaseRemaining(String amount) {
+    return 'reste $amount';
+  }
+
+  @override
+  String purchaseLate(String amount) {
+    return 'En retard : $amount';
+  }
+
+  @override
+  String purchaseNextInstallment(String amount, String when) {
+    return 'Prochaine échéance : $amount $when';
+  }
+
+  @override
+  String get purchaseConfirmReceptionHint =>
+      'Tout est payé : confirmez la réception une fois le produit en main.';
+
+  @override
+  String get purchaseViewProof => 'Voir la preuve';
+
+  @override
+  String purchaseHeldInEscrow(String amount) {
+    return '$amount protégés';
+  }
+
+  @override
+  String purchaseBeingChecked(String amount) {
+    return '$amount en vérification';
+  }
+
+  @override
+  String get purchasePlanSection => 'Plan de paiement';
+
+  @override
+  String purchasePaymentsSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paiements',
+      one: '1 paiement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purchaseShopContact => 'Boutique';
+
+  @override
+  String purchaseRequestedOn(String date) {
+    return 'Demande du $date';
+  }
+
+  @override
+  String get purchasePendingTitle => 'Demande envoyée';
+
+  @override
+  String purchasePendingMessage(String shop) {
+    return '$shop doit l’accepter avant que vous ne commenciez à payer.';
+  }
+
+  @override
+  String get purchaseWithdraw => 'Retirer ma demande';
+
+  @override
+  String get purchaseWithdrawTitle => 'Retirer la demande ?';
+
+  @override
+  String get purchaseWithdrawMessage =>
+      'La boutique ne la verra plus. Vous pourrez en envoyer une autre.';
+
+  @override
+  String get purchaseWithdrawn => 'Demande retirée.';
+
+  @override
+  String get purchaseRejectedTitle => 'Demande refusée';
+
+  @override
+  String get purchaseRejectedNoReason => 'La boutique n’a pas donné de motif.';
+
+  @override
+  String get purchaseCancelledTitle => 'Commande annulée';
+
+  @override
+  String get purchaseCancelledMessage => 'Cette commande n’est plus active.';
+
+  @override
+  String get purchaseRefunded =>
+      'Les paiements faits dans l’application vous ont été remboursés.';
+
+  @override
+  String get purchaseActiveMessage =>
+      'Payez à votre rythme : chaque paiement réduit le reste, même partiel.';
+
+  @override
+  String get purchasePay => 'Payer une échéance';
+
+  @override
+  String get purchaseAllDeclared =>
+      'Tout le reste est déjà déclaré : la boutique vérifie vos paiements.';
+
+  @override
+  String get purchasePaidTitle => 'Tout est payé';
+
+  @override
+  String purchasePaidWaitingHandover(String shop) {
+    return '$shop prépare votre produit. Confirmez la réception dès que vous l’avez : le paiement protégé lui sera alors versé.';
+  }
+
+  @override
+  String purchaseHandedOver(String date, String releaseDate) {
+    return 'La boutique indique vous avoir remis le produit le $date. Sans réclamation de votre part, le paiement lui sera versé à partir du $releaseDate.';
+  }
+
+  @override
+  String get purchaseConfirmReception => 'J’ai reçu mon produit';
+
+  @override
+  String get purchaseConfirmReceptionTitle => 'Confirmer la réception ?';
+
+  @override
+  String purchaseConfirmReceptionMessage(String shop) {
+    return 'Le paiement protégé sera versé à $shop. Ne confirmez qu’une fois le produit en main et en bon état.';
+  }
+
+  @override
+  String get purchaseReceptionConfirmed => 'Réception confirmée. Merci !';
+
+  @override
+  String get purchaseDeliveredTitle => 'Produit reçu';
+
+  @override
+  String purchaseDeliveredMessage(String date) {
+    return 'Achat terminé le $date.';
+  }
+
+  @override
+  String get purchaseReport => 'Signaler un problème';
+
+  @override
+  String get purchaseReportTitle => 'Signaler un problème';
+
+  @override
+  String get purchaseReportHint =>
+      'Décrivez le problème : produit absent, abîmé, différent…';
+
+  @override
+  String get purchaseReported =>
+      'Problème signalé : le paiement protégé est gelé jusqu’à ce qu’il soit réglé.';
+
+  @override
+  String get purchaseDisputeTitle => 'Problème signalé';
+
+  @override
+  String get purchaseDisputeMessage =>
+      'Le paiement protégé est gelé. Contactez la boutique ; une fois le problème réglé, indiquez-le ici.';
+
+  @override
+  String get purchaseResolveProblem => 'Le problème est réglé';
+
+  @override
+  String get purchaseProblemResolved =>
+      'C’est noté : la commande reprend son cours.';
+
+  @override
+  String get purchasePayTitle => 'Payer';
+
+  @override
+  String get purchaseNothingToPay =>
+      'Rien à payer sur cette commande pour le moment.';
+
+  @override
+  String purchaseRemainingToPay(String amount, String shop) {
+    return 'Reste à payer : $amount à $shop';
+  }
+
+  @override
+  String get purchasePaymentMode => 'Comment payez-vous ?';
+
+  @override
+  String get purchaseRecommended => 'Recommandé';
+
+  @override
+  String get purchaseModeAppDetail =>
+      'Mobile Money depuis l’application. L’argent reste protégé jusqu’à la réception du produit.';
+
+  @override
+  String get purchaseModeOffAppDetail =>
+      'Vous avez déjà payé en main propre ou par transfert : joignez la preuve, la boutique la vérifie.';
+
+  @override
+  String get purchaseAmount => 'Montant';
+
+  @override
+  String purchaseAmountTooHigh(String amount) {
+    return 'Au plus $amount.';
+  }
+
+  @override
+  String get purchasePayingNumber => 'Numéro Mobile Money à débiter';
+
+  @override
+  String get purchaseOperatorRequired => 'Choisissez l’opérateur.';
+
+  @override
+  String get purchasePayNow => 'Payer maintenant';
+
+  @override
+  String get purchasePayNowFootnote =>
+      'Vous validerez le paiement sur votre téléphone. Il est retenu jusqu’à la réception du produit.';
+
+  @override
+  String get purchaseDeclarePayment => 'Envoyer la preuve';
+
+  @override
+  String get purchaseDeclareFootnote =>
+      'Ce paiement compte dès que la boutique le confirme.';
+
+  @override
+  String purchasePaidInApp(String amount) {
+    return '$amount payés et protégés.';
+  }
+
+  @override
+  String get purchasePaymentDeclared =>
+      'Paiement envoyé à la boutique pour vérification.';
+
+  @override
+  String get purchaseInAppUnavailable =>
+      'Le paiement dans l’application n’est pas encore disponible. Payez la boutique directement et envoyez la preuve.';
+
+  @override
+  String get shopHomeAllHandled => 'À jour';
+
+  @override
+  String shopHomeToHandle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count à traiter',
+      one: '1 à traiter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopHomeListedTitle => 'Visible sur le marché';
+
+  @override
+  String get shopHomeListedHint =>
+      'Les clients voient vos produits en vente et peuvent demander à les acheter à crédit.';
+
+  @override
+  String get shopHomeListed => 'Votre boutique est visible sur le marché.';
+
+  @override
+  String get shopHomeUnlisted =>
+      'Votre boutique n’est plus visible sur le marché.';
+
+  @override
+  String get shopProductsTitle => 'Produits';
+
+  @override
+  String get shopProductsHint =>
+      'Chaque produit a un prix et un plan de paiement. Touchez-en un pour le modifier.';
+
+  @override
+  String get shopProductsEmptyTitle => 'Aucun produit';
+
+  @override
+  String get shopProductsEmpty =>
+      'Ajoutez ce que vous vendez à crédit : vos clients pourront le demander depuis le marché.';
+
+  @override
+  String get shopProductAdd => 'Ajouter un produit';
+
+  @override
+  String get shopProductHidden => 'Retiré';
+
+  @override
+  String get shopProductNew => 'Nouveau produit';
+
+  @override
+  String get shopProductEdit => 'Modifier le produit';
+
+  @override
+  String get shopProductName => 'Nom';
+
+  @override
+  String get shopProductNameHint => 'Ex. : Réfrigérateur 180 L';
+
+  @override
+  String get shopProductNameRequired =>
+      'Indiquez un nom (2 caractères au moins).';
+
+  @override
+  String get shopProductDescription => 'Description (facultatif)';
+
+  @override
+  String get shopProductPrice => 'Prix total';
+
+  @override
+  String shopProductPriceRange(String min, String max) {
+    return 'Entre $min et $max.';
+  }
+
+  @override
+  String get shopProductRhythm => 'Rythme des paiements';
+
+  @override
+  String get shopProductInstallments => 'Nombre d’échéances';
+
+  @override
+  String get shopProductPlanPreviewEmpty =>
+      'Indiquez le prix pour voir le plan.';
+
+  @override
+  String get shopProductOnSale => 'En vente';
+
+  @override
+  String get shopProductOnSaleHint =>
+      'Retiré de la vente, il n’apparaît plus sur le marché ; les commandes en cours continuent.';
+
+  @override
+  String get shopProductCreate => 'Ajouter le produit';
+
+  @override
+  String get shopProductCreated => 'Produit ajouté.';
+
+  @override
+  String get shopProductSaved => 'Produit enregistré.';
+
+  @override
+  String get shopProductDeleteTitle => 'Supprimer ce produit ?';
+
+  @override
+  String get shopProductDeleteMessage =>
+      'Il disparaît de votre catalogue. Un produit déjà commandé ne peut pas être supprimé : retirez-le de la vente.';
+
+  @override
+  String get shopProductDeleted => 'Produit supprimé.';
+
+  @override
+  String get shopOrdersTitle => 'Commandes';
+
+  @override
+  String shopOrdersToHandle(int count) {
+    return 'À traiter ($count)';
+  }
+
+  @override
+  String get shopOrdersActive => 'En cours';
+
+  @override
+  String get shopOrdersClosed => 'Terminées';
+
+  @override
+  String get shopOrdersNothingToHandle =>
+      'Rien à traiter. Les nouvelles demandes et les paiements à vérifier arrivent ici.';
+
+  @override
+  String get shopOrdersNoneActive => 'Aucune commande en cours.';
+
+  @override
+  String get shopOrdersNoneClosed => 'Aucune commande terminée.';
+
+  @override
+  String get shopOrderReasonNew => 'Nouvelle demande : acceptez ou refusez';
+
+  @override
+  String get shopOrderReasonDispute => 'Problème signalé par le client';
+
+  @override
+  String shopOrderReasonCheck(String amount) {
+    return '$amount à vérifier';
+  }
+
+  @override
+  String get shopOrderReasonHandover => 'Payée : remettez le produit';
+
+  @override
+  String shopOrderLate(String amount) {
+    return 'Retard : $amount';
+  }
+
+  @override
+  String get shopOrderTitle => 'Commande';
+
+  @override
+  String get shopOrderCustomer => 'Client';
+
+  @override
+  String shopOrderEscrowHeld(String amount) {
+    return '$amount protégés, versés à la réception.';
+  }
+
+  @override
+  String get shopOrderNewTitle => 'Nouvelle demande';
+
+  @override
+  String get shopOrderNewMessage =>
+      'En acceptant, le plan de paiement démarre aujourd’hui. Vérifiez d’abord que le produit est disponible.';
+
+  @override
+  String get shopOrderAccept => 'Accepter';
+
+  @override
+  String get shopOrderAcceptTitle => 'Accepter la demande ?';
+
+  @override
+  String shopOrderAcceptMessage(String customer, String plan) {
+    return '$customer pourra commencer à payer : $plan.';
+  }
+
+  @override
+  String get shopOrderAccepted => 'Demande acceptée.';
+
+  @override
+  String get shopOrderReject => 'Refuser';
+
+  @override
+  String get shopOrderRejectTitle => 'Refuser la demande';
+
+  @override
+  String get shopOrderRejectHint =>
+      'Expliquez au client pourquoi (rupture de stock…).';
+
+  @override
+  String get shopOrderRejected => 'Demande refusée.';
+
+  @override
+  String shopOrderNextDue(String amount, String when) {
+    return 'Prochaine échéance : $amount $when';
+  }
+
+  @override
+  String get shopOrderActiveMessage =>
+      'Le client paie ses échéances. Vous serez prévenu des paiements à vérifier.';
+
+  @override
+  String get shopOrderCheckBelow =>
+      'Un paiement déclaré attend votre vérification, plus bas.';
+
+  @override
+  String get shopOrderPaidTitle => 'Commande payée';
+
+  @override
+  String get shopOrderPaidMessage =>
+      'Remettez le produit au client, puis indiquez-le ici.';
+
+  @override
+  String get shopOrderHandover => 'J’ai remis le produit';
+
+  @override
+  String get shopOrderHandoverTitle => 'Produit remis ?';
+
+  @override
+  String shopOrderHandoverMessage(String customer) {
+    return '$customer sera invité à confirmer la réception. Sans réclamation sous 7 jours, vous pourrez débloquer le paiement protégé.';
+  }
+
+  @override
+  String get shopOrderHandedOver => 'Remise enregistrée.';
+
+  @override
+  String get shopOrderWaitingConfirmationTitle =>
+      'En attente de la confirmation du client';
+
+  @override
+  String get shopOrderReleaseAllowed =>
+      '7 jours sont passés sans réclamation : vous pouvez débloquer le paiement.';
+
+  @override
+  String shopOrderReleaseFrom(String date) {
+    return 'Sans réclamation, vous pourrez débloquer le paiement à partir du $date.';
+  }
+
+  @override
+  String get shopOrderRelease => 'Débloquer le paiement';
+
+  @override
+  String get shopOrderReleased =>
+      'Paiement débloqué : il est versé sur votre compte.';
+
+  @override
+  String get shopOrderDisputeTitle => 'Problème signalé';
+
+  @override
+  String get shopOrderDisputeMessage =>
+      'Le paiement protégé est gelé. Contactez le client ; il lèvera le signalement une fois le problème réglé.';
+
+  @override
+  String get shopOrderDeliveredMessage => 'Le client a confirmé la réception.';
+
+  @override
+  String get shopOrderClosedMessage => 'Cette commande est close.';
+
+  @override
+  String get shopOrderCancel => 'Annuler la commande';
+
+  @override
+  String get shopOrderCancelTitle => 'Annuler la commande';
+
+  @override
+  String get shopOrderCancelReasonHint => 'Motif communiqué au client';
+
+  @override
+  String get shopOrderCancelHint => 'Le client sera prévenu.';
+
+  @override
+  String shopOrderCancelRefundHint(String amount) {
+    return '$amount payés dans l’application seront remboursés au client.';
+  }
+
+  @override
+  String get shopOrderCancelled => 'Commande annulée.';
+
+  @override
+  String get shopPaymentConfirm => 'Confirmer';
+
+  @override
+  String shopPaymentConfirmed(String amount) {
+    return '$amount confirmés.';
+  }
+
+  @override
+  String get shopPaymentContest => 'Contester';
+
+  @override
+  String get shopPaymentContestTitle => 'Contester ce paiement';
+
+  @override
+  String get shopPaymentContestHint =>
+      'Ex. : rien reçu sur le compte, montant différent…';
+
+  @override
+  String get shopPaymentContested => 'Paiement contesté.';
+
+  @override
+  String get shopStatsTitle => 'Statistiques';
+
+  @override
+  String get shopStatsThisMonth => 'Encaissé ce mois-ci';
+
+  @override
+  String shopStatsVsLastMonth(String delta) {
+    return '$delta par rapport au mois dernier';
+  }
+
+  @override
+  String get shopStatsEscrow => 'Protégé';
+
+  @override
+  String get shopStatsPaidOut => 'Versé';
+
+  @override
+  String get shopStatsOutstanding => 'Reste à encaisser';
+
+  @override
+  String get shopStatsToCheck => 'Paiements à vérifier';
+
+  @override
+  String get shopStatsOrders => 'Commandes en cours';
+
+  @override
+  String shopStatsOrdersDetail(int pending, int delivered) {
+    return '$pending en attente · $delivered livrées';
+  }
+
+  @override
+  String get shopStatsAcceptance => 'Demandes acceptées';
+
+  @override
+  String shopStatsInAppShare(String share) {
+    return '$share payé dans l’app';
+  }
+
+  @override
+  String get shopStatsMonthly => 'Encaissements sur 6 mois';
+
+  @override
+  String get shopStatsChartLabel =>
+      'Encaissements par mois, dans l’application et hors application';
+
+  @override
+  String get shopStatsMonth => 'Mois';
+
+  @override
+  String get shopStatsTotal => 'Total';
+
+  @override
+  String get shopStatsTopProducts => 'Produits qui vendent';
+
+  @override
+  String shopStatsOrderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commandes',
+      one: '1 commande',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorAmountExceedsRemaining =>
+      'Ce montant dépasse ce qu’il reste à payer.';
+
+  @override
+  String get errorDemoDisabled =>
+      'Les données de démonstration ne sont pas activées sur ce serveur.';
+
+  @override
+  String get errorInvalidAmount => 'Montant invalide.';
+
+  @override
+  String get errorInvalidOperator => 'Opérateur non pris en charge.';
+
+  @override
+  String get errorInvalidPaymentDate =>
+      'La date du paiement ne peut pas être dans le futur.';
+
+  @override
+  String get errorOpenOrders =>
+      'Des achats ou des commandes sont en cours : terminez-les ou annulez-les d’abord.';
+
+  @override
+  String get errorOrderAlreadyOpen =>
+      'Vous avez déjà une commande en cours pour ce produit.';
+
+  @override
+  String get errorOrderNotActive =>
+      'Cette commande n’est pas en cours de paiement.';
+
+  @override
+  String get errorOrderNotDisputed =>
+      'Aucun problème n’est signalé sur cette commande.';
+
+  @override
+  String get errorOrderNotFound => 'Cette commande est introuvable.';
+
+  @override
+  String get errorOrderNotPaid =>
+      'La commande n’est pas encore entièrement payée.';
+
+  @override
+  String get errorOrderNotPending => 'Cette demande a déjà reçu une réponse.';
+
+  @override
+  String get errorOwnShop =>
+      'Vous ne pouvez pas acheter dans votre propre boutique.';
+
+  @override
+  String get errorPaymentDeclined =>
+      'Le paiement a été refusé par l’opérateur. Vérifiez votre solde et réessayez.';
+
+  @override
+  String get errorPaymentNotFound => 'Ce paiement est introuvable.';
+
+  @override
+  String get errorPaymentNotPending => 'Ce paiement a déjà été vérifié.';
+
+  @override
+  String get errorPayoutAccountMissing =>
+      'La boutique n’a pas encore de compte de versement.';
+
+  @override
+  String get errorProductUnavailable => 'Ce produit n’est plus en vente.';
+
+  @override
+  String get errorProofRequired => 'Ajoutez une preuve de paiement.';
+
+  @override
+  String get errorProviderNotConfigured =>
+      'Le paiement dans l’application n’est pas encore disponible.';
+
+  @override
+  String get errorRefundIncomplete =>
+      'Un remboursement n’a pas abouti. L’annulation est suspendue ; réessayez dans un instant.';
+
+  @override
+  String get errorReleaseNotYetAllowed =>
+      'Le paiement ne peut pas encore être débloqué.';
+
+  @override
+  String get errorTooManyOpenOrders =>
+      'Vous avez trop d’achats en cours. Terminez-en un avant d’en commencer un autre.';
+
+  @override
+  String get errorProductHasOrders =>
+      'Ce produit a déjà été commandé : retirez-le de la vente plutôt que de le supprimer.';
 }

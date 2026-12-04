@@ -28,6 +28,7 @@ import '../widgets/membre_form.dart';
 import '../widgets/nombre_de_noms_field.dart';
 import '../widgets/parts_editor.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/aurora.dart';
 
 /// Fiche d'un membre : coordonnées, code d'invitation, noms détenus et
 /// montant dû par échéance, avec actions de modification, d'attribution de
@@ -128,6 +129,7 @@ class _FicheMembrePageState extends ConsumerState<FicheMembrePage> {
     if (membresAsync.hasError) {
       return Scaffold(
         appBar: AppBar(
+          flexibleSpace: const AuroraEnTete(),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             tooltip: context.l10n.commonBack,
@@ -155,6 +157,7 @@ class _FicheMembrePageState extends ConsumerState<FicheMembrePage> {
     if (membre == null) {
       return Scaffold(
         appBar: AppBar(
+          flexibleSpace: const AuroraEnTete(),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             tooltip: context.l10n.commonBack,
@@ -177,6 +180,7 @@ class _FicheMembrePageState extends ConsumerState<FicheMembrePage> {
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const AuroraEnTete(),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: context.l10n.commonBack,

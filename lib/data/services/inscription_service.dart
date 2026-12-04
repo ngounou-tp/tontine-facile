@@ -3,9 +3,11 @@ import 'dart:async';
 import '../../core/errors/app_exception.dart';
 import '../../domain/entities/adhesion.dart';
 import '../../domain/entities/app_user.dart';
+import '../../domain/entities/boutique.dart';
 import '../../domain/entities/profil.dart';
 import '../../domain/entities/session.dart';
 import '../../domain/entities/tontine.dart';
+import '../../domain/rules/validation_boutique.dart';
 import '../../domain/rules/validation_tontine.dart';
 import '../repositories/groupes_repository.dart';
 import 'auth_service.dart';
@@ -13,8 +15,11 @@ import 'preferences_session.dart';
 
 /// Ce qu'il advient après une inscription par email.
 enum IssueInscription {
-  /// Compte créé et connecté.
-  connecte,
+  /// Compte créé et déjà actif, sans e-mail à confirmer (projet de
+  /// développement, où la confirmation est désactivée) : la session ouverte
+  /// par l'inscription est refermée et la personne se connecte avec ses
+  /// identifiants, comme elle le fera ensuite.
+  aConnecter,
 
   /// Compte créé ; la connexion se fera après ouverture du lien de
   /// confirmation reçu par email.
@@ -98,6 +103,7 @@ class InscriptionService {
               tontineId: adhesion.groupeId,
               membreId: adhesion.membreId,
               roles: adhesion.roles,
+              type: adhesion.type,
             ),
     );
   }
@@ -125,9 +131,9 @@ class InscriptionService {
     }
   }
 
-  /// Inscription par email, avec ou sans code d'invitation. Si une
-  /// confirmation d'email est exigée, le code est mis de côté et réclamé
-  /// automatiquement à la première connexion.
+  /// Inscription par email, avec ou sans code d'invitation. Dans les deux
+  /// issues, la personne n'est pas connectée au retour : le code éventuel
+  /// est mis de côté et réclamé automatiquement à la première connexion.
   Future<IssueInscription> inscrire({
     required String email,
     required String password,
@@ -141,12 +147,10 @@ class InscriptionService {
     }
 
     final resultat = await authService.signUp(email: email, password: password);
-    if (!resultat.connecte) {
-      if (code != null && code.isNotEmpty) await preferences.setCodeInvitationEnAttente(code);
-      return IssueInscription.confirmationRequise;
-    }
-    if (code != null && code.isNotEmpty) await rejoindreAvecCode(code);
-    return IssueInscription.connecte;
+    if (code != null && code.isNotEmpty) await preferences.setCodeInvitationEnAttente(code);
+    if (!resultat.connecte) return IssueInscription.confirmationRequise;
+    await authService.signOut();
+    return IssueInscription.aConnecter;
   }
 
   Future<AppUser> connecter({required String email, required String password}) =>
@@ -174,6 +178,28 @@ class InscriptionService {
     final groupeId = await groupes.creerTontine(
       tontine: tontineSansId,
       nomCompletAdmin: nomCompletAdmin.trim(),
+    );
+    await preferences.choisirGroupe(utilisateur.uid, groupeId);
+    return groupeId;
+  }
+
+  /// Ouvre une boutique dont le compte connecté devient propriétaire et
+  /// trésorier, et l'affiche.
+  ///
+  /// [boutiqueSansId] porte les champs métier ; son `id` est ignoré (fixé
+  /// par le serveur). Son compte de versement peut manquer : il se complète
+  /// depuis la boutique.
+  Future<String> creerBoutique({
+    required String nomCompletProprietaire,
+    required Boutique boutiqueSansId,
+  }) async {
+    final utilisateur = authService.currentUser;
+    if (utilisateur == null) throw const SignInRequiredException();
+    const ValidationBoutique().valider(boutiqueSansId);
+
+    final groupeId = await groupes.creerBoutique(
+      boutique: boutiqueSansId,
+      nomCompletProprietaire: nomCompletProprietaire.trim(),
     );
     await preferences.choisirGroupe(utilisateur.uid, groupeId);
     return groupeId;

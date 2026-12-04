@@ -1,7 +1,9 @@
-/// Nature d'un groupe : tontine rotative ou caisse d'épargne et de crédit.
+/// Nature d'un groupe : tontine rotative, caisse d'épargne et de crédit, ou
+/// boutique qui vend par cotisations échelonnées.
 enum TypeGroupe {
   tontine('tontine'),
-  caisse('caisse');
+  caisse('caisse'),
+  commerce('commerce');
 
   const TypeGroupe(this.id);
 
