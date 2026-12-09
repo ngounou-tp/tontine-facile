@@ -1,36 +1,78 @@
-// Séquestre des achats à crédit : encaisser une échéance, verser l'argent à
-// la boutique après la remise, rembourser le client si la boutique annule.
+// Argent qui passe par l'application : achats à crédit (séquestre) et
+// cotisations de tontine (cagnotte).
 //
-// Logique pure : la base ([DepotSequestre], fonctions SQL `escrow_*` du rôle
-// service) et le fournisseur de paiement ([FournisseurPaiement]) sont
-// injectés — les tests les remplacent par des doubles en mémoire.
+//   * encaisser : intention ouverte en base (tous les contrôles) → appel au
+//     fournisseur → succès inscrit, échec consigné, « en attente » laissé à la
+//     réconciliation ;
+//   * verser le séquestre à la boutique (réception), rembourser le client
+//     (annulation par la boutique), appliquer la politique d'annulation
+//     (abandon) ;
+//   * verser la cagnotte d'un tour à son bénéficiaire.
 //
-// Règle d'or : on ne débite jamais le client sans pouvoir l'inscrire. Les
-// contrôles SQL passent AVANT l'encaissement ; si l'inscription échoue quand
-// même ensuite (course entre deux paiements), l'encaissement est remboursé.
+// Logique pure : la base ([DepotSequestre], fonctions SQL du rôle service) et
+// le fournisseur ([FournisseurPaiement]) sont injectés — les tests les
+// remplacent par des doubles en mémoire.
+//
+// Règles d'or :
+//   * on ne débite jamais sans pouvoir inscrire : les contrôles SQL passent
+//     AVANT l'encaissement ; si l'inscription échoue quand même ensuite, il
+//     est remboursé ;
+//   * une même clé d'idempotence ne sollicite le fournisseur qu'une fois.
 
 export type Operateur = 'mtn' | 'orange';
 
+/** Issue d'un encaissement chez le fournisseur. */
+export type Issue =
+  | { statut: 'reussi'; reference: string }
+  | { statut: 'enAttente'; reference: string | null }
+  | { statut: 'echoue'; code: string };
+
 export interface FournisseurPaiement {
-  /** Débite le client. Résout seulement sur un statut final de succès. */
-  encaisser(d: { montant: number; operateur: Operateur; telephone: string; reference: string }): Promise<{ reference: string }>;
-  /** Envoie de l'argent (versement à la boutique). */
+  /** Débite le client ; [reference] est notre clé (retrouvable chez le fournisseur). */
+  encaisser(d: { montant: number; operateur: Operateur; telephone: string; reference: string }): Promise<Issue>;
+  /** Statut d'un encaissement, par notre clé et/ou sa référence fournisseur. */
+  statut(d: { reference: string; referenceFournisseur: string | null }): Promise<Issue | { statut: 'introuvable' }>;
+  /** Envoie de l'argent (versement à la boutique ou au bénéficiaire). */
   verser(d: { montant: number; operateur: Operateur; telephone: string; titulaire: string; reference: string }): Promise<{ reference: string }>;
-  /** Rembourse un encaissement. */
+  /** Rembourse un encaissement, en tout ou en partie. */
   rembourser(d: { referenceEncaissement: string; montant: number }): Promise<{ reference: string }>;
 }
 
+/** Intention telle que la base la renvoie. */
+export type EtatIntention = { statut: 'nouveau' | 'enCours' | 'reussi' | 'echoue'; paiementId: string | null };
+
+/** Encaissement d'un type donné (commande ou tontine) : ouvrir, inscrire. */
+export interface CanalEncaissement {
+  ouvrir(d: { cle: string; montant: number; operateur: Operateur; telephone: string }): Promise<EtatIntention>;
+  inscrire(d: { cle: string; reference: string }): Promise<string>;
+}
+
+export type AbandonPrepare = {
+  par: 'client' | 'boutique';
+  politique: 'remboursementIntegral' | 'remboursementMoinsFrais' | 'avoir';
+  pourcentage: number;
+  sequestre: Array<{ paiementId: string; montant: number; reference: string }>;
+  horsApplication: number;
+  versement: { operateur: Operateur; telephone: string; titulaire: string } | null;
+};
+
+export type IntentionEnCours = {
+  cle: string;
+  type: 'commande' | 'tontine';
+  montant: number;
+  referenceFournisseur: string | null;
+  creeLe: Date;
+};
+
 export interface DepotSequestre {
-  verifierPaiement(d: { commandeId: string; acteur: string; montant: number; cle: string }): Promise<string | null>;
-  enregistrerPaiement(d: {
-    commandeId: string;
-    acteur: string;
-    montant: number;
-    operateur: Operateur;
-    telephone: string;
-    reference: string;
-    cle: string;
-  }): Promise<string>;
+  commande(d: { commandeId: string; acteur: string | null; jeton: string | null }): CanalEncaissement;
+  tontine(d: { tourId: string; nomId: string; acteur: string }): CanalEncaissement;
+  /** Inscription d'une intention déjà ouverte (réconciliation). */
+  inscrireIntention(d: { cle: string; type: 'commande' | 'tontine'; reference: string }): Promise<string>;
+  echec(d: { cle: string; code: string }): Promise<void>;
+  intentionsEnCours(): Promise<IntentionEnCours[]>;
+  commandeDuJeton(jeton: string): Promise<string | null>;
+
   preparerVersement(d: { commandeId: string; acteur: string }): Promise<{
     montant: number;
     operateur: Operateur | null;
@@ -47,6 +89,25 @@ export interface DepotSequestre {
     motif: string;
     remboursements: Array<{ paiementId: string; reference: string }>;
   }): Promise<void>;
+  preparerAbandon(d: { commandeId: string; acteur: string }): Promise<AbandonPrepare>;
+  solderAbandon(d: {
+    commandeId: string;
+    acteur: string;
+    motif: string;
+    remboursements: Array<{ paiementId: string; montant: number; reference: string }>;
+    retenue: number;
+    referenceRetenue: string | null;
+    avoir: number;
+    remboursementDu: number;
+  }): Promise<void>;
+
+  preparerVersementTontine(d: { versementId: string; acteur: string }): Promise<{
+    montant: number;
+    operateur: Operateur;
+    telephone: string;
+    titulaire: string;
+  }>;
+  solderVersementTontine(d: { versementId: string; acteur: string; reference: string }): Promise<void>;
 }
 
 /** Refus présentable : [code] est stable, l'application le traduit. */
@@ -57,20 +118,21 @@ export class ErreurSequestre extends Error {
 }
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const jetonLien = /^[0-9a-f]{64}$/;
 const mobileCameroun = /^6[0-9]{8}$/;
 
-function exigerUuid(valeur: unknown): string {
+export function exigerUuid(valeur: unknown): string {
   if (typeof valeur !== 'string' || !uuid.test(valeur)) throw new ErreurSequestre('invalid_request');
   return valeur;
 }
 
-export async function payer(
-  depot: DepotSequestre,
-  fournisseur: FournisseurPaiement,
-  acteur: string,
-  corps: Record<string, unknown>,
-): Promise<{ paiementId: string; deja: boolean }> {
-  const commandeId = exigerUuid(corps.commandeId);
+export function exigerJeton(valeur: unknown): string {
+  if (typeof valeur !== 'string' || !jetonLien.test(valeur)) throw new ErreurSequestre('invalid_request');
+  return valeur;
+}
+
+/** Montant, opérateur, téléphone, clé : contrôlés avant tout appel. */
+export function lireEncaissement(corps: Record<string, unknown>) {
   const cle = exigerUuid(corps.cleIdempotence);
   const montant = corps.montant;
   if (typeof montant !== 'number' || !Number.isInteger(montant) || montant <= 0) {
@@ -80,26 +142,101 @@ export async function payer(
   if (operateur !== 'mtn' && operateur !== 'orange') throw new ErreurSequestre('invalid_operator');
   const telephone = String(corps.telephone ?? '');
   if (!mobileCameroun.test(telephone)) throw new ErreurSequestre('invalid_phone');
+  return { cle, montant, operateur: operateur as Operateur, telephone };
+}
 
-  const existant = await depot.verifierPaiement({ commandeId, acteur, montant, cle });
-  if (existant) return { paiementId: existant, deja: true };
+export type ResultatEncaissement = { paiementId: string | null; deja: boolean; enAttente: boolean };
 
-  const encaissement = await fournisseur.encaisser({ montant, operateur, telephone, reference: cle });
+/**
+ * Encaissement générique. La base ouvre l'intention (contrôles) ; le
+ * fournisseur n'est sollicité qu'à la première ouverture d'une clé.
+ */
+export async function encaisser(
+  canal: CanalEncaissement,
+  depot: DepotSequestre,
+  fournisseur: FournisseurPaiement,
+  d: { cle: string; montant: number; operateur: Operateur; telephone: string },
+): Promise<ResultatEncaissement> {
+  const etat = await canal.ouvrir(d);
+  switch (etat.statut) {
+    case 'reussi':
+      return { paiementId: etat.paiementId, deja: true, enAttente: false };
+    case 'enCours':
+      return { paiementId: null, deja: true, enAttente: true };
+    case 'echoue':
+      throw new ErreurSequestre('payment_declined', 402);
+  }
+
+  let issue: Issue;
   try {
-    const paiementId = await depot.enregistrerPaiement({
-      commandeId,
-      acteur,
-      montant,
-      operateur,
-      telephone,
-      reference: encaissement.reference,
-      cle,
-    });
-    return { paiementId, deja: false };
+    issue = await fournisseur.encaisser({ ...d, reference: d.cle });
   } catch (erreur) {
-    await fournisseur.rembourser({ referenceEncaissement: encaissement.reference, montant });
+    // Refus explicite avant tout débit : l'intention est close.
+    if (erreur instanceof ErreurSequestre) {
+      await depot.echec({ cle: d.cle, code: erreur.code });
+    }
     throw erreur;
   }
+
+  if (issue.statut === 'echoue') {
+    await depot.echec({ cle: d.cle, code: issue.code });
+    throw new ErreurSequestre('payment_declined', 402);
+  }
+  if (issue.statut === 'enAttente') {
+    // Le client valide encore sur son téléphone : la réconciliation tranchera.
+    return { paiementId: null, deja: false, enAttente: true };
+  }
+  const reference = issue.reference;
+  const paiementId = await inscrireOuRembourser(
+    depot,
+    fournisseur,
+    () => canal.inscrire({ cle: d.cle, reference }),
+    d.cle,
+    reference,
+    d.montant,
+  );
+  return { paiementId, deja: false, enAttente: false };
+}
+
+async function inscrireOuRembourser(
+  depot: DepotSequestre,
+  fournisseur: FournisseurPaiement,
+  inscrire: () => Promise<string>,
+  cle: string,
+  reference: string,
+  montant: number,
+): Promise<string> {
+  try {
+    return await inscrire();
+  } catch (erreur) {
+    await fournisseur.rembourser({ referenceEncaissement: reference, montant });
+    await depot.echec({ cle, code: 'refunded' });
+    throw erreur;
+  }
+}
+
+/** Échéance d'un achat, payée par son client (compte connecté). */
+export function payer(depot: DepotSequestre, fournisseur: FournisseurPaiement, acteur: string, corps: Record<string, unknown>) {
+  const commandeId = exigerUuid(corps.commandeId);
+  const d = lireEncaissement(corps);
+  return encaisser(depot.commande({ commandeId, acteur, jeton: null }), depot, fournisseur, d);
+}
+
+/** Échéance payée depuis un lien de paiement (client sans compte). */
+export async function payerParLien(depot: DepotSequestre, fournisseur: FournisseurPaiement, corps: Record<string, unknown>) {
+  const jeton = exigerJeton(corps.jeton);
+  const d = lireEncaissement(corps);
+  const commandeId = await depot.commandeDuJeton(jeton);
+  if (!commandeId) throw new ErreurSequestre('order_not_found', 404);
+  return encaisser(depot.commande({ commandeId, acteur: null, jeton }), depot, fournisseur, d);
+}
+
+/** Part d'un membre pour un tour de tontine. */
+export function cotiser(depot: DepotSequestre, fournisseur: FournisseurPaiement, acteur: string, corps: Record<string, unknown>) {
+  const tourId = exigerUuid(corps.tourId);
+  const nomId = exigerUuid(corps.nomId);
+  const d = lireEncaissement(corps);
+  return encaisser(depot.tontine({ tourId, nomId, acteur }), depot, fournisseur, d);
 }
 
 export async function liberer(
@@ -152,33 +289,187 @@ export async function annuler(
   return { rembourse: total };
 }
 
+export type RepartitionAbandon = {
+  /** Part du séquestre versée à la boutique. */
+  retenue: number;
+  /** Part de chaque paiement en séquestre rendue au client. */
+  remboursements: Array<{ paiementId: string; montant: number; reference: string }>;
+  /** Argent reçu hors application que la boutique doit rendre elle-même. */
+  remboursementDu: number;
+  /** Avoir accordé chez la boutique. */
+  avoir: number;
+};
+
+/**
+ * Politique d'annulation appliquée à un abandon.
+ *
+ *   * remboursementIntegral : tout le séquestre est rendu ; la boutique rend
+ *     elle-même ce qu'elle a reçu hors application ;
+ *   * remboursementMoinsFrais : la boutique garde [pourcentage] de tout ce qui
+ *     a été payé, prélevé d'abord sur le séquestre ; le reste est rendu ;
+ *   * avoir : rien n'est rendu, le séquestre est versé à la boutique et tout
+ *     ce qui a été payé devient un avoir chez elle.
+ *
+ * Le séquestre est rendu dans l'ordre des paiements (les plus anciens
+ * d'abord) ; la retenue porte sur les plus récents.
+ */
+export function repartirAbandon(p: AbandonPrepare): RepartitionAbandon {
+  const sequestre = p.sequestre.reduce((total, s) => total + s.montant, 0);
+  const paye = sequestre + p.horsApplication;
+  let retenue = 0;
+  let remboursementDu = 0;
+  let avoir = 0;
+  switch (p.politique) {
+    case 'remboursementIntegral':
+      remboursementDu = p.horsApplication;
+      break;
+    case 'remboursementMoinsFrais': {
+      const frais = Math.floor((paye * p.pourcentage) / 100);
+      retenue = Math.min(frais, sequestre);
+      remboursementDu = Math.max(0, p.horsApplication - (frais - retenue));
+      break;
+    }
+    case 'avoir':
+      retenue = sequestre;
+      avoir = paye;
+      break;
+  }
+  let aRendre = sequestre - retenue;
+  const remboursements = p.sequestre.map((s) => {
+    const montant = Math.min(s.montant, aRendre);
+    aRendre -= montant;
+    return { paiementId: s.paiementId, montant, reference: s.reference };
+  });
+  return { retenue, remboursements, remboursementDu, avoir };
+}
+
+export async function abandonner(
+  depot: DepotSequestre,
+  fournisseur: FournisseurPaiement,
+  acteur: string,
+  corps: Record<string, unknown>,
+): Promise<RepartitionAbandon> {
+  const commandeId = exigerUuid(corps.commandeId);
+  const motif = String(corps.motif ?? '').trim();
+  if (!motif) throw new ErreurSequestre('reason_required');
+
+  const prepare = await depot.preparerAbandon({ commandeId, acteur });
+  const repartition = repartirAbandon(prepare);
+  // Le compte de la boutique est vérifié AVANT de rendre quoi que ce soit.
+  if (repartition.retenue > 0 && !prepare.versement) throw new ErreurSequestre('payout_account_missing');
+
+  let referenceRetenue: string | null = null;
+  if (repartition.retenue > 0 && prepare.versement) {
+    ({ reference: referenceRetenue } = await fournisseur.verser({
+      montant: repartition.retenue,
+      ...prepare.versement,
+      reference: `retenue-${commandeId}`,
+    }));
+  }
+  const remboursements: Array<{ paiementId: string; montant: number; reference: string }> = [];
+  for (const r of repartition.remboursements) {
+    if (r.montant <= 0) continue;
+    const { reference } = await fournisseur.rembourser({ referenceEncaissement: r.reference, montant: r.montant });
+    remboursements.push({ paiementId: r.paiementId, montant: r.montant, reference });
+  }
+  await depot.solderAbandon({
+    commandeId,
+    acteur,
+    motif,
+    remboursements,
+    retenue: repartition.retenue,
+    referenceRetenue,
+    avoir: repartition.avoir,
+    remboursementDu: repartition.remboursementDu,
+  });
+  return { ...repartition, remboursements };
+}
+
+/** Versement de la cagnotte d'un tour (second approbateur ou bénéficiaire). */
+export async function verserTontine(
+  depot: DepotSequestre,
+  fournisseur: FournisseurPaiement,
+  acteur: string,
+  corps: Record<string, unknown>,
+): Promise<{ verse: number }> {
+  const versementId = exigerUuid(corps.versementId);
+  const v = await depot.preparerVersementTontine({ versementId, acteur });
+  const { reference } = await fournisseur.verser({ ...v, reference: `tontine-${versementId}` });
+  await depot.solderVersementTontine({ versementId, acteur, reference });
+  return { verse: v.montant };
+}
+
+/**
+ * Réconciliation : chaque intention restée en cours est tranchée d'après le
+ * fournisseur. Une intention introuvable chez lui après 30 minutes n'a jamais
+ * débité personne : elle est close.
+ */
+export async function reconcilier(
+  depot: DepotSequestre,
+  fournisseur: FournisseurPaiement,
+  maintenant = new Date(),
+): Promise<{ inscrits: number; echoues: number; enAttente: number }> {
+  const bilan = { inscrits: 0, echoues: 0, enAttente: 0 };
+  for (const intention of await depot.intentionsEnCours()) {
+    try {
+      const issue = await fournisseur.statut({
+        reference: intention.cle,
+        referenceFournisseur: intention.referenceFournisseur,
+      });
+      if (issue.statut === 'reussi') {
+        await inscrireOuRembourser(
+          depot,
+          fournisseur,
+          () => depot.inscrireIntention({ cle: intention.cle, type: intention.type, reference: issue.reference }),
+          intention.cle,
+          issue.reference,
+          intention.montant,
+        );
+        bilan.inscrits++;
+      } else if (
+        issue.statut === 'echoue' ||
+        (issue.statut === 'introuvable' && maintenant.getTime() - intention.creeLe.getTime() > 30 * 60 * 1000)
+      ) {
+        await depot.echec({ cle: intention.cle, code: issue.statut === 'echoue' ? issue.code : 'not_found' });
+        bilan.echoues++;
+      } else {
+        bilan.enAttente++;
+      }
+    } catch (erreur) {
+      // Une intention qui pose problème n'empêche pas les suivantes.
+      console.error('reconcilier', intention.cle, erreur);
+      bilan.enAttente++;
+    }
+  }
+  return bilan;
+}
+
 /**
  * Fournisseur simulé (projet de développement, `PAIEMENTS_SIMULES=true`) :
- * aucun argent ne bouge. Un numéro qui finit par `0000` simule un refus de
- * l'opérateur (solde insuffisant), pour tester ce parcours.
+ * aucun argent ne bouge. Numéros de test :
+ *   * …0000 : refus de l'opérateur (solde insuffisant) ;
+ *   * …1111 : le client tarde à valider — « en attente », réussi à la
+ *     réconciliation suivante.
  */
 export function fournisseurSimule(): FournisseurPaiement {
   const ref = (prefixe: string) => `SIM-${prefixe}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
   return {
     encaisser: async ({ telephone }) => {
-      if (telephone.endsWith('0000')) throw new ErreurSequestre('payment_declined', 402);
-      return { reference: ref('ENC') };
+      if (telephone.endsWith('0000')) return { statut: 'echoue', code: 'insufficient_balance' };
+      if (telephone.endsWith('1111')) return { statut: 'enAttente', reference: null };
+      return { statut: 'reussi', reference: ref('ENC') };
     },
+    statut: async () => ({ statut: 'reussi', reference: ref('ENC') }),
     verser: async () => ({ reference: ref('VER') }),
     rembourser: async () => ({ reference: ref('REM') }),
   };
 }
 
-/**
- * Production tant que MeSomb n'est pas branché : le paiement dans
- * l'application est refusé proprement, l'application propose alors le
- * paiement hors application. Le branchement (signature des requêtes, statuts
- * finaux) se fera avec une clé sandbox MeSomb et leur support, pas à
- * l'aveugle.
- */
+/** Aucun fournisseur configuré : le paiement dans l'application est refusé
+ * proprement, l'application propose alors le paiement hors application. */
 export function fournisseurIndisponible(): FournisseurPaiement {
   const refus = async (): Promise<never> => {
     throw new ErreurSequestre('provider_not_configured', 503);
   };
-  return { encaisser: refus, verser: refus, rembourser: refus };
+  return { encaisser: refus, statut: refus, verser: refus, rembourser: refus };
 }

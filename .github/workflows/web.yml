@@ -1,0 +1,48 @@
+name: Web (Vercel)
+
+# Publie la version web sur Vercel à chaque push sur develop, contre le
+# projet Supabase de DÉVELOPPEMENT (paiements simulés). Sauté tant que les
+# secrets ne sont pas configurés :
+#   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+#   DEV_SUPABASE_URL, DEV_SUPABASE_ANON_KEY (clé publique), GOOGLE_SERVER_CLIENT_ID (facultatif)
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: web-vercel
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Secrets présents ?
+        id: secrets
+        run: echo "ok=${{ secrets.VERCEL_TOKEN != '' && secrets.DEV_SUPABASE_URL != '' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - if: steps.secrets.outputs.ok == 'true'
+        name: env/dev.json
+        env:
+          SUPABASE_URL: ${{ secrets.DEV_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.DEV_SUPABASE_ANON_KEY }}
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
+        run: |
+          mkdir -p env
+          jq -n --arg url "$SUPABASE_URL" --arg key "$SUPABASE_ANON_KEY" --arg google "$GOOGLE_SERVER_CLIENT_ID" \
+            '{APP_ENV: "dev", SUPABASE_URL: $url, SUPABASE_ANON_KEY: $key, GOOGLE_SERVER_CLIENT_ID: $google}' > env/dev.json
+      - if: steps.secrets.outputs.ok == 'true'
+        run: flutter pub get
+      - if: steps.secrets.outputs.ok == 'true'
+        run: bash scripts/deploy_web.sh dev

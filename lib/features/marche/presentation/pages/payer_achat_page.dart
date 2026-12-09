@@ -103,8 +103,8 @@ class _PayerAchatPageState extends ConsumerState<PayerAchatPage> {
     }
 
     try {
-      await ref.read(actionMarcheProvider.notifier).executer(
-            (depot) => _mode == ModePaiement.application
+      final resultat = await ref.read(actionMarcheProvider.notifier).executer<ResultatPaiement?>(
+            (depot) async => _mode == ModePaiement.application
                 ? depot.payerDansApplication(
                     commandeId: achat.id,
                     montant: montant!,
@@ -112,21 +112,25 @@ class _PayerAchatPageState extends ConsumerState<PayerAchatPage> {
                     telephone: telephone!,
                     cleIdempotence: _cle,
                   )
-                : depot.declarerPaiement(
-                    commandeId: achat.id,
-                    montant: montant!,
-                    datePaiement: _datePaiement,
-                    preuve: _preuve!,
-                  ),
+                : await depot
+                    .declarerPaiement(
+                      commandeId: achat.id,
+                      montant: montant!,
+                      datePaiement: _datePaiement,
+                      preuve: _preuve!,
+                    )
+                    .then((_) => null),
           );
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _mode == ModePaiement.application
-                ? l10n.purchasePaidInApp(formatAmount(montant!))
-                : l10n.purchasePaymentDeclared,
+            resultat?.enAttente == true
+                ? l10n.paymentApproveOnPhone(formatAmount(montant!))
+                : _mode == ModePaiement.application
+                    ? l10n.purchasePaidInApp(formatAmount(montant!))
+                    : l10n.purchasePaymentDeclared,
           ),
         ),
       );
@@ -212,10 +216,18 @@ class _PayerAchatPageState extends ConsumerState<PayerAchatPage> {
                       suffixStyle: AppTypography.bodyStrong.copyWith(color: AppColors.slate),
                       errorText: _erreurMontant,
                     ),
-                    onChanged: (_) {
-                      if (_erreurMontant != null) setState(() => _erreurMontant = null);
-                    },
+                    onChanged: (_) => setState(() => _erreurMontant = null),
                   ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                ChoixMontants(
+                  montant: int.tryParse(_montant.text),
+                  prochaine: achat.prochaineEcheance?.reste,
+                  solde: achat.payable,
+                  onChoisi: (valeur) => setState(() {
+                    _montant.text = '$valeur';
+                    _erreurMontant = null;
+                  }),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AnimatedSwitcher(
@@ -407,6 +419,40 @@ class _ChoixMode extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Raccourcis de montant : la prochaine échéance, ou tout le reste (solder
+/// d'un coup).
+class ChoixMontants extends StatelessWidget {
+  const ChoixMontants({required this.montant, required this.prochaine, required this.solde, required this.onChoisi, super.key});
+
+  final int? montant;
+  final int? prochaine;
+  final int solde;
+  final ValueChanged<int> onChoisi;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = prochaine?.clamp(1, solde);
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xxs,
+      children: [
+        if (p != null && p < solde)
+          ChoiceChip(
+            label: Text(l10n.payChipNext(formatAmount(p))),
+            selected: montant == p,
+            onSelected: (_) => onChoisi(p),
+          ),
+        ChoiceChip(
+          label: Text(l10n.payChipPayOff(formatAmount(solde))),
+          selected: montant == solde,
+          onSelected: (_) => onChoisi(solde),
+        ),
+      ],
     );
   }
 }

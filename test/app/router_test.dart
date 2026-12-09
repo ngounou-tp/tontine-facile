@@ -14,6 +14,8 @@ import 'package:tontinefacile/domain/enums/type_groupe.dart';
 import 'package:tontinefacile/domain/value_objects/regle_periodicite.dart';
 import 'package:tontinefacile/features/auth/application/auth_providers.dart';
 import 'package:tontinefacile/features/boutique/application/boutique_providers.dart';
+import 'package:tontinefacile/features/caisse_tontine/application/caisse_providers.dart';
+import 'package:tontinefacile/features/notifications/application/notifications_providers.dart';
 import 'package:tontinefacile/features/onboarding/application/onboarding_provider.dart';
 
 import '../support/fakes.dart';
@@ -60,6 +62,8 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         authServiceProvider.overrideWithValue(FakeAuthService(utilisateur: utilisateur)),
+        notificationsRepositoryProvider.overrideWithValue(FakeNotificationsRepository()),
+        caisseTontineRepositoryProvider.overrideWithValue(FakeCaisseTontineRepository()),
         groupesRepositoryProvider.overrideWithValue(groupes),
         tontineRepositoryProvider.overrideWithValue(tontines),
         boutiqueRepositoryProvider.overrideWithValue(FakeBoutiqueRepository()),

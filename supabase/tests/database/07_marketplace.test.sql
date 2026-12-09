@@ -2,7 +2,7 @@
 -- paiements hors application (preuve) et dans l'application (séquestre),
 -- versement, remboursement, et garde-fous.
 begin;
-select plan(35);
+select plan(37);
 
 select tests.create_user('mireille@example.com') as mireille \gset
 select tests.create_user('bruno@example.com') as bruno \gset
@@ -49,13 +49,17 @@ select throws_ok(
 
 -- -------------------------------------------------------------- demande
 select tests.authenticate_as(:'bruno');
-select public.request_purchase(:'frigo', 'Bruno Ekotto', '699000111', 'Livraison à Bonamoussadi ?') as commande \gset
+select throws_ok(
+  format('select public.request_purchase(%L, %L, %L)', :'frigo', 'Bruno Ekotto', '699000111'),
+  '22023', 'terms_required', 'le client doit accepter les conditions du plan'
+);
+select public.request_purchase(:'frigo', 'Bruno Ekotto', '699000111', 'Livraison à Bonamoussadi ?', true) as commande \gset
 select is(
   (select status || ':' || total_amount || ':' || installments from public.shop_orders where id = :'commande'),
   'enAttente:120000:6', 'la demande fige le prix et l''échéancier du produit'
 );
 select throws_ok(
-  format('select public.request_purchase(%L, %L, %L)', :'frigo', 'Bruno Ekotto', '699000111'),
+  format('select public.request_purchase(%L, %L, %L, null, true)', :'frigo', 'Bruno Ekotto', '699000111'),
   '23505', 'order_already_open', 'une seule demande ouverte par produit'
 );
 select throws_ok(
@@ -91,8 +95,7 @@ select throws_ok(
   '42501', null, 'aucun paiement ne s''écrit directement'
 );
 select throws_ok(
-  format('select public.escrow_record_payment(%L, %L, 20000, %L, %L, %L, gen_random_uuid())',
-    :'commande', :'bruno', 'mtn', '699000111', 'FAUX'),
+  format('select public.escrow_record_payment(gen_random_uuid(), %L)', 'FAUX'),
   '42501', null, 'un client ne peut pas inscrire un paiement en séquestre'
 );
 
@@ -131,11 +134,16 @@ select lives_ok(format('select public.review_order_payment(%L, true)', :'declara
 -- -------------------------------------------- paiement dans l'application
 select tests.authenticate_as_service_role();
 select throws_ok(
-  format('select public.escrow_check_payment(%L, %L, 1000, gen_random_uuid())', :'commande', :'chantal'),
+  format('select * from public.escrow_open_intent(gen_random_uuid(), %L, %L, null, 1000, %L, %L)',
+    :'commande', :'chantal', 'mtn', '699000111'),
   '42501', 'forbidden', 'seul le client paie sa commande'
 );
-select public.escrow_record_payment(:'commande', :'bruno', 80000, 'mtn', '699000111', 'SIM-1', gen_random_uuid())
-  as encaissement \gset
+select gen_random_uuid() as cle1 \gset
+select is(
+  (select intent_status from public.escrow_open_intent(:'cle1', :'commande', :'bruno', null, 80000, 'mtn', '699000111')),
+  'nouveau', 'l''intention est ouverte avant l''appel au fournisseur'
+);
+select public.escrow_record_payment(:'cle1', 'SIM-1') as encaissement \gset
 select is((select status from public.shop_orders where id = :'commande'), 'soldee',
   'payée en entier, la commande est soldée');
 
@@ -162,11 +170,13 @@ select is(
 
 -- --------------------------------------------- annulation et remboursement
 select tests.authenticate_as(:'bruno');
-select public.request_purchase(:'tele', 'Bruno Ekotto', '699000111') as commande2 \gset
+select public.request_purchase(:'tele', 'Bruno Ekotto', '699000111', null, true) as commande2 \gset
 select tests.authenticate_as(:'mireille');
 select public.respond_purchase_request(:'commande2', true);
 select tests.authenticate_as_service_role();
-select public.escrow_record_payment(:'commande2', :'bruno', 30000, 'orange', '699000111', 'SIM-2', gen_random_uuid());
+select gen_random_uuid() as cle2 \gset
+select * from public.escrow_open_intent(:'cle2', :'commande2', :'bruno', null, 30000, 'orange', '699000111');
+select public.escrow_record_payment(:'cle2', 'SIM-2');
 select throws_ok(
   format('select * from public.escrow_prepare_refund(%L, %L)', :'commande2', :'bruno'),
   '42501', 'forbidden', 'seule la boutique annule une commande acceptée'

@@ -13,6 +13,7 @@ import '../../../auth/application/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/aurora.dart';
+import '../../../../shared/widgets/feuille_adaptative.dart';
 
 /// Onglet Réglages : menu des paramètres de l'application (tontine, profil
 /// utilisateur...) et actions de compte.
@@ -66,7 +67,7 @@ class ReglagesPage extends ConsumerWidget {
       (const Locale('fr'), l10n.languageFrench),
       (const Locale('en'), l10n.languageEnglish),
     ];
-    final choix = await showModalBottomSheet<(Locale?,)>(
+    final choix = await montrerFeuille<(Locale?,)>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(

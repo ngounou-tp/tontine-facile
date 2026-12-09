@@ -191,4 +191,129 @@ void main() {
       expect(stats.meilleursProduits, isEmpty);
     });
   });
+
+  group('acompte et rééchelonnement', () {
+    test("l'acompte tombe à la première date, les échéances une période plus tard", () {
+      final plan = calculerPlan(
+        total: 100000,
+        echeances: 3,
+        periodicite: PeriodiciteAchat.mensuelle,
+        premiere: DateTime(2027, 1, 15),
+        paye: 0,
+        acompte: 25000,
+      );
+      expect(plan.map((e) => e.montant), [25000, 25000, 25000, 25000]);
+      expect(plan.first.acompte, isTrue);
+      expect(plan.skip(1).any((e) => e.acompte), isFalse);
+      expect(plan.map((e) => e.numero), [1, 2, 3, 4]);
+      expect(plan[1].date, DateTime(2027, 2, 15));
+      expect(plan.last.date, DateTime(2027, 4, 15));
+    });
+
+    test("le reste financé est réparti à l'unité, les premières échéances portant l'unité de plus", () {
+      final plan = calculerPlan(
+        total: 10002,
+        echeances: 3,
+        periodicite: PeriodiciteAchat.hebdomadaire,
+        premiere: DateTime(2027, 1, 4),
+        paye: 0,
+        acompte: 1000,
+      );
+      expect(plan.map((e) => e.montant), [1000, 3001, 3001, 3000]);
+      expect(plan.fold(0, (t, e) => t + e.montant), 10002);
+    });
+
+    test("les paiements couvrent d'abord l'acompte", () {
+      final plan = calculerPlan(
+        total: 100000,
+        echeances: 3,
+        periodicite: PeriodiciteAchat.mensuelle,
+        premiere: DateTime(2027, 1, 15),
+        paye: 30000,
+        acompte: 25000,
+      );
+      expect(plan.first.payee, isTrue);
+      expect(plan[1].couvert, 5000);
+      expect(plan[1].reste, 20000);
+    });
+
+    test('après rééchelonnement : le reste dû repart de la nouvelle date, sans acompte', () {
+      final plan = calculerPlan(
+        total: 100000,
+        echeances: 2,
+        periodicite: PeriodiciteAchat.mensuelle,
+        premiere: DateTime(2027, 3, 1),
+        paye: 40000,
+        acompte: 25000,
+        base: 40000,
+        reechelonne: true,
+      );
+      expect(plan.map((e) => e.montant), [30000, 30000]);
+      expect(plan.any((e) => e.acompte), isFalse);
+      expect(plan.first.date, DateTime(2027, 3, 1));
+      expect(plan.every((e) => e.couvert == 0), isTrue, reason: 'les paiements antérieurs sont dans la base');
+    });
+
+    test('sans première date ou sans échéance, pas de plan', () {
+      expect(
+        calculerPlan(total: 1000, echeances: 0, periodicite: PeriodiciteAchat.mensuelle, premiere: DateTime(2027), paye: 0),
+        isEmpty,
+      );
+      expect(
+        calculerPlan(total: 1000, echeances: 2, periodicite: PeriodiciteAchat.mensuelle, premiere: null, paye: 0),
+        isEmpty,
+      );
+    });
+  });
+
+  group("répartition en cas d'abandon", () {
+    test('remboursement intégral : le séquestre revient au client, la boutique rend le hors-application', () {
+      final r = RepartitionAbandon.calculer(
+        politique: PolitiqueAnnulation.remboursementIntegral,
+        pourcentage: 10,
+        sequestre: 30000,
+        horsApplication: 20000,
+      );
+      expect((r.retenue, r.rembourse, r.remboursementDu, r.avoir), (0, 30000, 20000, 0));
+    });
+
+    test('moins des frais : les frais sont pris sur le séquestre en priorité', () {
+      final r = RepartitionAbandon.calculer(
+        politique: PolitiqueAnnulation.remboursementMoinsFrais,
+        pourcentage: 10,
+        sequestre: 30000,
+        horsApplication: 20000,
+      );
+      // Frais : 10 % de 50 000 = 5 000, retenus sur le séquestre.
+      expect((r.retenue, r.rembourse, r.remboursementDu, r.avoir), (5000, 25000, 20000, 0));
+    });
+
+    test('moins des frais : séquestre insuffisant, le reste des frais est déduit du hors-application', () {
+      final r = RepartitionAbandon.calculer(
+        politique: PolitiqueAnnulation.remboursementMoinsFrais,
+        pourcentage: 20,
+        sequestre: 2000,
+        horsApplication: 48000,
+      );
+      // Frais : 10 000 ; 2 000 retenus, 8 000 gardés sur les 48 000 payés en main propre.
+      expect((r.retenue, r.rembourse, r.remboursementDu, r.avoir), (2000, 0, 40000, 0));
+    });
+
+    test('avoir : la boutique garde tout, le client a un avoir du montant payé', () {
+      final r = RepartitionAbandon.calculer(
+        politique: PolitiqueAnnulation.avoir,
+        pourcentage: 0,
+        sequestre: 30000,
+        horsApplication: 20000,
+      );
+      expect((r.retenue, r.rembourse, r.remboursementDu, r.avoir), (30000, 0, 0, 50000));
+    });
+
+    test('rien payé : rien à répartir', () {
+      for (final politique in PolitiqueAnnulation.values) {
+        final r = RepartitionAbandon.calculer(politique: politique, pourcentage: 15, sequestre: 0, horsApplication: 0);
+        expect((r.retenue, r.rembourse, r.remboursementDu, r.avoir), (0, 0, 0, 0), reason: politique.id);
+      }
+    });
+  });
 }

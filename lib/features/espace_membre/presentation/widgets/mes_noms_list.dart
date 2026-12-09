@@ -18,11 +18,16 @@ class MesNomsList extends StatelessWidget {
   const MesNomsList({
     required this.situations,
     required this.onDeclarer,
+    this.onPayer,
     super.key,
   });
 
   final List<SituationNomTourActuel> situations;
   final void Function(SituationNomTourActuel situation) onDeclarer;
+
+  /// Payer sa part par Mobile Money (validée d'office) ; la déclaration
+  /// avec preuve reste possible à côté.
+  final void Function(SituationNomTourActuel situation)? onPayer;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +43,11 @@ class MesNomsList extends StatelessWidget {
         for (final situation in situations)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: _NomSituationCard(situation: situation, onDeclarer: () => onDeclarer(situation)),
+            child: _NomSituationCard(
+              situation: situation,
+              onDeclarer: () => onDeclarer(situation),
+              onPayer: onPayer == null ? null : () => onPayer!(situation),
+            ),
           ),
       ],
     );
@@ -46,10 +55,11 @@ class MesNomsList extends StatelessWidget {
 }
 
 class _NomSituationCard extends StatelessWidget {
-  const _NomSituationCard({required this.situation, required this.onDeclarer});
+  const _NomSituationCard({required this.situation, required this.onDeclarer, this.onPayer});
 
   final SituationNomTourActuel situation;
   final VoidCallback onDeclarer;
+  final VoidCallback? onPayer;
 
   @override
   Widget build(BuildContext context) {
@@ -113,10 +123,18 @@ class _NomSituationCard extends StatelessWidget {
           ],
           if (situation.peutDeclarer) ...[
             const SizedBox(height: AppSpacing.md),
+            if (onPayer != null) ...[
+              AppButton(
+                label: context.l10n.contribPayMobileMoney,
+                icon: Icons.phone_iphone_rounded,
+                onPressed: onPayer,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
             AppButton(
               label: situation.declarationContestee ? context.l10n.declNewDeclaration : context.l10n.declareTitle,
               icon: Icons.upload_outlined,
-              variant: AppButtonVariant.accent,
+              variant: onPayer == null ? AppButtonVariant.accent : AppButtonVariant.tertiary,
               onPressed: onDeclarer,
             ),
           ],

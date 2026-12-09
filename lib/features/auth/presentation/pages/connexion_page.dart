@@ -135,7 +135,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
           ),
           // Exigé par l'App Store dès qu'une connexion tierce est
           // proposée (règle 4.8) ; inutile ailleurs.
-          if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+          if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) ...[
             const SizedBox(height: AppSpacing.sm),
             FilledButton.icon(
               onPressed: busy ? null : _continuerAvecApple,

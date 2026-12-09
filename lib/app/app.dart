@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,7 +58,22 @@ class DjanguiBookApp extends ConsumerWidget {
           child: app,
         );
       },
+      scrollBehavior: const _DefilementToutesEntrees(),
       routerConfig: router,
     );
   }
+}
+
+/// Listes déplaçables au doigt, à la souris et au pavé tactile (web et
+/// ordinateur), barres de défilement du système sur ordinateur.
+class _DefilementToutesEntrees extends MaterialScrollBehavior {
+  const _DefilementToutesEntrees();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+      };
 }

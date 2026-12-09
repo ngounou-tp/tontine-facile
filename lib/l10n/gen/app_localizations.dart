@@ -4921,6 +4921,1970 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce produit a déjà été commandé : retirez-le de la vente plutôt que de le supprimer.'**
   String get errorProductHasOrders;
+
+  /// No description provided for @errorSecondApprovalRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un second membre du bureau, ou le bénéficiaire, doit valider ce versement.'**
+  String get errorSecondApprovalRequired;
+
+  /// No description provided for @errorTermsRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptez les conditions du plan pour continuer.'**
+  String get errorTermsRequired;
+
+  /// No description provided for @errorAbandonNotAllowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’abandon n’est possible qu’après 3 échéances impayées.'**
+  String get errorAbandonNotAllowed;
+
+  /// No description provided for @errorPaymentPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un paiement est encore en cours de validation. Réessayez dans quelques minutes.'**
+  String get errorPaymentPending;
+
+  /// No description provided for @errorFeeNotDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette pénalité a déjà été traitée.'**
+  String get errorFeeNotDue;
+
+  /// No description provided for @errorInvalidPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce plan n’est pas valable : au moins 500 FCFA par échéance, entre 1 et 52 échéances.'**
+  String get errorInvalidPlan;
+
+  /// No description provided for @errorRescheduleNotPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette proposition n’est plus en attente.'**
+  String get errorRescheduleNotPending;
+
+  /// No description provided for @errorTurnClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce tour est déjà clos.'**
+  String get errorTurnClosed;
+
+  /// No description provided for @errorPotEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'La cagnotte de ce tour est vide : aucune cotisation payée dans l’application.'**
+  String get errorPotEmpty;
+
+  /// No description provided for @errorPayoutPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un versement est en attente sur votre numéro : vous pourrez le changer après.'**
+  String get errorPayoutPending;
+
+  /// No description provided for @errorPayoutNotPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce versement n’est plus en attente.'**
+  String get errorPayoutNotPending;
+
+  /// No description provided for @errorPayoutAccountChanged.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le numéro du bénéficiaire a changé depuis la préparation. Annulez et préparez à nouveau le versement.'**
+  String get errorPayoutAccountChanged;
+
+  /// No description provided for @errorTurnWithoutBeneficiary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce tour n’a pas de bénéficiaire.'**
+  String get errorTurnWithoutBeneficiary;
+
+  /// No description provided for @errorProviderUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le service Mobile Money ne répond pas. Réessayez dans un instant.'**
+  String get errorProviderUnavailable;
+
+  /// No description provided for @errorPayoutFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’envoi de l’argent a échoué. Rien n’a été débité ; réessayez.'**
+  String get errorPayoutFailed;
+
+  /// No description provided for @errorInvalidRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande invalide. Rechargez la page et réessayez.'**
+  String get errorInvalidRequest;
+
+  /// No description provided for @paymentModeCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces'**
+  String get paymentModeCash;
+
+  /// No description provided for @receiptNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu n° {numero}'**
+  String receiptNumber(String numero);
+
+  /// No description provided for @receiptShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager le reçu'**
+  String get receiptShare;
+
+  /// No description provided for @photoAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get photoAdd;
+
+  /// No description provided for @planTermsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions du plan'**
+  String get planTermsTitle;
+
+  /// No description provided for @planTermsDeposit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acompte'**
+  String get planTermsDeposit;
+
+  /// No description provided for @planTermsDepositText.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} à payer d’abord, à la première date du plan.'**
+  String planTermsDepositText(String montant);
+
+  /// No description provided for @planTermsLateFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retard'**
+  String get planTermsLateFee;
+
+  /// No description provided for @planTermsLateFeeValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} de pénalité par échéance payée plus de {jours} jours après sa date.'**
+  String planTermsLateFeeValue(String montant, int jours);
+
+  /// No description provided for @planTermsNoLateFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pénalité de retard.'**
+  String get planTermsNoLateFee;
+
+  /// No description provided for @planTermsCancellation.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cas d’abandon'**
+  String get planTermsCancellation;
+
+  /// No description provided for @planTermsAcceptedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions acceptées le {date}'**
+  String planTermsAcceptedOn(String date);
+
+  /// No description provided for @policyFullRefund.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursement intégral'**
+  String get policyFullRefund;
+
+  /// No description provided for @policyRefundMinusFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursement moins des frais'**
+  String get policyRefundMinusFee;
+
+  /// No description provided for @policyCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avoir chez la boutique'**
+  String get policyCredit;
+
+  /// No description provided for @policyFullRefundText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout ce qui a été payé est rendu.'**
+  String get policyFullRefundText;
+
+  /// No description provided for @policyRefundMinusFeeText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui a été payé est rendu, moins {pourcentage} % de frais gardés par la boutique.'**
+  String policyRefundMinusFeeText(int pourcentage);
+
+  /// No description provided for @policyCreditText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n’est rendu en argent : le montant payé devient un avoir chez la boutique.'**
+  String get policyCreditText;
+
+  /// No description provided for @feeStatusDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Due'**
+  String get feeStatusDue;
+
+  /// No description provided for @feeStatusContested.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contestée'**
+  String get feeStatusContested;
+
+  /// No description provided for @feeStatusWaived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Levée'**
+  String get feeStatusWaived;
+
+  /// No description provided for @feeInstallment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retard sur l’échéance {numero}'**
+  String feeInstallment(int numero);
+
+  /// No description provided for @feeClientReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client : {motif}'**
+  String feeClientReason(String motif);
+
+  /// No description provided for @feeShopAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique : {reponse}'**
+  String feeShopAnswer(String reponse);
+
+  /// No description provided for @shopProductPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo (facultatif)'**
+  String get shopProductPhoto;
+
+  /// No description provided for @shopProductInstallmentTooSmall.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’acompte doit laisser au moins {montant} par échéance.'**
+  String shopProductInstallmentTooSmall(String montant);
+
+  /// No description provided for @planWithDeposit.
+  ///
+  /// In fr, this message translates to:
+  /// **'{acompte} d’acompte, puis {plan}'**
+  String planWithDeposit(String acompte, String plan);
+
+  /// No description provided for @shopProductTermsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client les voit et les accepte avant d’acheter. Elles s’appliquent ensuite à sa commande, même si vous les changez.'**
+  String get shopProductTermsHint;
+
+  /// No description provided for @shopProductDeposit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acompte (facultatif)'**
+  String get shopProductDeposit;
+
+  /// No description provided for @shopProductDepositHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé d’abord ; le reste est réparti sur les échéances.'**
+  String get shopProductDepositHint;
+
+  /// No description provided for @shopProductLateFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pénalité de retard (facultatif)'**
+  String get shopProductLateFee;
+
+  /// No description provided for @shopProductLateFeeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par échéance en retard. Le client peut la contester.'**
+  String get shopProductLateFeeHint;
+
+  /// No description provided for @shopProductGraceDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai de grâce'**
+  String get shopProductGraceDays;
+
+  /// No description provided for @shopProductCancellationFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais gardés'**
+  String get shopProductCancellationFee;
+
+  /// No description provided for @purchaseAcceptTerms.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai lu et j’accepte ces conditions et le plan de paiement.'**
+  String get purchaseAcceptTerms;
+
+  /// No description provided for @docShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique'**
+  String get docShop;
+
+  /// No description provided for @docCustomer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get docCustomer;
+
+  /// No description provided for @docProduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit'**
+  String get docProduct;
+
+  /// No description provided for @docAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get docAmount;
+
+  /// No description provided for @docDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get docDate;
+
+  /// No description provided for @docMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode de paiement'**
+  String get docMode;
+
+  /// No description provided for @docReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence'**
+  String get docReference;
+
+  /// No description provided for @docNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note'**
+  String get docNote;
+
+  /// No description provided for @docTotalPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé à ce jour'**
+  String get docTotalPaid;
+
+  /// No description provided for @docReceipt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu de paiement'**
+  String get docReceipt;
+
+  /// No description provided for @docReceiptShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get docReceiptShort;
+
+  /// No description provided for @docPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix'**
+  String get docPrice;
+
+  /// No description provided for @docLateFees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pénalités de retard'**
+  String get docLateFees;
+
+  /// No description provided for @docTermsAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions acceptées le'**
+  String get docTermsAccepted;
+
+  /// No description provided for @docStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get docStatus;
+
+  /// No description provided for @docRemaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste à payer'**
+  String get docRemaining;
+
+  /// No description provided for @docAttestation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attestation de paiement'**
+  String get docAttestation;
+
+  /// No description provided for @docAttestationText.
+  ///
+  /// In fr, this message translates to:
+  /// **'{client} a payé {montant} pour « {produit} ».'**
+  String docAttestationText(String client, String montant, String produit);
+
+  /// No description provided for @docMonthlyStatement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevé de {mois}'**
+  String docMonthlyStatement(String mois);
+
+  /// No description provided for @docCollectedApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissé dans l’application'**
+  String get docCollectedApp;
+
+  /// No description provided for @docCollectedDeclared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé directement (preuve confirmée)'**
+  String get docCollectedDeclared;
+
+  /// No description provided for @docCollectedCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces enregistrées'**
+  String get docCollectedCash;
+
+  /// No description provided for @docTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total encaissé'**
+  String get docTotal;
+
+  /// No description provided for @docStillInEscrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dont encore en séquestre'**
+  String get docStillInEscrow;
+
+  /// No description provided for @docRefunded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé aux clients'**
+  String get docRefunded;
+
+  /// No description provided for @docPaymentsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de paiements'**
+  String get docPaymentsCount;
+
+  /// No description provided for @docFingerprint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Empreinte SHA-256 du contenu'**
+  String get docFingerprint;
+
+  /// No description provided for @docFingerprintHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recalculée depuis DjanguiBook, elle prouve que ce document n’a pas été modifié.'**
+  String get docFingerprintHelp;
+
+  /// No description provided for @docShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager le PDF'**
+  String get docShare;
+
+  /// No description provided for @docAttestationButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attestation de paiement (PDF)'**
+  String get docAttestationButton;
+
+  /// No description provided for @docError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le document n’a pas pu être créé. Réessayez.'**
+  String get docError;
+
+  /// No description provided for @rescheduleAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau plan accepté.'**
+  String get rescheduleAccepted;
+
+  /// No description provided for @rescheduleRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposition refusée : le plan actuel continue.'**
+  String get rescheduleRefused;
+
+  /// No description provided for @rescheduleProposedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique propose un nouveau plan'**
+  String get rescheduleProposedTitle;
+
+  /// No description provided for @rescheduleProposedText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste {reste} à payer : {plan}, à partir du {date}.'**
+  String rescheduleProposedText(String reste, String plan, String date);
+
+  /// No description provided for @rescheduleAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get rescheduleAccept;
+
+  /// No description provided for @rescheduleRefuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get rescheduleRefuse;
+
+  /// No description provided for @feesSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pénalités de retard'**
+  String get feesSection;
+
+  /// No description provided for @feeContest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contester'**
+  String get feeContest;
+
+  /// No description provided for @feeContestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contester la pénalité ?'**
+  String get feeContestTitle;
+
+  /// No description provided for @feeContestHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expliquez pourquoi (paiement fait à temps, accord avec la boutique…)'**
+  String get feeContestHint;
+
+  /// No description provided for @feeContested.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contestation envoyée à la boutique.'**
+  String get feeContested;
+
+  /// No description provided for @purchaseProviderPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} en cours de validation sur votre téléphone'**
+  String purchaseProviderPending(String montant);
+
+  /// No description provided for @purchaseProviderPendingHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un paiement attend votre validation Mobile Money. Il apparaîtra dès qu’il sera confirmé.'**
+  String get purchaseProviderPendingHint;
+
+  /// No description provided for @purchaseFeesIncluded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dont {montant} de pénalités'**
+  String purchaseFeesIncluded(String montant);
+
+  /// No description provided for @saleAcceptTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter cet achat ?'**
+  String get saleAcceptTitle;
+
+  /// No description provided for @saleAcceptMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous acceptez le plan et les conditions de {boutique}. Vous pourrez ensuite payer vos échéances ici.'**
+  String saleAcceptMessage(String boutique);
+
+  /// No description provided for @saleAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter l’achat'**
+  String get saleAccept;
+
+  /// No description provided for @saleAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat accepté. Votre plan de paiement commence aujourd’hui.'**
+  String get saleAccepted;
+
+  /// No description provided for @saleDecline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get saleDecline;
+
+  /// No description provided for @saleProposedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{boutique} vous propose cet achat à crédit'**
+  String saleProposedTitle(String boutique);
+
+  /// No description provided for @saleProposedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lisez le plan et les conditions, puis acceptez pour commencer à payer.'**
+  String get saleProposedMessage;
+
+  /// No description provided for @abandonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonner l’achat ?'**
+  String get abandonTitle;
+
+  /// No description provided for @abandonHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dites pourquoi à la boutique'**
+  String get abandonHint;
+
+  /// No description provided for @abandonConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonner'**
+  String get abandonConfirm;
+
+  /// No description provided for @abandonDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat abandonné. Les conditions acceptées ont été appliquées.'**
+  String get abandonDone;
+
+  /// No description provided for @abandonButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonner l’achat'**
+  String get abandonButton;
+
+  /// No description provided for @abandonedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat abandonné'**
+  String get abandonedTitle;
+
+  /// No description provided for @abandonPreviewIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Selon les conditions acceptées :'**
+  String get abandonPreviewIntro;
+
+  /// No description provided for @abandonRefundApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} vous est rendu sur votre numéro Mobile Money.'**
+  String abandonRefundApp(String montant);
+
+  /// No description provided for @abandonShopRefundApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} est rendu au client sur son numéro.'**
+  String abandonShopRefundApp(String montant);
+
+  /// No description provided for @abandonFeeKept.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} de frais vont à la boutique.'**
+  String abandonFeeKept(String montant);
+
+  /// No description provided for @abandonRefundByShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant}, payé directement, doit vous être rendu par la boutique.'**
+  String abandonRefundByShop(String montant);
+
+  /// No description provided for @abandonShopMustRefund.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous devez rendre {montant} (payé directement) au client.'**
+  String abandonShopMustRefund(String montant);
+
+  /// No description provided for @abandonCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} devient un avoir chez la boutique.'**
+  String abandonCredit(String montant);
+
+  /// No description provided for @abandonNothingPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n’a encore été payé : l’achat est simplement arrêté.'**
+  String get abandonNothingPaid;
+
+  /// No description provided for @handoverViewPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la photo de la remise'**
+  String get handoverViewPhoto;
+
+  /// No description provided for @disputeShopAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse de la boutique : {reponse}'**
+  String disputeShopAnswer(String reponse);
+
+  /// No description provided for @paymentApproveOnPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validez le paiement de {montant} sur votre téléphone : il apparaîtra dès sa confirmation.'**
+  String paymentApproveOnPhone(String montant);
+
+  /// No description provided for @payChipNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance · {montant}'**
+  String payChipNext(String montant);
+
+  /// No description provided for @payChipPayOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout solder · {montant}'**
+  String payChipPayOff(String montant);
+
+  /// No description provided for @receiptSendWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer par WhatsApp'**
+  String get receiptSendWhatsapp;
+
+  /// No description provided for @receiptWhatsappText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu n° {numero} — {boutique}\nMontant reçu : {montant}, le {date}\nAchat : {produit}\nPayé à ce jour : {paye} sur {du}\nMerci !'**
+  String receiptWhatsappText(
+    String numero,
+    String boutique,
+    String montant,
+    String date,
+    String produit,
+    String paye,
+    String du,
+  );
+
+  /// No description provided for @whatsappUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp n’a pas pu s’ouvrir sur cet appareil.'**
+  String get whatsappUnavailable;
+
+  /// No description provided for @saleLinkWhatsappText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, {boutique} vous propose « {produit} » à crédit. Voyez le plan et acceptez-le ici : {url}'**
+  String saleLinkWhatsappText(String boutique, String produit, String url);
+
+  /// No description provided for @payLinkWhatsappText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, pour « {produit} » il reste {reste} à payer. Payez par Mobile Money ici : {url}'**
+  String payLinkWhatsappText(String produit, String reste, String url);
+
+  /// No description provided for @saleLinkCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien copié : collez-le dans un message au client.'**
+  String get saleLinkCopied;
+
+  /// No description provided for @saleCreatedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente créée le {date}'**
+  String saleCreatedOn(String date);
+
+  /// No description provided for @saleWithdrawTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer cette vente ?'**
+  String get saleWithdrawTitle;
+
+  /// No description provided for @saleWithdrawMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{client} ne pourra plus l’accepter.'**
+  String saleWithdrawMessage(String client);
+
+  /// No description provided for @saleWithdraw.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la vente'**
+  String get saleWithdraw;
+
+  /// No description provided for @saleWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente retirée.'**
+  String get saleWithdrawn;
+
+  /// No description provided for @saleWaitingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de l’accord de {client}'**
+  String saleWaitingTitle(String client);
+
+  /// No description provided for @saleWaitingMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyez-lui le lien : il voit le plan et les conditions, les accepte, puis paie ses échéances — avec ou sans l’application.'**
+  String get saleWaitingMessage;
+
+  /// No description provided for @saleSendLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le lien par WhatsApp'**
+  String get saleSendLink;
+
+  /// No description provided for @disputeAnswerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre au client'**
+  String get disputeAnswerTitle;
+
+  /// No description provided for @disputeAnswerHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que vous proposez pour régler le problème'**
+  String get disputeAnswerHint;
+
+  /// No description provided for @disputeAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get disputeAnswer;
+
+  /// No description provided for @disputeAnswerAgain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compléter la réponse'**
+  String get disputeAnswerAgain;
+
+  /// No description provided for @disputeAnswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse envoyée au client.'**
+  String get disputeAnswered;
+
+  /// No description provided for @disputeYourAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réponse : {reponse}'**
+  String disputeYourAnswer(String reponse);
+
+  /// No description provided for @cashRecorded.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} en espèces enregistré.'**
+  String cashRecorded(String montant);
+
+  /// No description provided for @rescheduleSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau plan proposé au client.'**
+  String get rescheduleSent;
+
+  /// No description provided for @shopAbandonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Constater l’abandon ?'**
+  String get shopAbandonTitle;
+
+  /// No description provided for @shopAbandonHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui s’est passé (relances, échanges…)'**
+  String get shopAbandonHint;
+
+  /// No description provided for @shopAbandonConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Constater l’abandon'**
+  String get shopAbandonConfirm;
+
+  /// No description provided for @shopAbandonDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandon enregistré. Les conditions acceptées ont été appliquées.'**
+  String get shopAbandonDone;
+
+  /// No description provided for @shopAbandonButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Constater l’abandon ({nombre} échéances impayées)'**
+  String shopAbandonButton(int nombre);
+
+  /// No description provided for @shopAbandonedByShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandon constaté par la boutique'**
+  String get shopAbandonedByShop;
+
+  /// No description provided for @shopAbandonedByClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonné par le client'**
+  String get shopAbandonedByClient;
+
+  /// No description provided for @rescheduleWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau plan proposé ({plan}) : en attente de la réponse du client.'**
+  String rescheduleWaiting(String plan);
+
+  /// No description provided for @cashRecord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer un paiement en espèces'**
+  String get cashRecord;
+
+  /// No description provided for @payLinkSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien de paiement'**
+  String get payLinkSend;
+
+  /// No description provided for @rescheduleButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau plan'**
+  String get rescheduleButton;
+
+  /// No description provided for @feeKeepTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenir la pénalité ?'**
+  String get feeKeepTitle;
+
+  /// No description provided for @feeKeepHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expliquez au client pourquoi elle est maintenue'**
+  String get feeKeepHint;
+
+  /// No description provided for @feeKeep.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenir'**
+  String get feeKeep;
+
+  /// No description provided for @feeKept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pénalité maintenue.'**
+  String get feeKept;
+
+  /// No description provided for @feeWaive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lever'**
+  String get feeWaive;
+
+  /// No description provided for @feeWaived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pénalité levée.'**
+  String get feeWaived;
+
+  /// No description provided for @cashRecordTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces reçues de {client}'**
+  String cashRecordTitle(String client);
+
+  /// No description provided for @cashNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note (facultatif)'**
+  String get cashNote;
+
+  /// No description provided for @cashNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : payé par son frère'**
+  String get cashNoteHint;
+
+  /// No description provided for @cashReceiptHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un reçu numéroté est créé : vous pourrez l’envoyer par WhatsApp.'**
+  String get cashReceiptHint;
+
+  /// No description provided for @rescheduleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer un nouveau plan'**
+  String get rescheduleTitle;
+
+  /// No description provided for @rescheduleSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer au client'**
+  String get rescheduleSend;
+
+  /// No description provided for @rescheduleIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le reste dû ({reste}) est réparti à nouveau. Le client accepte ou refuse ; s’il refuse, le plan actuel continue.'**
+  String rescheduleIntro(String reste);
+
+  /// No description provided for @rescheduleFirstDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Première échéance'**
+  String get rescheduleFirstDate;
+
+  /// No description provided for @rescheduleNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message au client (facultatif)'**
+  String get rescheduleNote;
+
+  /// No description provided for @rescheduleNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : comme convenu au téléphone'**
+  String get rescheduleNoteHint;
+
+  /// No description provided for @rescheduleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans acompte ; les pénalités déjà dues restent dues.'**
+  String get rescheduleHint;
+
+  /// No description provided for @handoverPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de la remise (facultatif)'**
+  String get handoverPhoto;
+
+  /// No description provided for @handoverPhotoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client la verra : elle protège les deux parties en cas de désaccord.'**
+  String get handoverPhotoHint;
+
+  /// No description provided for @saleNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle vente'**
+  String get saleNew;
+
+  /// No description provided for @saleProductRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le produit vendu.'**
+  String get saleProductRequired;
+
+  /// No description provided for @saleNoProduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d’abord un produit à votre catalogue : la vente reprend son prix, son plan et ses conditions.'**
+  String get saleNoProduct;
+
+  /// No description provided for @saleIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour un client venu en boutique, avec ou sans l’application. Il reçoit un lien par WhatsApp : il y accepte le plan, puis paie ses échéances par Mobile Money.'**
+  String get saleIntro;
+
+  /// No description provided for @saleProduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit'**
+  String get saleProduct;
+
+  /// No description provided for @saleCustomer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get saleCustomer;
+
+  /// No description provided for @salePhoneHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le lien de paiement lui est envoyé sur ce numéro WhatsApp.'**
+  String get salePhoneHelp;
+
+  /// No description provided for @saleCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer la vente et envoyer le lien'**
+  String get saleCreate;
+
+  /// No description provided for @saleCreateFootnote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n’est dû tant que le client n’a pas accepté.'**
+  String get saleCreateFootnote;
+
+  /// No description provided for @commonRefresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser'**
+  String get commonRefresh;
+
+  /// No description provided for @linkNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien de paiement n’existe pas ou n’est plus valable. Demandez un nouveau lien à la boutique.'**
+  String get linkNotFound;
+
+  /// No description provided for @linkPaidOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est payé. La boutique va vous remettre le produit.'**
+  String get linkPaidOff;
+
+  /// No description provided for @linkClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet achat est terminé.'**
+  String get linkClosed;
+
+  /// No description provided for @linkGreeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour {client}'**
+  String linkGreeting(String client);
+
+  /// No description provided for @linkRemaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'reste à payer'**
+  String get linkRemaining;
+
+  /// No description provided for @linkPayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer par Mobile Money'**
+  String get linkPayTitle;
+
+  /// No description provided for @linkPayUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement en ligne n’est pas encore ouvert. Payez la boutique directement : elle enregistrera votre paiement.'**
+  String get linkPayUnavailable;
+
+  /// No description provided for @linkCreateAccountHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec un compte DjanguiBook, vous recevez les rappels d’échéance, vos reçus et votre attestation de paiement.'**
+  String get linkCreateAccountHint;
+
+  /// No description provided for @linkCreateAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon compte'**
+  String get linkCreateAccount;
+
+  /// No description provided for @linkFollowInApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à mes achats'**
+  String get linkFollowInApp;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout lire'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de nouveau'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les rappels d’échéance, les paiements et les réponses des boutiques arrivent ici.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notifRequestAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande d’achat est acceptée'**
+  String get notifRequestAccepted;
+
+  /// No description provided for @notifRequestRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande d’achat est refusée'**
+  String get notifRequestRejected;
+
+  /// No description provided for @notifOrderCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat annulé'**
+  String get notifOrderCancelled;
+
+  /// No description provided for @notifPurchasePaidOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat entièrement payé'**
+  String get notifPurchasePaidOff;
+
+  /// No description provided for @notifHandedOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique a remis le produit'**
+  String get notifHandedOver;
+
+  /// No description provided for @notifProblemAnswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique a répondu à votre réclamation'**
+  String get notifProblemAnswered;
+
+  /// No description provided for @notifPaymentRecorded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement enregistré par la boutique'**
+  String get notifPaymentRecorded;
+
+  /// No description provided for @notifPaymentContested.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement contesté par la boutique'**
+  String get notifPaymentContested;
+
+  /// No description provided for @notifPaymentConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement confirmé'**
+  String get notifPaymentConfirmed;
+
+  /// No description provided for @notifLateFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pénalité de retard appliquée'**
+  String get notifLateFee;
+
+  /// No description provided for @notifLateFeeWaived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pénalité levée'**
+  String get notifLateFeeWaived;
+
+  /// No description provided for @notifLateFeeKept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pénalité maintenue'**
+  String get notifLateFeeKept;
+
+  /// No description provided for @notifRescheduleProposed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau plan proposé'**
+  String get notifRescheduleProposed;
+
+  /// No description provided for @notifDueSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance dans 3 jours'**
+  String get notifDueSoon;
+
+  /// No description provided for @notifDueToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance aujourd’hui'**
+  String get notifDueToday;
+
+  /// No description provided for @notifLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance en retard'**
+  String get notifLate;
+
+  /// No description provided for @notifNewRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle demande d’achat'**
+  String get notifNewRequest;
+
+  /// No description provided for @notifSaleAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente acceptée par le client'**
+  String get notifSaleAccepted;
+
+  /// No description provided for @notifCustomerAbandoned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat abandonné par le client'**
+  String get notifCustomerAbandoned;
+
+  /// No description provided for @notifProblemReported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé par un client'**
+  String get notifProblemReported;
+
+  /// No description provided for @notifOrderPaidOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande soldée : remettez le produit'**
+  String get notifOrderPaidOff;
+
+  /// No description provided for @notifReceptionConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception confirmée : argent versé'**
+  String get notifReceptionConfirmed;
+
+  /// No description provided for @notifPaymentToCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement à vérifier'**
+  String get notifPaymentToCheck;
+
+  /// No description provided for @notifPaymentReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement reçu dans l’application'**
+  String get notifPaymentReceived;
+
+  /// No description provided for @notifLateFeeContested.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pénalité contestée par un client'**
+  String get notifLateFeeContested;
+
+  /// No description provided for @notifRescheduleAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau plan accepté par le client'**
+  String get notifRescheduleAccepted;
+
+  /// No description provided for @notifRescheduleRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau plan refusé par le client'**
+  String get notifRescheduleRefused;
+
+  /// No description provided for @notifCustomerLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client en retard'**
+  String get notifCustomerLate;
+
+  /// No description provided for @notifPayoutPrepared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versement de la cagnotte à valider'**
+  String get notifPayoutPrepared;
+
+  /// No description provided for @notifPayoutDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cagnotte versée'**
+  String get notifPayoutDone;
+
+  /// No description provided for @notifGeneric.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle activité'**
+  String get notifGeneric;
+
+  /// No description provided for @contribPayMobileMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer par Mobile Money'**
+  String get contribPayMobileMoney;
+
+  /// No description provided for @contribPaidMobileMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} payé : votre cotisation est validée.'**
+  String contribPaidMobileMoney(String montant);
+
+  /// No description provided for @contribMobileMoneyUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement Mobile Money n’est pas encore ouvert pour cette tontine. Déclarez votre paiement avec une preuve.'**
+  String get contribMobileMoneyUnavailable;
+
+  /// No description provided for @contribNothingToPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à payer pour ce nom sur le tour en cours.'**
+  String get contribNothingToPay;
+
+  /// No description provided for @contribRemainingForTurn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste {montant} pour le tour en cours'**
+  String contribRemainingForTurn(String montant);
+
+  /// No description provided for @contribMobileMoneyExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validé d’office, sans preuve : l’argent rejoint la cagnotte du tour et sera versé au bénéficiaire.'**
+  String get contribMobileMoneyExplanation;
+
+  /// No description provided for @potTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cagnotte'**
+  String get potTitle;
+
+  /// No description provided for @potEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune cotisation payée dans l’application pour l’instant.'**
+  String get potEmpty;
+
+  /// No description provided for @potPayouts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versements'**
+  String get potPayouts;
+
+  /// No description provided for @potNoPayout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun versement pour l’instant.'**
+  String get potNoPayout;
+
+  /// No description provided for @potTwoApprovalsRule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un membre du bureau prépare le versement ; un second membre du bureau, ou le bénéficiaire, le valide. L’argent part alors sur le numéro du bénéficiaire.'**
+  String get potTwoApprovalsRule;
+
+  /// No description provided for @potTurn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour {position} · {nom}'**
+  String potTurn(int position, String nom);
+
+  /// No description provided for @potCurrentTurn.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get potCurrentTurn;
+
+  /// No description provided for @potAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'disponible à verser'**
+  String get potAvailable;
+
+  /// No description provided for @potCollected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisé : {montant}'**
+  String potCollected(String montant);
+
+  /// No description provided for @potPaidOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versé : {montant}'**
+  String potPaidOut(String montant);
+
+  /// No description provided for @potPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'À valider : {montant}'**
+  String potPending(String montant);
+
+  /// No description provided for @potPreparePayout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparer le versement'**
+  String get potPreparePayout;
+
+  /// No description provided for @potPrepareTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparer le versement ?'**
+  String get potPrepareTitle;
+
+  /// No description provided for @potPrepareMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} sera versé aux détenteurs de « {nom} », sur leur numéro de versement, après une seconde validation.'**
+  String potPrepareMessage(String montant, String nom);
+
+  /// No description provided for @potPrepared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versement préparé : il attend une seconde validation.'**
+  String get potPrepared;
+
+  /// No description provided for @potPayoutPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'À valider'**
+  String get potPayoutPending;
+
+  /// No description provided for @potPayoutDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versé'**
+  String get potPayoutDone;
+
+  /// No description provided for @potPayoutCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get potPayoutCancelled;
+
+  /// No description provided for @potPayoutCancelledDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versement annulé.'**
+  String get potPayoutCancelledDone;
+
+  /// No description provided for @potApproveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider et envoyer ?'**
+  String get potApproveTitle;
+
+  /// No description provided for @potApproveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} part maintenant vers {beneficiaire} ({numero}). Cette opération ne peut pas être annulée.'**
+  String potApproveMessage(String montant, String beneficiaire, String numero);
+
+  /// No description provided for @potApprove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider et envoyer'**
+  String get potApprove;
+
+  /// No description provided for @potApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent envoyé au bénéficiaire.'**
+  String get potApproved;
+
+  /// No description provided for @potWaitingSecondApproval.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attend la validation d’un autre membre du bureau ou du bénéficiaire.'**
+  String get potWaitingSecondApproval;
+
+  /// No description provided for @potMyNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon numéro de versement'**
+  String get potMyNumber;
+
+  /// No description provided for @potMyNumberMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez le numéro Mobile Money où recevoir votre cagnotte.'**
+  String get potMyNumberMissing;
+
+  /// No description provided for @potMyNumberHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand votre tour arrive, la cagnotte est versée sur ce numéro.'**
+  String get potMyNumberHint;
+
+  /// No description provided for @potMyNumberSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de versement enregistré.'**
+  String get potMyNumberSaved;
+
+  /// No description provided for @potMyNumberRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer mon numéro'**
+  String get potMyNumberRemove;
+
+  /// No description provided for @potToApprove.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nombre, plural, =1{1 versement à valider} other{{nombre} versements à valider}}'**
+  String potToApprove(int nombre);
+
+  /// No description provided for @potAvailableShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible pour ce tour : {montant}'**
+  String potAvailableShort(String montant);
+
+  /// No description provided for @shopStatementButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevé mensuel (PDF)'**
+  String get shopStatementButton;
+
+  /// No description provided for @shopStatementPickMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel mois ?'**
+  String get shopStatementPickMonth;
+
+  /// No description provided for @shopStatementHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiements encaissés ce mois-là, par mode, avec une empreinte SHA-256.'**
+  String get shopStatementHelp;
+
+  /// No description provided for @navSectionGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce groupe'**
+  String get navSectionGroup;
+
+  /// No description provided for @navSectionGeneral.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partout'**
+  String get navSectionGeneral;
+
+  /// No description provided for @navSwitchGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de groupe'**
+  String get navSwitchGroup;
+
+  /// No description provided for @navNoGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client du marché'**
+  String get navNoGroup;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon compte'**
+  String get navAccount;
+
+  /// No description provided for @landingNavTontines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tontines'**
+  String get landingNavTontines;
+
+  /// No description provided for @landingNavShops.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutiques'**
+  String get landingNavShops;
+
+  /// No description provided for @landingNavSecurity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sécurité'**
+  String get landingNavSecurity;
+
+  /// No description provided for @landingSignIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get landingSignIn;
+
+  /// No description provided for @landingCreateAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un compte'**
+  String get landingCreateAccount;
+
+  /// No description provided for @landingEyebrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tontines · Ventes à crédit · Mobile Money'**
+  String get landingEyebrow;
+
+  /// No description provided for @landingHeroTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre tontine et vos ventes à crédit, tenues au franc près.'**
+  String get landingHeroTitle;
+
+  /// No description provided for @landingHeroText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisations, tours, déclarations de paiement, échéanciers de vos clients : tout le groupe voit la même chose, et l’argent payé dans l’app attend en séquestre jusqu’à la remise.'**
+  String get landingHeroText;
+
+  /// No description provided for @landingHaveCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai un code d’invitation'**
+  String get landingHaveCode;
+
+  /// No description provided for @landingTrustMomo.
+  ///
+  /// In fr, this message translates to:
+  /// **'MTN MoMo et Orange Money'**
+  String get landingTrustMomo;
+
+  /// No description provided for @landingTrustEscrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent en séquestre jusqu’à la remise'**
+  String get landingTrustEscrow;
+
+  /// No description provided for @landingTrustReceipt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un reçu numéroté pour chaque paiement'**
+  String get landingTrustReceipt;
+
+  /// No description provided for @landingTontineOverline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour les tontines'**
+  String get landingTontineOverline;
+
+  /// No description provided for @landingTontineTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le cercle tourne, chacun sait où il en est.'**
+  String get landingTontineTitle;
+
+  /// No description provided for @landingTontineText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bureau suit la collecte du tour en direct ; chaque membre voit ce qu’il doit, et quand il reçoit.'**
+  String get landingTontineText;
+
+  /// No description provided for @landingTontinePoint1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéancier généré, tours attribués par nom'**
+  String get landingTontinePoint1;
+
+  /// No description provided for @landingTontinePoint2.
+  ///
+  /// In fr, this message translates to:
+  /// **'« J’ai payé » avec preuve, validé par le bureau'**
+  String get landingTontinePoint2;
+
+  /// No description provided for @landingTontinePoint3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cagnotte Mobile Money, remise à deux signatures'**
+  String get landingTontinePoint3;
+
+  /// No description provided for @landingShopOverline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour les boutiques'**
+  String get landingShopOverline;
+
+  /// No description provided for @landingShopTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vendez à crédit, sans cahier ni relances gênantes.'**
+  String get landingShopTitle;
+
+  /// No description provided for @landingShopText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fixez l’acompte et les échéances, envoyez le lien de paiement sur WhatsApp : le client accepte le plan et paie depuis son téléphone, même sans compte.'**
+  String get landingShopText;
+
+  /// No description provided for @landingShopPoint1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan de paiement accepté par le client'**
+  String get landingShopPoint1;
+
+  /// No description provided for @landingShopPoint2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pénalités de retard contestables, rééchelonnement en un geste'**
+  String get landingShopPoint2;
+
+  /// No description provided for @landingShopPoint3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevé mensuel en PDF pour votre comptabilité'**
+  String get landingShopPoint3;
+
+  /// No description provided for @landingStepsOverline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ça marche'**
+  String get landingStepsOverline;
+
+  /// No description provided for @landingStepsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trois étapes, aucune formation.'**
+  String get landingStepsTitle;
+
+  /// No description provided for @landingStep1Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez votre groupe'**
+  String get landingStep1Title;
+
+  /// No description provided for @landingStep1Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une tontine ou une boutique, en deux minutes.'**
+  String get landingStep1Text;
+
+  /// No description provided for @landingStep2Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez par code'**
+  String get landingStep2Title;
+
+  /// No description provided for @landingStep2Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partagez le code sur WhatsApp ; chacun rejoint depuis son téléphone ou le web.'**
+  String get landingStep2Text;
+
+  /// No description provided for @landingStep3Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez chaque franc'**
+  String get landingStep3Title;
+
+  /// No description provided for @landingStep3Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisations, paiements et reçus au même endroit, pour tout le monde.'**
+  String get landingStep3Text;
+
+  /// No description provided for @landingSecurityOverline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sécurité'**
+  String get landingSecurityOverline;
+
+  /// No description provided for @landingSecurityTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’argent des autres mérite des règles strictes.'**
+  String get landingSecurityTitle;
+
+  /// No description provided for @landingSecurity1Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séquestre'**
+  String get landingSecurity1Title;
+
+  /// No description provided for @landingSecurity1Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un paiement fait dans l’app attend la confirmation de remise avant d’être versé à la boutique.'**
+  String get landingSecurity1Text;
+
+  /// No description provided for @landingSecurity2Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Preuve obligatoire'**
+  String get landingSecurity2Title;
+
+  /// No description provided for @landingSecurity2Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un paiement en espèces ou hors de l’app exige une preuve et la validation du bureau.'**
+  String get landingSecurity2Text;
+
+  /// No description provided for @landingSecurity3Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données cloisonnées'**
+  String get landingSecurity3Title;
+
+  /// No description provided for @landingSecurity3Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque groupe ne voit que ses propres membres, commandes et paiements.'**
+  String get landingSecurity3Text;
+
+  /// No description provided for @landingSecurity4Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jamais deux fois'**
+  String get landingSecurity4Title;
+
+  /// No description provided for @landingSecurity4Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque paiement porte une clé unique : un double clic ne débite pas deux fois.'**
+  String get landingSecurity4Text;
+
+  /// No description provided for @landingCtaTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lancez votre groupe avant la prochaine réunion.'**
+  String get landingCtaTitle;
+
+  /// No description provided for @landingCtaText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez un compte, invitez le bureau, et la prochaine collecte se fait dans l’app.'**
+  String get landingCtaText;
+
+  /// No description provided for @landingFooterTagline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tontines et ventes à crédit, au Cameroun et ailleurs.'**
+  String get landingFooterTagline;
+
+  /// No description provided for @landingFooterRights.
+  ///
+  /// In fr, this message translates to:
+  /// **'© {annee} DjanguiBook'**
+  String landingFooterRights(int annee);
+
+  /// No description provided for @landingOtherLanguage.
+  ///
+  /// In fr, this message translates to:
+  /// **'English'**
+  String get landingOtherLanguage;
+
+  /// No description provided for @landingMockPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réfrigérateur 2 portes'**
+  String get landingMockPlan;
+
+  /// No description provided for @landingMockDeposit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acompte'**
+  String get landingMockDeposit;
+
+  /// No description provided for @landingMockInstalment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance {numero}'**
+  String landingMockInstalment(int numero);
+
+  /// No description provided for @landingMockLinkSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien envoyé sur WhatsApp'**
+  String get landingMockLinkSent;
+
+  /// No description provided for @landingMockAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan accepté'**
+  String get landingMockAccepted;
 }
 
 class _AppLocalizationsDelegate

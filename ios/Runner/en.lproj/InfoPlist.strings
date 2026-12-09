@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "DjanguiBook";
-"NSCameraUsageDescription" = "DjanguiBook uses the camera to photograph your payment receipts.";
-"NSPhotoLibraryUsageDescription" = "DjanguiBook needs access to your photos to attach a payment receipt.";
+"NSCameraUsageDescription" = "DjanguiBook uses the camera to photograph payment receipts, your products and handovers.";
+"NSPhotoLibraryUsageDescription" = "DjanguiBook needs access to your photos to attach a payment receipt or a product photo.";

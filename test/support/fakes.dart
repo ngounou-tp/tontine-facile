@@ -5,14 +5,17 @@ import 'dart:typed_data';
 
 import 'package:tontinefacile/core/errors/app_exception.dart';
 import 'package:tontinefacile/data/repositories/boutique_repository.dart';
+import 'package:tontinefacile/data/repositories/caisse_tontine_repository.dart';
 import 'package:tontinefacile/data/repositories/groupes_repository.dart';
 import 'package:tontinefacile/data/repositories/marche_repository.dart';
+import 'package:tontinefacile/data/repositories/notifications_repository.dart';
 import 'package:tontinefacile/data/repositories/tontine_repository.dart';
 import 'package:tontinefacile/data/services/auth_service.dart';
 import 'package:tontinefacile/data/services/preferences_session.dart';
 import 'package:tontinefacile/domain/entities/adhesion.dart';
 import 'package:tontinefacile/domain/entities/app_user.dart';
 import 'package:tontinefacile/domain/entities/boutique.dart';
+import 'package:tontinefacile/domain/entities/caisse_tontine.dart';
 import 'package:tontinefacile/domain/entities/changement.dart';
 import 'package:tontinefacile/domain/entities/cotisation.dart';
 import 'package:tontinefacile/domain/entities/declaration.dart';
@@ -20,6 +23,7 @@ import 'package:tontinefacile/domain/entities/invitation.dart';
 import 'package:tontinefacile/domain/entities/marche.dart';
 import 'package:tontinefacile/domain/entities/membre.dart';
 import 'package:tontinefacile/domain/entities/nom.dart';
+import 'package:tontinefacile/domain/entities/notification_app.dart';
 import 'package:tontinefacile/domain/entities/preuve.dart';
 import 'package:tontinefacile/domain/entities/tontine.dart';
 import 'package:tontinefacile/domain/entities/tour.dart';
@@ -503,7 +507,8 @@ class FakePreferencesSession implements PreferencesSession {
 /// Marché en mémoire : catalogue, commandes et paiements, avec les
 /// principales règles du serveur (états, montants, une commande ouverte
 /// par produit). Le séquestre est simulé : un paiement « dans
-/// l'application » passe directement à `sequestre`.
+/// l'application » passe directement à `sequestre`, sauf si
+/// [paiementsEnAttente] (le fournisseur n'a pas encore tranché).
 class FakeMarcheRepository implements MarcheRepository {
   FakeMarcheRepository({this.auth});
 
@@ -513,7 +518,9 @@ class FakeMarcheRepository implements MarcheRepository {
   final commandes = <String, Commande>{};
   final publiees = <String>{};
   final appels = <String>[];
+  var paiementsEnAttente = false;
   var _sequence = 0;
+  var _recu = 0;
   final _changements = StreamController<void>.broadcast();
 
   String _id(String prefixe) => '$prefixe-${++_sequence}';
@@ -533,30 +540,28 @@ class FakeMarcheRepository implements MarcheRepository {
     return commande;
   }
 
+  Commande _parJeton(String jeton) {
+    final commande = commandes.values.where((c) => c.jetonLien == jeton).firstOrNull;
+    if (commande == null) throw const DonneesInvalidesException('order_not_found');
+    return commande;
+  }
+
   void _maj(Commande base, {StatutCommande? statut, String? motif, DateTime? premiere, DateTime? remise, List<PaiementCommande>? paiements}) {
-    commandes[base.id] = Commande(
-      id: base.id,
-      boutiqueId: base.boutiqueId,
-      produitId: base.produitId,
-      clientId: base.clientId,
-      nomClient: base.nomClient,
-      telephoneClient: base.telephoneClient,
-      nomBoutique: base.nomBoutique,
-      telephoneBoutique: base.telephoneBoutique,
-      nomProduit: base.nomProduit,
-      total: base.total,
-      echeances: base.echeances,
-      periodicite: base.periodicite,
-      statut: statut ?? base.statut,
-      message: base.message,
+    final maintenant = DateTime.now();
+    commandes[base.id] = base.copier(
+      statut: statut,
       motif: motif ?? base.motif,
       premiereEcheance: premiere ?? base.premiereEcheance,
       remiseSignaleeLe: remise ?? base.remiseSignaleeLe,
-      creeLe: base.creeLe,
-      decideeLe: statut != null && base.statut == StatutCommande.enAttente ? DateTime.now() : base.decideeLe,
-      cloturee: statut != null && !statut.ouverte ? DateTime.now() : base.cloturee,
-      paiements: paiements ?? base.paiements,
+      decideeLe: statut != null && base.statut == StatutCommande.enAttente ? maintenant : base.decideeLe,
+      cloturee: statut != null && !statut.ouverte ? maintenant : base.cloturee,
+      paiements: paiements,
     );
+    _notifier();
+  }
+
+  void _remplacer(Commande commande) {
+    commandes[commande.id] = commande;
     _notifier();
   }
 
@@ -564,6 +569,76 @@ class FakeMarcheRepository implements MarcheRepository {
     final paiements = [paiement, ...commande.paiements];
     final apres = commande.avecPaiements(paiements);
     _maj(commande, paiements: paiements, statut: apres.reste == 0 ? StatutCommande.soldee : null);
+  }
+
+  Commande _nouvelle({
+    required Produit produit,
+    required String? clientId,
+    required String nomClient,
+    required String telephone,
+    required OrigineCommande origine,
+    String? message,
+    DateTime? accepteesLe,
+  }) {
+    final boutique = boutiquesMarche.where((b) => b.id == produit.boutiqueId).firstOrNull;
+    final id = _id('commande');
+    final commande = Commande(
+      id: id,
+      boutiqueId: produit.boutiqueId,
+      produitId: produit.id,
+      clientId: clientId,
+      nomClient: nomClient.trim(),
+      telephoneClient: telephone,
+      nomBoutique: boutique?.nom ?? 'Boutique',
+      telephoneBoutique: boutique?.telephone ?? '690000000',
+      nomProduit: produit.nom,
+      total: produit.prix,
+      echeances: produit.echeances,
+      periodicite: produit.periodicite,
+      statut: StatutCommande.enAttente,
+      message: message,
+      creeLe: DateTime.now(),
+      conditions: produit.conditions,
+      conditionsAccepteesLe: accepteesLe,
+      origine: origine,
+    );
+    commandes[id] = commande;
+    _notifier();
+    return commande;
+  }
+
+  DateTime get _aujourdhui {
+    final maintenant = DateTime.now();
+    return DateTime(maintenant.year, maintenant.month, maintenant.day);
+  }
+
+  ResultatPaiement _payer(Commande commande, int montant, OperateurMobileMoney operateur, String cle) {
+    if (commande.statut != StatutCommande.enCours) throw const DonneesInvalidesException('order_not_active');
+    if (montant <= 0 || montant > commande.payable) throw const DonneesInvalidesException('amount_exceeds_remaining');
+    final maintenant = DateTime.now();
+    if (paiementsEnAttente) {
+      _remplacer(commande.copier(intentions: [
+        IntentionPaiement(id: _id('intention'), montant: montant, statut: StatutIntention.enCours, creeLe: maintenant),
+        ...commande.intentions,
+      ]));
+      return const ResultatPaiement(enAttente: true);
+    }
+    _ajouterPaiement(
+      commande,
+      PaiementCommande(
+        id: _id('paiement'),
+        commandeId: commande.id,
+        montant: montant,
+        mode: ModePaiement.application,
+        statut: StatutPaiementCommande.sequestre,
+        datePaiement: maintenant,
+        creeLe: maintenant,
+        operateur: operateur,
+        referenceFournisseur: 'SIM-$cle',
+        numeroRecu: ++_recu,
+      ),
+    );
+    return const ResultatPaiement();
   }
 
   @override
@@ -574,39 +649,32 @@ class FakeMarcheRepository implements MarcheRepository {
       produitsParId.values.where((p) => p.boutiqueId == boutiqueId && p.actif).toList();
 
   @override
+  Future<Uint8List> photoProduit(String chemin) async => Uint8List(0);
+
+  @override
   Future<String> demanderAchat({
     required String produitId,
     required String nomComplet,
     required NumeroCameroun telephone,
+    required bool accepterConditions,
     String? message,
   }) async {
     appels.add('demanderAchat');
+    if (!accepterConditions) throw const DonneesInvalidesException('terms_required');
     final produit = produitsParId[produitId];
     if (produit == null || !produit.actif) throw const DonneesInvalidesException('product_unavailable');
     if (commandes.values.any((c) => c.produitId == produitId && c.clientId == _uid && c.statut.ouverte)) {
       throw const DonneesInvalidesException('order_already_open');
     }
-    final boutique = boutiquesMarche.where((b) => b.id == produit.boutiqueId).firstOrNull;
-    final id = _id('commande');
-    commandes[id] = Commande(
-      id: id,
-      boutiqueId: produit.boutiqueId,
-      produitId: produit.id,
+    return _nouvelle(
+      produit: produit,
       clientId: _uid,
-      nomClient: nomComplet.trim(),
-      telephoneClient: telephone.chiffres,
-      nomBoutique: boutique?.nom ?? 'Boutique',
-      telephoneBoutique: boutique?.telephone ?? '690000000',
-      nomProduit: produit.nom,
-      total: produit.prix,
-      echeances: produit.echeances,
-      periodicite: produit.periodicite,
-      statut: StatutCommande.enAttente,
+      nomClient: nomComplet,
+      telephone: telephone.chiffres,
+      origine: OrigineCommande.client,
       message: message,
-      creeLe: DateTime.now(),
-    );
-    _notifier();
-    return id;
+      accepteesLe: DateTime.now(),
+    ).id;
   }
 
   @override
@@ -621,7 +689,7 @@ class FakeMarcheRepository implements MarcheRepository {
   }
 
   @override
-  Future<void> payerDansApplication({
+  Future<ResultatPaiement> payerDansApplication({
     required String commandeId,
     required int montant,
     required OperateurMobileMoney operateur,
@@ -629,24 +697,7 @@ class FakeMarcheRepository implements MarcheRepository {
     required String cleIdempotence,
   }) async {
     appels.add('payer:$cleIdempotence');
-    final commande = _commande(commandeId);
-    if (commande.statut != StatutCommande.enCours) throw const DonneesInvalidesException('order_not_active');
-    if (montant <= 0 || montant > commande.payable) throw const DonneesInvalidesException('amount_exceeds_remaining');
-    final maintenant = DateTime.now();
-    _ajouterPaiement(
-      commande,
-      PaiementCommande(
-        id: _id('paiement'),
-        commandeId: commandeId,
-        montant: montant,
-        mode: ModePaiement.application,
-        statut: StatutPaiementCommande.sequestre,
-        datePaiement: maintenant,
-        creeLe: maintenant,
-        operateur: operateur,
-        referenceFournisseur: 'SIM-$cleIdempotence',
-      ),
-    );
+    return _payer(_commande(commandeId), montant, operateur, cleIdempotence);
   }
 
   @override
@@ -679,22 +730,7 @@ class FakeMarcheRepository implements MarcheRepository {
   }
 
   List<PaiementCommande> _avecStatut(Commande commande, StatutPaiementCommande de, StatutPaiementCommande vers) => [
-        for (final p in commande.paiements)
-          p.statut == de
-              ? PaiementCommande(
-                  id: p.id,
-                  commandeId: p.commandeId,
-                  montant: p.montant,
-                  mode: p.mode,
-                  statut: vers,
-                  datePaiement: p.datePaiement,
-                  creeLe: p.creeLe,
-                  operateur: p.operateur,
-                  referenceFournisseur: p.referenceFournisseur,
-                  cheminPreuve: p.cheminPreuve,
-                  motifContestation: p.motifContestation,
-                )
-              : p,
+        for (final p in commande.paiements) p.statut == de ? p.avecStatut(vers) : p,
       ];
 
   @override
@@ -710,7 +746,7 @@ class FakeMarcheRepository implements MarcheRepository {
 
   @override
   Future<void> signalerProbleme(String commandeId, String motif) async =>
-      _maj(_commande(commandeId), statut: StatutCommande.litige, motif: motif);
+      _remplacer(_commande(commandeId).copier(statut: StatutCommande.litige, motif: motif, reponseProbleme: null));
 
   @override
   Future<void> leverProbleme(String commandeId) async {
@@ -719,24 +755,159 @@ class FakeMarcheRepository implements MarcheRepository {
   }
 
   @override
+  Future<RepartitionAbandon> abandonner(String commandeId, String motif) async {
+    appels.add('abandonner');
+    final commande = _commande(commandeId);
+    if (commande.statut != StatutCommande.enCours) throw const DonneesInvalidesException('order_not_active');
+    final parBoutique = commande.clientId != _uid;
+    if (parBoutique && !commande.abandonParBoutiquePossible(DateTime.now())) {
+      throw const DonneesInvalidesException('abandon_not_allowed');
+    }
+    final repartition = commande.repartitionAbandon;
+    _remplacer(commande.copier(
+      statut: StatutCommande.annulee,
+      motif: motif,
+      cloturee: DateTime.now(),
+      retenue: repartition.retenue,
+      avoir: repartition.avoir,
+      remboursementDu: repartition.remboursementDu,
+      abandonneePar: parBoutique ? OrigineCommande.boutique : OrigineCommande.client,
+      paiements: _avecStatut(commande, StatutPaiementCommande.sequestre, StatutPaiementCommande.rembourse),
+    ));
+    return repartition;
+  }
+
+  @override
+  Future<void> contesterPenalite(String penaliteId, String motif) async {
+    final commande = commandes.values.firstWhere((c) => c.penalites.any((p) => p.id == penaliteId));
+    _remplacer(commande.copier(penalites: [
+      for (final p in commande.penalites)
+        p.id == penaliteId
+            ? PenaliteCommande(
+                id: p.id,
+                echeance: p.echeance,
+                montant: p.montant,
+                statut: StatutPenalite.contestee,
+                creeLe: p.creeLe,
+                motifContestation: motif,
+              )
+            : p,
+    ]));
+  }
+
+  Commande _repondre(Commande commande, String reechelonnementId, bool accepter) {
+    final proposition = commande.reechelonnements.where((r) => r.id == reechelonnementId).firstOrNull;
+    if (proposition == null || proposition.statut != StatutReechelonnement.propose) {
+      throw const DonneesInvalidesException('reschedule_not_pending');
+    }
+    final reponse = Reechelonnement(
+      id: proposition.id,
+      echeances: proposition.echeances,
+      periodicite: proposition.periodicite,
+      premiereEcheance: proposition.premiereEcheance,
+      note: proposition.note,
+      statut: accepter ? StatutReechelonnement.accepte : StatutReechelonnement.refuse,
+      creeLe: proposition.creeLe,
+    );
+    final liste = [for (final r in commande.reechelonnements) r.id == reechelonnementId ? reponse : r];
+    if (!accepter) return commande.copier(reechelonnements: liste);
+    return commande.copier(
+      reechelonnements: liste,
+      echeances: proposition.echeances,
+      periodicite: proposition.periodicite,
+      premiereEcheance: proposition.premiereEcheance,
+      baseEcheancier: commande.paye,
+      reechelonneeLe: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<void> repondreReechelonnement(String reechelonnementId, {required bool accepter}) async {
+    final commande = commandes.values.firstWhere((c) => c.reechelonnements.any((r) => r.id == reechelonnementId));
+    _remplacer(_repondre(commande, reechelonnementId, accepter));
+  }
+
+  @override
   Future<Uint8List> preuve(String chemin) async => Uint8List(0);
+
+  // ------------------------------------------------------- lien de paiement
+
+  @override
+  Future<CommandeLien> commandeLien(String jeton) async {
+    final c = _parJeton(jeton);
+    return CommandeLien(
+      id: c.id,
+      statut: c.statut,
+      origine: c.origine,
+      nomBoutique: c.nomBoutique,
+      telephoneBoutique: c.telephoneBoutique,
+      nomProduit: c.nomProduit,
+      nomClient: c.nomClient,
+      total: c.total,
+      echeances: c.echeances,
+      periodicite: c.periodicite,
+      conditions: c.conditions,
+      conditionsAccepteesLe: c.conditionsAccepteesLe,
+      premiereEcheance: c.premiereEcheance,
+      baseEcheancier: c.baseEcheancier,
+      reechelonnee: c.reechelonnee,
+      du: c.du,
+      paye: c.paye,
+      payable: c.payable,
+      enCoursFournisseur: c.enCoursFournisseur,
+      reechelonnement: c.reechelonnementPropose,
+    );
+  }
+
+  @override
+  Future<void> accepterLien(String jeton) async {
+    appels.add('accepterLien');
+    final commande = _parJeton(jeton);
+    if (commande.statut != StatutCommande.enAttente) throw const DonneesInvalidesException('order_not_pending');
+    _remplacer(commande.copier(
+      statut: StatutCommande.enCours,
+      conditionsAccepteesLe: DateTime.now(),
+      decideeLe: DateTime.now(),
+      premiereEcheance: _aujourdhui,
+    ));
+  }
+
+  @override
+  Future<ResultatPaiement> payerParLien({
+    required String jeton,
+    required int montant,
+    required OperateurMobileMoney operateur,
+    required NumeroCameroun telephone,
+    required String cleIdempotence,
+  }) async {
+    appels.add('payerParLien:$cleIdempotence');
+    return _payer(_parJeton(jeton), montant, operateur, cleIdempotence);
+  }
+
+  @override
+  Future<void> repondreReechelonnementLien(String jeton, String reechelonnementId, {required bool accepter}) async =>
+      _remplacer(_repondre(_parJeton(jeton), reechelonnementId, accepter));
+
+  @override
+  Future<String> rattacherCommande(String jeton) async {
+    final commande = _parJeton(jeton);
+    if (commande.clientId != null && commande.clientId != _uid) throw const ActionNonAutoriseeException();
+    _remplacer(commande.copier(clientId: _uid));
+    return commande.id;
+  }
+
+  // ---------------------------------------------------------------- boutique
 
   @override
   Stream<List<Produit>> watchProduitsBoutique(String boutiqueId) =>
       _suivre(() => produitsParId.values.where((p) => p.boutiqueId == boutiqueId).toList());
 
   @override
-  Future<void> enregistrerProduit(Produit produit) async {
+  Future<void> enregistrerProduit(Produit produit, {Uint8List? photo}) async {
     final id = produit.id.isEmpty ? _id('produit') : produit.id;
-    produitsParId[id] = Produit(
+    produitsParId[id] = produit.copyWith(
       id: id,
-      boutiqueId: produit.boutiqueId,
-      nom: produit.nom,
-      description: produit.description,
-      prix: produit.prix,
-      echeances: produit.echeances,
-      periodicite: produit.periodicite,
-      actif: produit.actif,
+      cheminPhoto: photo == null ? null : '${produit.boutiqueId}/$id.jpg',
     );
     _notifier();
   }
@@ -758,13 +929,49 @@ class FakeMarcheRepository implements MarcheRepository {
   Future<void> repondreDemande(String commandeId, {required bool accepter, String? motif}) async {
     final commande = _commande(commandeId);
     if (commande.statut != StatutCommande.enAttente) throw const DonneesInvalidesException('order_not_pending');
-    final maintenant = DateTime.now();
     _maj(
       commande,
       statut: accepter ? StatutCommande.enCours : StatutCommande.refusee,
       motif: motif,
-      premiere: accepter ? DateTime(maintenant.year, maintenant.month, maintenant.day) : null,
+      premiere: accepter ? _aujourdhui : null,
     );
+  }
+
+  @override
+  Future<String> creerVente({
+    required String produitId,
+    required String nomClient,
+    required NumeroCameroun telephone,
+    String? message,
+  }) async {
+    appels.add('creerVente');
+    final produit = produitsParId[produitId];
+    if (produit == null || !produit.actif) throw const DonneesInvalidesException('product_unavailable');
+    final commande = _nouvelle(
+      produit: produit,
+      clientId: null,
+      nomClient: nomClient,
+      telephone: telephone.chiffres,
+      origine: OrigineCommande.boutique,
+      message: message,
+    );
+    _remplacer(commande.copier(jetonLien: 'jeton-${commande.id}'));
+    return commande.id;
+  }
+
+  @override
+  Future<String> lienPaiement(String commandeId) async {
+    final commande = _commande(commandeId);
+    final jeton = commande.jetonLien ?? 'jeton-$commandeId';
+    if (commande.jetonLien == null) _remplacer(commande.copier(jetonLien: jeton));
+    return jeton;
+  }
+
+  @override
+  Future<void> annulerVente(String commandeId) async {
+    final commande = _commande(commandeId);
+    if (commande.statut != StatutCommande.enAttente) throw const DonneesInvalidesException('order_not_pending');
+    _maj(commande, statut: StatutCommande.annulee);
   }
 
   @override
@@ -773,16 +980,10 @@ class FakeMarcheRepository implements MarcheRepository {
     final paiements = [
       for (final p in commande.paiements)
         p.id == paiementId
-            ? PaiementCommande(
-                id: p.id,
-                commandeId: p.commandeId,
-                montant: p.montant,
-                mode: p.mode,
-                statut: confirmer ? StatutPaiementCommande.confirme : StatutPaiementCommande.conteste,
-                datePaiement: p.datePaiement,
-                creeLe: p.creeLe,
-                cheminPreuve: p.cheminPreuve,
-                motifContestation: motif,
+            ? p.avecStatut(
+                confirmer ? StatutPaiementCommande.confirme : StatutPaiementCommande.conteste,
+                motif: motif,
+                numeroRecu: confirmer ? ++_recu : null,
               )
             : p,
     ];
@@ -791,7 +992,100 @@ class FakeMarcheRepository implements MarcheRepository {
   }
 
   @override
-  Future<void> signalerRemise(String commandeId) async => _maj(_commande(commandeId), remise: DateTime.now());
+  Future<void> enregistrerEspeces(String commandeId, {required int montant, required DateTime date, String? note}) async {
+    appels.add('especes:$montant');
+    final commande = _commande(commandeId);
+    if (commande.statut != StatutCommande.enCours) throw const DonneesInvalidesException('order_not_active');
+    if (montant <= 0 || montant > commande.payable) throw const DonneesInvalidesException('amount_exceeds_remaining');
+    _ajouterPaiement(
+      commande,
+      PaiementCommande(
+        id: _id('paiement'),
+        commandeId: commandeId,
+        montant: montant,
+        mode: ModePaiement.especes,
+        statut: StatutPaiementCommande.confirme,
+        datePaiement: date,
+        creeLe: DateTime.now(),
+        numeroRecu: ++_recu,
+        note: note,
+      ),
+    );
+  }
+
+  @override
+  Future<void> signalerRemise(String commandeId, {Uint8List? photo}) async {
+    final commande = _commande(commandeId);
+    _remplacer(commande.copier(
+      remiseSignaleeLe: DateTime.now(),
+      cheminPhotoRemise: photo == null ? commande.cheminPhotoRemise : '$commandeId/remise.jpg',
+    ));
+  }
+
+  @override
+  Future<void> repondreProbleme(String commandeId, String reponse) async {
+    final commande = _commande(commandeId);
+    if (commande.statut != StatutCommande.litige) throw const DonneesInvalidesException('order_not_disputed');
+    _remplacer(commande.copier(reponseProbleme: reponse));
+  }
+
+  @override
+  Future<void> deciderPenalite(String penaliteId, {required bool lever, String? reponse}) async {
+    final commande = commandes.values.firstWhere((c) => c.penalites.any((p) => p.id == penaliteId));
+    _remplacer(commande.copier(penalites: [
+      for (final p in commande.penalites)
+        p.id == penaliteId
+            ? PenaliteCommande(
+                id: p.id,
+                echeance: p.echeance,
+                montant: p.montant,
+                statut: lever ? StatutPenalite.annulee : StatutPenalite.due,
+                creeLe: p.creeLe,
+                motifContestation: p.motifContestation,
+                reponse: reponse,
+              )
+            : p,
+    ]));
+  }
+
+  @override
+  Future<void> proposerReechelonnement(
+    String commandeId, {
+    required int echeances,
+    required PeriodiciteAchat periodicite,
+    required DateTime premiereEcheance,
+    String? note,
+  }) async {
+    appels.add('reechelonner:$echeances');
+    final commande = _commande(commandeId);
+    if (commande.statut != StatutCommande.enCours) throw const DonneesInvalidesException('order_not_active');
+    if (echeances < 1 || montantEcheanceDe(commande.reste, echeances) < echeanceMinimale) {
+      throw const DonneesInvalidesException('invalid_plan');
+    }
+    _remplacer(commande.copier(reechelonnements: [
+      Reechelonnement(
+        id: _id('reechelonnement'),
+        echeances: echeances,
+        periodicite: periodicite,
+        premiereEcheance: premiereEcheance,
+        note: note,
+        statut: StatutReechelonnement.propose,
+        creeLe: DateTime.now(),
+      ),
+      for (final r in commande.reechelonnements)
+        r.statut == StatutReechelonnement.propose
+            ? Reechelonnement(
+                id: r.id,
+                echeances: r.echeances,
+                periodicite: r.periodicite,
+                premiereEcheance: r.premiereEcheance,
+                note: r.note,
+                statut: StatutReechelonnement.retire,
+                creeLe: r.creeLe,
+              )
+            : r,
+    ]));
+  }
 
   @override
   Future<void> annulerCommande(String commandeId, String motif) async {
@@ -814,4 +1108,115 @@ class FakeMarcheRepository implements MarcheRepository {
 
   @override
   Future<void> chargerDonneesDemo() async => appels.add('chargerDonneesDemo');
+}
+
+/// Boîte de réception en mémoire.
+class FakeNotificationsRepository implements NotificationsRepository {
+  final notifications = <NotificationApp>[];
+  final _changements = StreamController<void>.broadcast();
+
+  void ajouter(NotificationApp notification) {
+    notifications.insert(0, notification);
+    _changements.add(null);
+  }
+
+  @override
+  Stream<List<NotificationApp>> watch(String uid) async* {
+    yield List.of(notifications);
+    yield* _changements.stream.map((_) => List.of(notifications));
+  }
+
+  @override
+  Future<void> marquerLues([List<String>? ids]) async {
+    for (var i = 0; i < notifications.length; i++) {
+      final n = notifications[i];
+      if (ids == null || ids.contains(n.id)) notifications[i] = n.marqueeLue(DateTime.now());
+    }
+    _changements.add(null);
+  }
+}
+
+/// Caisse de la tontine en mémoire : cotisations Mobile Money, cagnottes et
+/// versements à deux validations.
+class FakeCaisseTontineRepository implements CaisseTontineRepository {
+  final versements = <VersementTontine>[];
+  final cagnottesParTour = <String, CagnotteTour>{};
+  NumeroVersement? numero;
+  final appels = <String>[];
+  var _sequence = 0;
+  final _changements = StreamController<void>.broadcast();
+
+  void _notifier() => _changements.add(null);
+
+  @override
+  Future<ResultatPaiement> cotiser({
+    required String nomId,
+    required String tourId,
+    required int montant,
+    required OperateurMobileMoney operateur,
+    required NumeroCameroun telephone,
+    required String cleIdempotence,
+  }) async {
+    appels.add('cotiser:$nomId:$montant');
+    final c = cagnottesParTour[tourId] ?? CagnotteTour(tourId: tourId, collecte: 0, verse: 0, enAttente: 0);
+    cagnottesParTour[tourId] = CagnotteTour(tourId: tourId, collecte: c.collecte + montant, verse: c.verse, enAttente: c.enAttente);
+    _notifier();
+    return const ResultatPaiement();
+  }
+
+  @override
+  Future<List<CagnotteTour>> cagnottes(String groupeId) async => cagnottesParTour.values.toList();
+
+  @override
+  Stream<List<VersementTontine>> watchVersements(String groupeId) async* {
+    yield List.of(versements);
+    yield* _changements.stream.map((_) => List.of(versements));
+  }
+
+  @override
+  Future<NumeroVersement?> monNumero(String groupeId, String uid) async => numero;
+
+  @override
+  Future<void> definirMonNumero(String groupeId, NumeroVersement? numero) async {
+    this.numero = numero;
+    appels.add('numero:${numero?.telephone}');
+  }
+
+  @override
+  Future<int> preparerVersement(String tourId) async {
+    appels.add('preparer:$tourId');
+    final c = cagnottesParTour[tourId];
+    if (c == null || c.disponible <= 0) throw const DonneesInvalidesException('pot_empty');
+    final montant = c.disponible;
+    versements.insert(
+      0,
+      VersementTontine(
+        id: 'versement-${++_sequence}',
+        tourId: tourId,
+        beneficiaireMembreId: 'membre-1',
+        montant: montant,
+        operateur: OperateurMobileMoney.mtn,
+        telephone: '677000000',
+        statut: StatutVersementTontine.enAttente,
+        demandePar: 'admin',
+        creeLe: DateTime.now(),
+      ),
+    );
+    cagnottesParTour[tourId] = CagnotteTour(tourId: tourId, collecte: c.collecte, verse: c.verse, enAttente: c.enAttente + montant);
+    _notifier();
+    return 1;
+  }
+
+  @override
+  Future<void> annulerVersement(String versementId) async {
+    appels.add('annuler:$versementId');
+    versements.removeWhere((v) => v.id == versementId);
+    _notifier();
+  }
+
+  @override
+  Future<void> approuverVersement(String versementId) async {
+    appels.add('approuver:$versementId');
+    _notifier();
+  }
 }

@@ -222,6 +222,38 @@ class AuroraPageTransitionsBuilder extends PageTransitionsBuilder {
       interne.buildTransitions(route, context, animation, secondaryAnimation, AuroraFond(child: child));
 }
 
+/// Transition des grands écrans (web, ordinateur) : la page arrive en
+/// fondu en montant de 8 px, comme dans Linear ou Stripe. Pas de glissement
+/// latéral, qui évoque le téléphone et paraît lent sur un grand écran.
+class FonduPageTransitionsBuilder extends PageTransitionsBuilder {
+  const FonduPageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => AppMotion.medium;
+
+  @override
+  Duration get reverseTransitionDuration => AppMotion.fast;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final courbe = CurvedAnimation(parent: animation, curve: AppMotion.easeOut);
+    if (MediaQuery.disableAnimationsOf(context)) return FadeTransition(opacity: courbe, child: child);
+    return FadeTransition(
+      opacity: courbe,
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0, 0.012), end: Offset.zero).animate(courbe),
+        child: child,
+      ),
+    );
+  }
+}
+
 /// Fond animé d'un en-tête (`AppBar.flexibleSpace`) : la nuit de la marque.
 class AuroraEnTete extends StatelessWidget {
   const AuroraEnTete({super.key});

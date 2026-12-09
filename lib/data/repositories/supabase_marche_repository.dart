@@ -22,7 +22,13 @@ class SupabaseMarcheRepository implements MarcheRepository {
 
   PostgrestClient get _db => _client.rest;
   static const _bucketPreuves = 'order-proofs';
-  static const _selectCommande = '*, shop_order_payments(*)';
+  static const _bucketPhotos = 'product-photos';
+
+  /// Une commande et tout ce qui s'y rattache. Pénalités, rééchelonnements
+  /// et intentions touchent leur commande (déclencheurs SQL) : suivre
+  /// `shop_orders` en temps réel suffit.
+  static const _selectCommande =
+      '*, shop_order_payments(*), shop_order_fees(*), shop_order_reschedules(*), payment_intents(id, amount, status, created_at, failure_code)';
 
   // ------------------------------------------------------------ catalogue
 
@@ -55,6 +61,10 @@ class SupabaseMarcheRepository implements MarcheRepository {
     return lignes.map(_produit).toList();
   });
 
+  @override
+  Future<Uint8List> photoProduit(String chemin) =>
+      guardSupabase(() => _client.storage.from(_bucketPhotos).download(chemin));
+
   // ---------------------------------------------------------------- client
 
   @override
@@ -62,6 +72,7 @@ class SupabaseMarcheRepository implements MarcheRepository {
     required String produitId,
     required String nomComplet,
     required NumeroCameroun telephone,
+    required bool accepterConditions,
     String? message,
   }) => guardSupabase(() async {
     final id = await _db.rpc('request_purchase', params: {
@@ -69,6 +80,7 @@ class SupabaseMarcheRepository implements MarcheRepository {
       'p_customer_name': nomComplet.trim(),
       'p_customer_phone': telephone.chiffres,
       'p_message': message?.trim(),
+      'p_accept_terms': accepterConditions,
     });
     return id as String;
   });
@@ -85,20 +97,23 @@ class SupabaseMarcheRepository implements MarcheRepository {
       guardSupabase(() => _db.rpc('cancel_purchase_request', params: {'p_order_id': commandeId}));
 
   @override
-  Future<void> payerDansApplication({
+  Future<ResultatPaiement> payerDansApplication({
     required String commandeId,
     required int montant,
     required OperateurMobileMoney operateur,
     required NumeroCameroun telephone,
     required String cleIdempotence,
-  }) => _sequestre({
-        'action': 'payer',
-        'commandeId': commandeId,
-        'montant': montant,
-        'operateur': operateur.id,
-        'telephone': telephone.chiffres,
-        'cleIdempotence': cleIdempotence,
-      });
+  }) async {
+    final reponse = await _fonction('marketplace-escrow', {
+      'action': 'payer',
+      'commandeId': commandeId,
+      'montant': montant,
+      'operateur': operateur.id,
+      'telephone': telephone.chiffres,
+      'cleIdempotence': cleIdempotence,
+    });
+    return _resultat(reponse);
+  }
 
   @override
   Future<void> declarerPaiement({
@@ -108,11 +123,7 @@ class SupabaseMarcheRepository implements MarcheRepository {
     required Uint8List preuve,
   }) => guardSupabase(() async {
     final chemin = '$commandeId/${const Uuid().v4()}.jpg';
-    await _client.storage.from(_bucketPreuves).uploadBinary(
-          chemin,
-          preuve,
-          fileOptions: const FileOptions(contentType: 'image/jpeg', upsert: false),
-        );
+    await _envoyer(_bucketPreuves, chemin, preuve);
     await _db.rpc('declare_order_payment', params: {
       'p_order_id': commandeId,
       'p_amount': montant,
@@ -134,8 +145,81 @@ class SupabaseMarcheRepository implements MarcheRepository {
       guardSupabase(() => _db.rpc('withdraw_order_problem', params: {'p_order_id': commandeId}));
 
   @override
+  Future<RepartitionAbandon> abandonner(String commandeId, String motif) async {
+    final reponse = await _fonction('marketplace-escrow', {
+      'action': 'abandonner',
+      'commandeId': commandeId,
+      'motif': motif.trim(),
+    });
+    final donnees = reponse is Map ? reponse : const {};
+    final remboursements = (donnees['remboursements'] as List? ?? const [])
+        .cast<Map>()
+        .fold<int>(0, (total, r) => total + decodeInt(r['montant']));
+    return RepartitionAbandon(
+      retenue: decodeInt(donnees['retenue'] ?? 0),
+      rembourse: remboursements,
+      remboursementDu: decodeInt(donnees['remboursementDu'] ?? 0),
+      avoir: decodeInt(donnees['avoir'] ?? 0),
+    );
+  }
+
+  @override
+  Future<void> contesterPenalite(String penaliteId, String motif) => guardSupabase(
+        () => _db.rpc('contest_fee', params: {'p_fee_id': penaliteId, 'p_reason': motif.trim()}),
+      );
+
+  @override
+  Future<void> repondreReechelonnement(String reechelonnementId, {required bool accepter}) => guardSupabase(
+        () => _db.rpc('respond_reschedule', params: {'p_reschedule_id': reechelonnementId, 'p_accept': accepter}),
+      );
+
+  @override
   Future<Uint8List> preuve(String chemin) =>
       guardSupabase(() => _client.storage.from(_bucketPreuves).download(chemin));
+
+  // ------------------------------------------- lien de paiement (sans compte)
+
+  @override
+  Future<CommandeLien> commandeLien(String jeton) => guardSupabase(() async {
+    final ligne = await _db.rpc('link_order', params: {'p_token': jeton}) as Map;
+    return _commandeLien(Map<String, dynamic>.from(ligne));
+  });
+
+  @override
+  Future<void> accepterLien(String jeton) => guardSupabase(() => _db.rpc('link_accept', params: {'p_token': jeton}));
+
+  @override
+  Future<ResultatPaiement> payerParLien({
+    required String jeton,
+    required int montant,
+    required OperateurMobileMoney operateur,
+    required NumeroCameroun telephone,
+    required String cleIdempotence,
+  }) async {
+    final reponse = await _fonction('payment-link', {
+      'action': 'payer',
+      'jeton': jeton,
+      'montant': montant,
+      'operateur': operateur.id,
+      'telephone': telephone.chiffres,
+      'cleIdempotence': cleIdempotence,
+    });
+    return _resultat(reponse);
+  }
+
+  @override
+  Future<void> repondreReechelonnementLien(String jeton, String reechelonnementId, {required bool accepter}) =>
+      guardSupabase(
+        () => _db.rpc('link_respond_reschedule', params: {
+          'p_token': jeton,
+          'p_reschedule_id': reechelonnementId,
+          'p_accept': accepter,
+        }),
+      );
+
+  @override
+  Future<String> rattacherCommande(String jeton) =>
+      guardSupabase(() async => await _db.rpc('claim_order', params: {'p_token': jeton}) as String);
 
   // -------------------------------------------------------------- boutique
 
@@ -149,7 +233,13 @@ class SupabaseMarcheRepository implements MarcheRepository {
   }
 
   @override
-  Future<void> enregistrerProduit(Produit produit) => guardSupabase(() async {
+  Future<void> enregistrerProduit(Produit produit, {Uint8List? photo}) => guardSupabase(() async {
+    String? nouvellePhoto;
+    if (photo != null) {
+      nouvellePhoto = '${produit.boutiqueId}/${const Uuid().v4()}.jpg';
+      await _envoyer(_bucketPhotos, nouvellePhoto, photo);
+    }
+    final conditions = produit.conditions;
     final champs = {
       'name': produit.nom.trim(),
       'description': (produit.description?.trim().isEmpty ?? true) ? null : produit.description!.trim(),
@@ -157,6 +247,12 @@ class SupabaseMarcheRepository implements MarcheRepository {
       'installments': produit.echeances,
       'periodicity': produit.periodicite.id,
       'active': produit.actif,
+      'deposit': conditions.acompte,
+      'late_fee': conditions.penaliteRetard,
+      'grace_days': conditions.joursGrace,
+      'cancellation_policy': conditions.politique.id,
+      'cancellation_fee_percent': conditions.pourcentageFrais,
+      'photo_path': ?nouvellePhoto,
     };
     if (produit.id.isEmpty) {
       await _db.from('shop_products').insert({...champs, 'group_id': produit.boutiqueId});
@@ -165,6 +261,11 @@ class SupabaseMarcheRepository implements MarcheRepository {
           .from('shop_products')
           .update({...champs, 'updated_at': DateTime.now().toUtc().toIso8601String()})
           .eq('id', produit.id);
+    }
+    // L'ancienne photo n'est plus référencée : on la retire (sans bloquer).
+    final ancienne = produit.cheminPhoto;
+    if (nouvellePhoto != null && ancienne != null) {
+      unawaited(_client.storage.from(_bucketPhotos).remove([ancienne]).then((_) {}, onError: (_) {}));
     }
   });
 
@@ -196,6 +297,30 @@ class SupabaseMarcheRepository implements MarcheRepository {
       );
 
   @override
+  Future<String> creerVente({
+    required String produitId,
+    required String nomClient,
+    required NumeroCameroun telephone,
+    String? message,
+  }) => guardSupabase(() async {
+    final id = await _db.rpc('create_shop_sale', params: {
+      'p_product_id': produitId,
+      'p_customer_name': nomClient.trim(),
+      'p_customer_phone': telephone.chiffres,
+      'p_message': message?.trim(),
+    });
+    return id as String;
+  });
+
+  @override
+  Future<String> lienPaiement(String commandeId) =>
+      guardSupabase(() async => await _db.rpc('share_payment_link', params: {'p_order_id': commandeId}) as String);
+
+  @override
+  Future<void> annulerVente(String commandeId) =>
+      guardSupabase(() => _db.rpc('cancel_shop_sale', params: {'p_order_id': commandeId}));
+
+  @override
   Future<void> examinerPaiement(String paiementId, {required bool confirmer, String? motif}) => guardSupabase(
         () => _db.rpc('review_order_payment', params: {
           'p_payment_id': paiementId,
@@ -205,8 +330,52 @@ class SupabaseMarcheRepository implements MarcheRepository {
       );
 
   @override
-  Future<void> signalerRemise(String commandeId) =>
-      guardSupabase(() => _db.rpc('mark_order_handed_over', params: {'p_order_id': commandeId}));
+  Future<void> enregistrerEspeces(String commandeId, {required int montant, required DateTime date, String? note}) =>
+      guardSupabase(
+        () => _db.rpc('record_cash_payment', params: {
+          'p_order_id': commandeId,
+          'p_amount': montant,
+          'p_payment_date': encodeDate(date),
+          'p_note': note?.trim(),
+        }),
+      );
+
+  @override
+  Future<void> signalerRemise(String commandeId, {Uint8List? photo}) => guardSupabase(() async {
+    String? chemin;
+    if (photo != null) {
+      chemin = '$commandeId/remise-${const Uuid().v4()}.jpg';
+      await _envoyer(_bucketPreuves, chemin, photo);
+    }
+    await _db.rpc('mark_order_handed_over', params: {'p_order_id': commandeId, 'p_photo_path': chemin});
+  });
+
+  @override
+  Future<void> repondreProbleme(String commandeId, String reponse) => guardSupabase(
+        () => _db.rpc('answer_order_problem', params: {'p_order_id': commandeId, 'p_answer': reponse.trim()}),
+      );
+
+  @override
+  Future<void> deciderPenalite(String penaliteId, {required bool lever, String? reponse}) => guardSupabase(
+        () => _db.rpc('resolve_fee', params: {'p_fee_id': penaliteId, 'p_waive': lever, 'p_answer': reponse?.trim()}),
+      );
+
+  @override
+  Future<void> proposerReechelonnement(
+    String commandeId, {
+    required int echeances,
+    required PeriodiciteAchat periodicite,
+    required DateTime premiereEcheance,
+    String? note,
+  }) => guardSupabase(
+        () => _db.rpc('propose_reschedule', params: {
+          'p_order_id': commandeId,
+          'p_installments': echeances,
+          'p_periodicity': periodicite.id,
+          'p_first_due_date': encodeDate(premiereEcheance),
+          'p_note': note?.trim(),
+        }),
+      );
 
   @override
   Future<void> annulerCommande(String commandeId, String motif) =>
@@ -230,16 +399,26 @@ class SupabaseMarcheRepository implements MarcheRepository {
 
   // -------------------------------------------------------------- interne
 
+  Future<void> _envoyer(String bucket, String chemin, Uint8List octets) => _client.storage.from(bucket).uploadBinary(
+        chemin,
+        octets,
+        fileOptions: const FileOptions(contentType: 'image/jpeg', upsert: false),
+      );
+
   Future<void> _sequestre(Map<String, Object?> corps) => _fonction('marketplace-escrow', corps);
 
-  Future<void> _fonction(String nom, Map<String, Object?> corps) async {
+  static ResultatPaiement _resultat(Object? reponse) =>
+      ResultatPaiement(enAttente: reponse is Map && reponse['enAttente'] == true);
+
+  Future<Object?> _fonction(String nom, Map<String, Object?> corps) async {
     try {
-      await _client.functions.invoke(nom, body: corps);
+      final reponse = await _client.functions.invoke(nom, body: corps);
+      return reponse.data;
     } on FunctionException catch (erreur) {
       final details = erreur.details;
       final code = details is Map ? details['code'] as String? : null;
       throw switch (code) {
-        'forbidden' => const ActionNonAutoriseeException(),
+        'forbidden' || 'second_approval_required' => ActionNonAutoriseeException(code),
         'sign_in_required' => const SignInRequiredException(),
         null || 'internal_error' => NetworkException('$nom: ${erreur.status}'),
         final code => DonneesInvalidesException(code),
@@ -254,9 +433,7 @@ class SupabaseMarcheRepository implements MarcheRepository {
     required String colonne,
     required String valeur,
   }) {
-    Future<List<Commande>> lire() => guardSupabase(() async => (await requete()).map(_commande).toList());
-    // Un paiement touche sa commande (déclencheur SQL) : suivre
-    // `shop_orders` suffit.
+    Future<List<Commande>> lire() => guardSupabase(() async => (await requete()).map(commandeDepuisLigne).toList());
     return _flux(lire, [('shop_orders', colonne, valeur)]);
   }
 
@@ -291,6 +468,14 @@ class SupabaseMarcheRepository implements MarcheRepository {
     return controleur.stream;
   }
 
+  static ConditionsPlan _conditions(Map ligne) => ConditionsPlan(
+        acompte: decodeInt(ligne['deposit'] ?? 0),
+        penaliteRetard: decodeInt(ligne['late_fee'] ?? 0),
+        joursGrace: decodeInt(ligne['grace_days'] ?? 0),
+        politique: PolitiqueAnnulation.fromId(ligne['cancellation_policy'] as String?),
+        pourcentageFrais: decodeInt(ligne['cancellation_fee_percent'] ?? 0),
+      );
+
   static Produit _produit(Row ligne) => Produit(
         id: ligne['id'] as String,
         boutiqueId: ligne['group_id'] as String,
@@ -300,13 +485,19 @@ class SupabaseMarcheRepository implements MarcheRepository {
         echeances: decodeInt(ligne['installments']),
         periodicite: PeriodiciteAchat.fromId(ligne['periodicity'] as String),
         actif: ligne['active'] as bool? ?? true,
+        conditions: _conditions(ligne),
+        cheminPhoto: ligne['photo_path'] as String?,
       );
 
   static DateTime? _instant(Object? valeur) => valeur == null ? null : DateTime.parse(valeur as String).toLocal();
 
-  static Commande _commande(Row ligne) {
+  static List<Row> _liste(Object? valeur) => (valeur as List? ?? const []).cast<Row>();
+
+  /// Ligne `shop_orders` (avec ses tables liées) → [Commande]. Public pour
+  /// les tests du décodage.
+  static Commande commandeDepuisLigne(Row ligne) {
     final paiements = [
-      for (final p in (ligne['shop_order_payments'] as List? ?? const []).cast<Row>())
+      for (final p in _liste(ligne['shop_order_payments']))
         PaiementCommande(
           id: p['id'] as String,
           commandeId: p['order_id'] as String,
@@ -319,8 +510,46 @@ class SupabaseMarcheRepository implements MarcheRepository {
           referenceFournisseur: p['provider_reference'] as String?,
           cheminPreuve: p['proof_path'] as String?,
           motifContestation: p['dispute_reason'] as String?,
+          numeroRecu: p['receipt_number'] == null ? null : decodeInt(p['receipt_number']),
+          note: p['note'] as String?,
+          montantRembourse: decodeInt(p['refunded_amount'] ?? 0),
         ),
     ]..sort((a, b) => b.creeLe.compareTo(a.creeLe));
+    final penalites = [
+      for (final f in _liste(ligne['shop_order_fees']))
+        PenaliteCommande(
+          id: f['id'] as String,
+          echeance: decodeInt(f['installment']),
+          montant: decodeInt(f['amount']),
+          statut: StatutPenalite.fromId(f['status'] as String),
+          motifContestation: f['dispute_reason'] as String?,
+          reponse: f['answer'] as String?,
+          creeLe: _instant(f['created_at'])!,
+        ),
+    ]..sort((a, b) => a.echeance.compareTo(b.echeance));
+    final reechelonnements = [
+      for (final r in _liste(ligne['shop_order_reschedules']))
+        Reechelonnement(
+          id: r['id'] as String,
+          echeances: decodeInt(r['installments']),
+          periodicite: PeriodiciteAchat.fromId(r['periodicity'] as String),
+          premiereEcheance: decodeDate(r['first_due_date']),
+          note: r['note'] as String?,
+          statut: StatutReechelonnement.fromId(r['status'] as String),
+          creeLe: _instant(r['created_at'])!,
+        ),
+    ]..sort((a, b) => b.creeLe.compareTo(a.creeLe));
+    final intentions = [
+      for (final i in _liste(ligne['payment_intents']))
+        IntentionPaiement(
+          id: i['id'] as String,
+          montant: decodeInt(i['amount']),
+          statut: StatutIntention.fromId(i['status'] as String),
+          creeLe: _instant(i['created_at'])!,
+          codeEchec: i['failure_code'] as String?,
+        ),
+    ];
+    final abandonneePar = ligne['abandoned_by'] as String?;
     return Commande(
       id: ligne['id'] as String,
       boutiqueId: ligne['group_id'] as String,
@@ -343,6 +572,57 @@ class SupabaseMarcheRepository implements MarcheRepository {
       decideeLe: _instant(ligne['decided_at']),
       cloturee: _instant(ligne['closed_at']),
       paiements: paiements,
+      conditions: _conditions(ligne),
+      conditionsAccepteesLe: _instant(ligne['terms_accepted_at']),
+      origine: OrigineCommande.fromId(ligne['origin'] as String?),
+      jetonLien: ligne['pay_token'] as String?,
+      baseEcheancier: decodeInt(ligne['schedule_base'] ?? 0),
+      reechelonneeLe: _instant(ligne['rescheduled_at']),
+      cheminPhotoRemise: ligne['handover_photo_path'] as String?,
+      reponseProbleme: ligne['problem_answer'] as String?,
+      retenue: decodeInt(ligne['retained_amount'] ?? 0),
+      avoir: decodeInt(ligne['credit_amount'] ?? 0),
+      remboursementDu: decodeInt(ligne['refund_due'] ?? 0),
+      abandonneePar: abandonneePar == null ? null : OrigineCommande.fromId(abandonneePar),
+      penalites: penalites,
+      reechelonnements: reechelonnements,
+      intentions: intentions,
+    );
+  }
+
+  static CommandeLien _commandeLien(Row ligne) {
+    final r = ligne['reschedule'] as Map?;
+    return CommandeLien(
+      id: ligne['id'] as String,
+      statut: StatutCommande.fromId(ligne['status'] as String),
+      origine: OrigineCommande.fromId(ligne['origin'] as String?),
+      nomBoutique: ligne['shop_name'] as String,
+      telephoneBoutique: ligne['shop_phone'] as String,
+      nomProduit: ligne['product_name'] as String,
+      nomClient: ligne['customer_name'] as String,
+      total: decodeInt(ligne['total_amount']),
+      echeances: decodeInt(ligne['installments']),
+      periodicite: PeriodiciteAchat.fromId(ligne['periodicity'] as String),
+      conditions: _conditions(ligne),
+      conditionsAccepteesLe: _instant(ligne['terms_accepted_at']),
+      premiereEcheance: ligne['first_due_date'] == null ? null : decodeDate(ligne['first_due_date']),
+      baseEcheancier: decodeInt(ligne['schedule_base'] ?? 0),
+      reechelonnee: ligne['rescheduled_at'] != null,
+      du: decodeInt(ligne['due']),
+      paye: decodeInt(ligne['paid']),
+      payable: decodeInt(ligne['payable']),
+      enCoursFournisseur: decodeInt(ligne['pending'] ?? 0),
+      reechelonnement: r == null
+          ? null
+          : Reechelonnement(
+              id: r['id'] as String,
+              echeances: decodeInt(r['installments']),
+              periodicite: PeriodiciteAchat.fromId(r['periodicity'] as String),
+              premiereEcheance: decodeDate(r['first_due_date']),
+              note: r['note'] as String?,
+              statut: StatutReechelonnement.propose,
+              creeLe: DateTime.now(),
+            ),
     );
   }
 }

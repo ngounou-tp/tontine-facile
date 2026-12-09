@@ -29,6 +29,7 @@ import '../widgets/nombre_de_noms_field.dart';
 import '../widgets/parts_editor.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/aurora.dart';
+import '../../../../shared/widgets/feuille_adaptative.dart';
 
 /// Fiche d'un membre : coordonnées, code d'invitation, noms détenus et
 /// montant dû par échéance, avec actions de modification, d'attribution de
@@ -99,7 +100,7 @@ class _FicheMembrePageState extends ConsumerState<FicheMembrePage> {
   }
 
   Future<void> _attribuerNoms(String tontineId, Membre membre) async {
-    final choix = await showModalBottomSheet<double>(
+    final choix = await montrerFeuille<double>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => _FeuilleAttribuerNoms(nomComplet: membre.nomComplet),

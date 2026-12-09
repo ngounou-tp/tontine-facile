@@ -10,6 +10,7 @@ import '../../../../domain/entities/marche.dart';
 import '../../../../domain/enums/categorie_boutique.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/layout/disposition.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/aurora.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -19,6 +20,7 @@ import '../../../../shared/widgets/loading_view.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
 import '../../application/marche_providers.dart';
 import '../widgets/marche_widgets.dart';
+import '../../../notifications/presentation/widgets/bouton_notifications.dart';
 
 /// Le marché : toutes les boutiques qui vendent à crédit. Une question :
 /// « où puis-je acheter ce qu'il me faut, en payant petit à petit ? » —
@@ -46,17 +48,25 @@ class _MarchePageState extends ConsumerState<MarchePage> {
     final boutiquesAsync = ref.watch(boutiquesMarcheProvider);
     final achatsOuverts = ref.watch(mesAchatsProvider).value?.where((c) => c.statut.ouverte).length ?? 0;
     final chargementDemo = ref.watch(actionMarcheProvider).isLoading;
+    // Barre latérale : le marché y est une section, achats et notifications
+    // aussi ; l'en-tête ne garde que ce qui est propre à l'écran.
+    final lateral = context.disposition.aNavigationLaterale;
 
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: const AuroraEnTete(),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: l10n.commonBack,
-          onPressed: () => context.canPop() ? context.pop() : context.go(AppRouter.rootPath),
-        ),
+        automaticallyImplyLeading: false,
+        leading: lateral
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.arrow_back),
+                tooltip: l10n.commonBack,
+                onPressed: () => context.canPop() ? context.pop() : context.go(AppRouter.rootPath),
+              ),
         title: Text(l10n.marketTitle),
         actions: [
+          if (!lateral) ...[
+          const BoutonNotifications(),
           IconButton(
             tooltip: l10n.purchasesTitle,
             onPressed: () => context.push(AppRouter.achatsPath),
@@ -66,6 +76,7 @@ class _MarchePageState extends ConsumerState<MarchePage> {
               child: const Icon(Icons.receipt_long_outlined),
             ),
           ),
+          ],
           if (!SupabaseConfig.estProduction)
             PopupMenuButton<void>(
               tooltip: l10n.demoMenu,
@@ -107,8 +118,18 @@ class _MarchePageState extends ConsumerState<MarchePage> {
           (b.description?.toLowerCase().contains(recherche) ?? false);
     }).toList();
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
+    final etroit = context.disposition.estCompacte;
+    final filtres = [
+      _Filtre(label: l10n.marketAllCategories, actif: _categorie == null, onTap: () => setState(() => _categorie = null)),
+      for (final categorie in categories)
+        _Filtre(
+          label: categorie.label(l10n),
+          actif: _categorie == categorie,
+          onTap: () => setState(() => _categorie = _categorie == categorie ? null : categorie),
+        ),
+    ];
+
+    return ListeAdaptative(
       children: [
         FadeSlideIn(
           index: 0,
@@ -119,7 +140,11 @@ class _MarchePageState extends ConsumerState<MarchePage> {
         const SizedBox(height: AppSpacing.md),
         FadeSlideIn(
           index: 2,
-          child: TextField(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: etroit ? double.infinity : 560),
+              child: TextField(
             onChanged: (valeur) => setState(() => _recherche = valeur),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
@@ -127,25 +152,17 @@ class _MarchePageState extends ConsumerState<MarchePage> {
               prefixIcon: const Icon(Icons.search_rounded),
               fillColor: AppColors.surface,
             ),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
+        // Au doigt, une rangée qui défile ; à la souris, toutes les
+        // catégories visibles (un défilement horizontal s'y devine mal).
         if (categories.length > 1)
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                _Filtre(label: l10n.marketAllCategories, actif: _categorie == null, onTap: () => setState(() => _categorie = null)),
-                for (final categorie in categories)
-                  _Filtre(
-                    label: categorie.label(l10n),
-                    actif: _categorie == categorie,
-                    onTap: () => setState(() => _categorie = _categorie == categorie ? null : categorie),
-                  ),
-              ],
-            ),
-          ),
+          etroit
+              ? SizedBox(height: 40, child: ListView(scrollDirection: Axis.horizontal, children: filtres))
+              : Wrap(runSpacing: AppSpacing.xs, children: filtres),
         const SizedBox(height: AppSpacing.md),
         const BandeauSequestre(compact: true),
         const SizedBox(height: AppSpacing.md),
@@ -159,10 +176,15 @@ class _MarchePageState extends ConsumerState<MarchePage> {
         else if (visibles.isEmpty)
           EmptyState(icon: Icons.search_off_rounded, message: l10n.marketNoResult, compact: true)
         else
-          for (final (index, boutique) in visibles.indexed) ...[
-            FadeSlideIn(index: 3 + index, child: _CarteBoutique(boutique: boutique)),
-            const SizedBox(height: AppSpacing.sm),
-          ],
+          GrilleAdaptative(
+            largeurMinCase: 320,
+            maxColonnes: 3,
+            espacement: AppSpacing.sm,
+            children: [
+              for (final (index, boutique) in visibles.indexed)
+                FadeSlideIn(index: 3 + index, child: _CarteBoutique(boutique: boutique)),
+            ],
+          ),
       ],
     );
   }

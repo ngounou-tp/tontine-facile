@@ -10,6 +10,7 @@ import '../../../../domain/value_objects/numero_cameroun.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/layout/disposition.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/aurora.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -46,8 +47,7 @@ class BoutiqueMarchePage extends ConsumerWidget {
             message: messageErreurAuth(erreur),
             onRetry: () => ref.invalidate(produitsMarcheProvider(boutiqueId)),
           ),
-          data: (produits) => ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
+          data: (produits) => ListeAdaptative(
             children: [
               if (boutique != null) FadeSlideIn(index: 0, child: _EnTeteBoutique(boutique: boutique)),
               const SizedBox(height: AppSpacing.lg),
@@ -55,13 +55,17 @@ class BoutiqueMarchePage extends ConsumerWidget {
               if (produits.isEmpty)
                 EmptyState(icon: Icons.inventory_2_outlined, message: l10n.marketNoProducts, compact: true)
               else
-                for (final (index, produit) in produits.indexed) ...[
-                  FadeSlideIn(
-                    index: 1 + index,
-                    child: _CarteProduit(produit: produit, boutique: boutique),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
+                // Une vitrine : une colonne au téléphone, jusqu'à trois
+                // produits par rangée sur grand écran.
+                GrilleAdaptative(
+                  largeurMinCase: 300,
+                  maxColonnes: 3,
+                  espacement: AppSpacing.sm,
+                  children: [
+                    for (final (index, produit) in produits.indexed)
+                      FadeSlideIn(index: 1 + index, child: _CarteProduit(produit: produit, boutique: boutique)),
+                  ],
+                ),
             ],
           ),
         ),
@@ -131,7 +135,7 @@ class _CarteProduit extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (categorie != null) ...[
-                VisuelProduit(graine: produit.nom, categorie: categorie, taille: 52),
+                PhotoProduit(chemin: produit.cheminPhoto, graine: produit.nom, categorie: categorie, taille: 52),
                 const SizedBox(width: AppSpacing.sm),
               ],
               Expanded(

@@ -202,6 +202,45 @@ La production est un **projet Supabase distinct**. Une modification n'y arrive q
 Après un `deploy.sh prod`, la CLI reste liée au projet de production : relancer `supabase/deploy.sh dev`
 pour revenir au développement.
 
+## Version web (Vercel)
+La version web sert surtout les **liens de paiement** envoyés par WhatsApp (`/p/<jeton>`) : un client sans
+l'application y lit son plan, accepte les conditions et paie par Mobile Money. Le reste de l'application y
+fonctionne aussi (navigateur d'ordinateur : colonne centrée de 720 px, défilement à la souris).
+
+- Adresse : `https://djanguibook.vercel.app` (passée au build par `APP_WEB_URL`, utilisée pour fabriquer les
+  liens partagés). Elle figure dans `site_url` et les URL de redirection de `supabase/config.toml`.
+- Backend : le build web pointe sur le projet **dev** (bandeau « DEV », paiements simulés) tant que la
+  production n'existe pas ; `scripts/deploy_web.sh prod` le basculera.
+- Déployer à la main (une fois : `npx -y vercel@latest login`) :
+  ```
+  scripts/deploy_web.sh dev            # build + mise en ligne en production Vercel
+  scripts/deploy_web.sh dev --preview  # adresse de prévisualisation
+  ```
+- En continu : `.github/workflows/web.yml` déploie à chaque push sur `develop`. Secrets du dépôt :
+  `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (dans `.vercel/project.json` après le premier
+  déploiement), `DEV_SUPABASE_URL`, `DEV_SUPABASE_ANON_KEY` et, facultatif, `GOOGLE_SERVER_CLIENT_ID`.
+- `web/vercel.json` (copié dans `build/web`) : réécriture de toutes les routes vers `index.html` (adresses
+  sans `#`), en-têtes de sécurité, cache long pour les ressources versionnées.
+
+## Plateformes
+| | Android | iOS | Web |
+| --- | --- | --- | --- |
+| Dialogues de confirmation | Material | Cupertino (`CupertinoAlertDialog`) | Material |
+| Cases à cocher, interrupteurs | Material | natifs iOS (`.adaptive`) | Material |
+| Photos (preuve, produit, remise) | appareil photo ou galerie, compressées | idem | fichier, sans recompression si le navigateur ne le permet pas |
+| WhatsApp, appel, lien | `<queries>` déclarées dans `AndroidManifest.xml` | `LSApplicationQueriesSchemes` | nouvel onglet (`wa.me`) |
+| Reçus et relevés PDF | feuille de partage | feuille de partage | téléchargement |
+| Premier contact | découverte en trois écrans | découverte en trois écrans | page d'accueil publique (`/`) |
+| Transition entre écrans | retour prédictif | glissement Cupertino | fondu avec légère montée |
+
+La mise en page suit la largeur de la fenêtre (`lib/shared/layout/`), quelle que soit la plateforme :
+
+| Largeur | Navigation | Contenu |
+| --- | --- | --- |
+| < 600 (téléphone) | barre flottante en bas, sur les écrans de premier niveau | une colonne |
+| 600–1024 (tablette) | rail à gauche | tableaux de bord en deux colonnes dès 900 px |
+| ≥ 1024 (ordinateur, web) | barre latérale : groupe affiché, sections, compte | tableaux de bord et grilles sur plusieurs colonnes ; listes et formulaires dans une feuille centrée ; feuilles d'action en boîte de dialogue ; connexion en écran partagé ; lien de paiement en caisse à deux colonnes |
+
 ## Configuration d'un projet Supabase
 À faire une fois par projet (dev et prod).
 1. Tableau de bord → **Authentication** :
@@ -239,7 +278,18 @@ pour revenir au développement.
    npx -y supabase@3 secrets set --remote=<ref> PAIEMENTS_SIMULES=true DEMO_SEED_ENABLED=true
    # production : aucun de ces deux secrets. Sans fournisseur branché, la fonction répond
    # `provider_not_configured` et l'app bascule sur le paiement hors application.
+   # Fournisseur réel (MeSomb), production seulement :
+   npx -y supabase@3 secrets set --remote=<ref> MESOMB_APPLICATION_KEY=<...> MESOMB_ACCESS_KEY=<...> MESOMB_SECRET_KEY=<...>
    ```
+5. Tâches planifiées (`pg_cron`, activé par les migrations). Chaque jour à 7 h (Douala) : pénalités de
+   retard et rappels d'échéance (boîte de réception de l'app). Toutes les 10 minutes : réconciliation des
+   paiements restés « en cours » chez le fournisseur, par l'Edge Function `reconcile`. Elle a besoin de son
+   adresse et de la clé secrète du projet, à ranger une fois dans le Vault (**SQL Editor**) :
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co/functions/v1/reconcile', 'reconcile_url');
+   select vault.create_secret('<clé sb_secret_… du projet>', 'supabase_secret_key');
+   ```
+   Sans ces deux secrets, la réconciliation planifiée ne fait rien (le reste fonctionne).
 
 ## Tests
 ```
@@ -260,9 +310,14 @@ comptes jetables et les suppriment à la fin. Une étape sans ses variables est 
   invitations, validations atomiques, compte de versement réservé au propriétaire) a son test pgTAP ; pour
   le marché (`07_marketplace`) : catalogue public sans le compte de versement, demande et accord, paiement
   hors application avec preuve, séquestre (versement à la boutique, remboursement à l'annulation), commandes
-  invisibles pour un tiers, pas de suppression de compte avec un achat en cours.
-- **Marché** : plan de paiement, retards, montant payable, libération du séquestre, commandes à traiter et
-  statistiques ; chaque écran du parcours client et boutique, y compris le pire cas (320 × 568, texte à
+  invisibles pour un tiers, pas de suppression de compte avec un achat en cours ; `08_marketplace_workflows` :
+  vente créée par la boutique et lien de paiement sans compte, espèces avec reçu numéroté, pénalités
+  (contestation, décision), rééchelonnement, notifications ; `09_tontine_mobile_money` : cotisation par Mobile
+  Money (idempotente, plafonnée à la part), numéro de versement saisi par le membre seul, versement de la
+  cagnotte à deux validations.
+- **Marché** : plan de paiement (acompte, rééchelonnement), répartition en cas d'abandon, retards, montant
+  payable, libération du séquestre, commandes à traiter et statistiques ; lien de paiement public,
+  boîte de réception ; chaque écran du parcours client et boutique, y compris le pire cas (320 × 568, texte à
   130 %, noms longs, prix à 8 chiffres, 52 échéances).
 - **Intégration** : création, invitation, adhésion, échéancier, déclaration et validation de bout en bout,
   avec des comptes réels contre l'API du projet dev.

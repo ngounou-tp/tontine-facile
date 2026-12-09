@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
+import '../../../../core/documents/documents_pdf.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../domain/entities/marche.dart';
@@ -56,10 +57,49 @@ class AchatPage extends ConsumerWidget {
                     _EnTete(achat: achat),
                     const SizedBox(height: AppSpacing.md),
                     _ActionDuMoment(achat: achat),
+                    if (achat.reechelonnementPropose case final proposition?) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      CarteReechelonnement(
+                        proposition: proposition,
+                        reste: achat.reste,
+                        onRepondre: (accepter) => lancerAction(
+                          context,
+                          ref,
+                          (depot) => depot.repondreReechelonnement(proposition.id, accepter: accepter),
+                          succes: accepter ? l10n.rescheduleAccepted : l10n.rescheduleRefused,
+                        ),
+                      ),
+                    ],
                     if (achat.plan.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.lg),
                       SectionHeader(title: l10n.purchasePlanSection),
-                      AppCard(child: PlanPaiement(commande: achat)),
+                      AppCard(child: PlanPaiement(plan: achat.plan)),
+                    ],
+                    if (achat.penalites.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      SectionHeader(title: l10n.feesSection),
+                      AppCard(
+                        child: Column(
+                          children: [
+                            for (final (i, penalite) in achat.penalites.indexed) ...[
+                              if (i > 0) const Divider(height: 1),
+                              LignePenalite(
+                                penalite: penalite,
+                                actions: penalite.statut == StatutPenalite.due && penalite.reponse == null
+                                    ? Align(
+                                        alignment: Alignment.centerRight,
+                                        child: TextButton.icon(
+                                          icon: const Icon(Icons.gavel_rounded, size: 18),
+                                          label: Text(l10n.feeContest),
+                                          onPressed: () => _contester(context, ref, penalite),
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
                     ],
                     if (achat.paiements.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.lg),
@@ -69,9 +109,36 @@ class AchatPage extends ConsumerWidget {
                           children: [
                             for (final (i, paiement) in achat.paiements.indexed) ...[
                               if (i > 0) const Divider(height: 1),
-                              LignePaiement(paiement: paiement),
+                              LignePaiement(
+                                paiement: paiement,
+                                onRecu: paiement.statut.acquis
+                                    ? () => partagerDocument(
+                                          context,
+                                          () => DocumentsPdf.recu(achat, paiement),
+                                          'recu-${paiement.numeroRecu}.pdf',
+                                        )
+                                    : null,
+                              ),
                             ],
                           ],
+                        ),
+                      ),
+                    ],
+                    if (achat.conditionsAccepteesLe != null) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      SectionHeader(title: l10n.planTermsTitle),
+                      AppCard(child: CarteConditions(conditions: achat.conditions, accepteesLe: achat.conditionsAccepteesLe)),
+                    ],
+                    if (achat.paye > 0) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      AppButton(
+                        label: l10n.docAttestationButton,
+                        icon: Icons.picture_as_pdf_outlined,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: () => partagerDocument(
+                          context,
+                          () => DocumentsPdf.attestation(achat),
+                          'attestation-${achat.nomProduit.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-')}.pdf',
                         ),
                       ),
                     ],
@@ -95,6 +162,18 @@ class AchatPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _contester(BuildContext context, WidgetRef ref, PenaliteCommande penalite) async {
+  final l10n = context.l10n;
+  final motif = await demanderMotif(
+    context,
+    titre: l10n.feeContestTitle,
+    indication: l10n.feeContestHint,
+    confirmer: l10n.feeContest,
+  );
+  if (motif == null || !context.mounted) return;
+  await lancerAction(context, ref, (depot) => depot.contesterPenalite(penalite.id, motif), succes: l10n.feeContested);
 }
 
 class _EnTete extends StatelessWidget {
@@ -133,8 +212,8 @@ class _EnTete extends StatelessWidget {
           ),
           if (enCours) ...[
             const SizedBox(height: AppSpacing.md),
-            ProgressionAchat(commande: achat),
-            if (achat.enSequestre > 0 || achat.enVerification > 0) ...[
+            ProgressionAchat.de(achat),
+            if (achat.enSequestre > 0 || achat.enVerification > 0 || achat.enCoursFournisseur > 0) ...[
               const SizedBox(height: AppSpacing.xs),
               Wrap(
                 spacing: AppSpacing.md,
@@ -144,6 +223,10 @@ class _EnTete extends StatelessWidget {
                     _Detail(icone: Icons.verified_user_outlined, texte: l10n.purchaseHeldInEscrow(formatAmount(achat.enSequestre))),
                   if (achat.enVerification > 0)
                     _Detail(icone: Icons.hourglass_top_rounded, texte: l10n.purchaseBeingChecked(formatAmount(achat.enVerification))),
+                  if (achat.enCoursFournisseur > 0)
+                    _Detail(icone: Icons.phonelink_ring_outlined, texte: l10n.purchaseProviderPending(formatAmount(achat.enCoursFournisseur))),
+                  if (achat.penalitesDues > 0)
+                    _Detail(icone: Icons.timer_off_outlined, texte: l10n.purchaseFeesIncluded(formatAmount(achat.penalitesDues))),
                 ],
               ),
             ],
@@ -223,6 +306,36 @@ class _ActionDuMoment extends ConsumerWidget {
     await lancerAction(context, ref, (depot) => depot.signalerProbleme(achat.id, motif), succes: l10n.purchaseReported);
   }
 
+  Future<void> _accepterVente(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final jeton = achat.jetonLien;
+    if (jeton == null) return;
+    final ok = await confirmer(
+      context,
+      titre: l10n.saleAcceptTitle,
+      message: l10n.saleAcceptMessage(achat.nomBoutique),
+      libelleConfirmation: l10n.saleAccept,
+    );
+    if (!ok || !context.mounted) return;
+    final fait = await lancerAction(context, ref, (depot) => depot.accepterLien(jeton), succes: l10n.saleAccepted);
+    if (fait) HapticFeedback.mediumImpact();
+  }
+
+  Future<void> _abandonner(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final apercu = achat.repartitionAbandon;
+    final motif = await demanderMotif(
+      context,
+      titre: l10n.abandonTitle,
+      message: texteRepartition(l10n, apercu, client: true),
+      indication: l10n.abandonHint,
+      confirmer: l10n.abandonConfirm,
+      destructif: true,
+    );
+    if (motif == null || !context.mounted) return;
+    await lancerActionValeur(context, ref, (depot) => depot.abandonner(achat.id, motif), succes: l10n.abandonDone);
+  }
+
   Future<void> _leverProbleme(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     await lancerAction(context, ref, (depot) => depot.leverProbleme(achat.id), succes: l10n.purchaseProblemResolved);
@@ -240,6 +353,26 @@ class _ActionDuMoment extends ConsumerWidget {
     );
 
     return switch (achat.statut) {
+      StatutCommande.enAttente when achat.origine == OrigineCommande.boutique => _Encart(
+          icone: Icons.storefront_outlined,
+          couleur: AppColors.indigo,
+          titre: l10n.saleProposedTitle(achat.nomBoutique),
+          texte: l10n.saleProposedMessage,
+          enfant: CarteConditions(conditions: achat.conditions),
+          actions: [
+            AppButton(
+              label: l10n.saleAccept,
+              icon: Icons.check_rounded,
+              busy: occupe,
+              onPressed: occupe || achat.jetonLien == null ? null : () => _accepterVente(context, ref),
+            ),
+            AppButton(
+              label: l10n.saleDecline,
+              variant: AppButtonVariant.tertiary,
+              onPressed: occupe ? null : () => _retirer(context, ref),
+            ),
+          ],
+        ),
       StatutCommande.enAttente => _Encart(
           icone: Icons.hourglass_top_rounded,
           couleur: AppColors.warning,
@@ -269,10 +402,23 @@ class _ActionDuMoment extends ConsumerWidget {
       StatutCommande.annulee => _Encart(
           icone: Icons.do_not_disturb_on_outlined,
           couleur: AppColors.slate,
-          titre: l10n.purchaseCancelledTitle,
+          titre: achat.abandonneePar == null ? l10n.purchaseCancelledTitle : l10n.abandonedTitle,
           texte: [
             if (achat.motif != null) achat.motif!,
-            if (achat.paiements.any((p) => p.statut == StatutPaiementCommande.rembourse)) l10n.purchaseRefunded,
+            if (achat.abandonneePar != null)
+              texteRepartition(
+                l10n,
+                RepartitionAbandon(
+                  retenue: achat.retenue,
+                  rembourse: achat.paiements.fold(0, (t, p) => t + p.montantRembourse),
+                  remboursementDu: achat.remboursementDu,
+                  avoir: achat.avoir,
+                ),
+                client: true,
+                passe: true,
+              )
+            else if (achat.paiements.any((p) => p.statut == StatutPaiementCommande.rembourse))
+              l10n.purchaseRefunded,
           ].join('\n').ifEmpty(l10n.purchaseCancelledMessage),
         ),
       StatutCommande.enCours => _Encart(
@@ -288,8 +434,18 @@ class _ActionDuMoment extends ConsumerWidget {
               onPressed: achat.payable > 0 ? () => context.push(AppRouter.payerAchatPath(achat.id)) : null,
             ),
             if (achat.payable == 0)
-              Text(l10n.purchaseAllDeclared, style: AppTypography.micro, textAlign: TextAlign.center),
+              Text(
+                achat.enCoursFournisseur > 0 ? l10n.purchaseProviderPendingHint : l10n.purchaseAllDeclared,
+                style: AppTypography.micro,
+                textAlign: TextAlign.center,
+              ),
             signaler,
+            AppButton(
+              label: l10n.abandonButton,
+              icon: Icons.logout_rounded,
+              variant: AppButtonVariant.tertiary,
+              onPressed: occupe ? null : () => _abandonner(context, ref),
+            ),
           ],
         ),
       StatutCommande.soldee => _Encart(
@@ -303,6 +459,13 @@ class _ActionDuMoment extends ConsumerWidget {
                   formatDate(achat.remiseSignaleeLe!.add(const Duration(days: 7))),
                 ),
           actions: [
+            if (achat.cheminPhotoRemise case final photo?)
+              AppButton(
+                label: l10n.handoverViewPhoto,
+                icon: Icons.photo_outlined,
+                variant: AppButtonVariant.secondary,
+                onPressed: () => montrerPreuve(context, photo),
+              ),
             AppButton(
               label: l10n.purchaseConfirmReception,
               icon: Icons.check_rounded,
@@ -322,7 +485,10 @@ class _ActionDuMoment extends ConsumerWidget {
           icone: Icons.report_gmailerrorred_rounded,
           couleur: AppColors.danger,
           titre: l10n.purchaseDisputeTitle,
-          texte: '${achat.motif ?? ''}\n${l10n.purchaseDisputeMessage}'.trim(),
+          texte: [
+            if (achat.motif != null) achat.motif!,
+            if (achat.reponseProbleme != null) l10n.disputeShopAnswer(achat.reponseProbleme!) else l10n.purchaseDisputeMessage,
+          ].join('\n'),
           actions: [
             AppButton(
               label: l10n.purchaseResolveProblem,
@@ -353,6 +519,7 @@ class _Encart extends StatelessWidget {
     required this.titre,
     required this.texte,
     this.actions = const [],
+    this.enfant,
   });
 
   final IconData icone;
@@ -360,6 +527,7 @@ class _Encart extends StatelessWidget {
   final String titre;
   final String texte;
   final List<Widget> actions;
+  final Widget? enfant;
 
   @override
   Widget build(BuildContext context) {
@@ -390,6 +558,10 @@ class _Encart extends StatelessWidget {
               ),
             ],
           ),
+          if (enfant != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            enfant!,
+          ],
           for (final action in actions) ...[
             const SizedBox(height: AppSpacing.sm),
             action,

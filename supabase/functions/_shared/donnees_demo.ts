@@ -206,6 +206,8 @@ export function planDemo(ctx: ContexteDemo): PlanDemo {
       const ligne = {
         id: uuid(), group_id: id, name: p.nom, description: p.description, price: p.prix,
         installments: p.echeances, periodicity: p.periodicite, active: p.actif ?? true,
+        // Conditions du plan (lot 2) : pénalité modeste, politique par défaut.
+        late_fee: 500, grace_days: 3, cancellation_policy: 'remboursementMoinsFrais', cancellation_fee_percent: 10,
       };
       plan.shop_products.push(ligne);
       produits.set(`${cle}:${p.nom}`, ligne);
@@ -252,6 +254,10 @@ export function planDemo(ctx: ContexteDemo): PlanDemo {
       id, group_id: b.id, product_id: p.id, customer_id: o.client.id, customer_name: o.client.nom,
       customer_phone: o.client.telephone, shop_name: b.nom, shop_phone: b.telephone, product_name: p.name,
       total_amount: p.price, installments: p.installments, periodicity: p.periodicity,
+      late_fee: p.late_fee, grace_days: p.grace_days, cancellation_policy: p.cancellation_policy,
+      cancellation_fee_percent: p.cancellation_fee_percent, origin: 'client',
+      // Conditions acceptées avec la demande, comme dans l'application.
+      terms_accepted_at: iso(decaler(auj, -o.demandeIlYa)),
       message: o.message ?? null, status: o.statut, reason: o.motif ?? null,
       first_due_date: accord && !['refusee', 'annulee'].includes(o.statut) ? dateSeule(accord) : null,
       handed_over_at: o.remiseIlYa == null ? null : iso(decaler(auj, -o.remiseIlYa)),

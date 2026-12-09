@@ -71,3 +71,7 @@ supabase/.temp/
 node_modules/
 .env.local
 .env.*.local
+.vercel
+
+.vercel
+.env*

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart' as gsi;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
@@ -73,6 +74,14 @@ class SupabaseAuthService implements AuthService {
 
   @override
   Future<AppUser?> signInWithGoogle() async {
+    // Web : le SDK Google n'offre pas `authenticate()` ; on passe par la
+    // redirection OAuth de Supabase, la session revient avec l'URL.
+    if (kIsWeb) {
+      await _avecDelai(
+        () => _auth.signInWithOAuth(sb.OAuthProvider.google, redirectTo: SupabaseConfig.redirectUrl),
+      );
+      return null;
+    }
     await _initialiserGoogle();
     final gsi.GoogleSignInAccount compte;
     try {

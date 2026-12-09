@@ -17,7 +17,9 @@ import 'package:tontinefacile/features/boutique/application/boutique_providers.d
 import 'package:tontinefacile/features/boutique/presentation/pages/boutique_home_page.dart';
 import 'package:tontinefacile/features/boutique/presentation/pages/creer_boutique_page.dart';
 import 'package:tontinefacile/features/boutique/presentation/pages/versement_page.dart';
+import 'package:tontinefacile/features/caisse_tontine/application/caisse_providers.dart';
 import 'package:tontinefacile/features/marche/application/marche_providers.dart';
+import 'package:tontinefacile/features/notifications/application/notifications_providers.dart';
 import 'package:tontinefacile/shared/widgets/app_button.dart';
 
 import '../../support/fakes.dart';
@@ -48,6 +50,8 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         authServiceProvider.overrideWithValue(auth),
+        notificationsRepositoryProvider.overrideWithValue(FakeNotificationsRepository()),
+        caisseTontineRepositoryProvider.overrideWithValue(FakeCaisseTontineRepository()),
         groupesRepositoryProvider.overrideWithValue(groupes),
         preferencesSessionProvider.overrideWithValue(preferences),
         boutiqueRepositoryProvider.overrideWithValue(boutiques),
@@ -276,6 +280,7 @@ void main() {
         produitId: marche.produitsParId.keys.single,
         nomComplet: 'Paul Biya Ondoa',
         telephone: NumeroCameroun.lire('699000111')!,
+        accepterConditions: true,
       );
       await pump(tester, AppRouter.boutiquePath);
 

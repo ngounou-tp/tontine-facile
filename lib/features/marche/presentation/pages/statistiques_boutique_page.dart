@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../shared/layout/disposition.dart';
 import '../../../../app/theme.dart';
+import '../../../../core/documents/documents_pdf.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../domain/services/statistiques_boutique.dart';
@@ -18,7 +20,10 @@ import '../../../../shared/widgets/fade_slide_in.dart';
 import '../../../../shared/widgets/loading_view.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
+import '../../../boutique/application/boutique_providers.dart';
 import '../../application/marche_providers.dart';
+import '../../../../shared/widgets/feuille_adaptative.dart';
+import '../widgets/marche_widgets.dart' show partagerDocument;
 
 /// Tableau de bord de la boutique. Une question : « combien ai-je encaissé,
 /// et combien m'attend encore ? » — le chiffre du mois en tête, puis
@@ -34,12 +39,23 @@ class StatistiquesBoutiquePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: const AuroraEnTete(),
-        leading: IconButton(
+        // Barre latérale ou rail : la section y est déjà, pas de retour.
+        automaticallyImplyLeading: !context.disposition.aNavigationLaterale,
+        leading: context.disposition.aNavigationLaterale
+            ? null
+            : IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: l10n.commonBack,
           onPressed: () => context.canPop() ? context.pop() : context.go(AppRouter.boutiquePath),
         ),
         title: Text(l10n.shopStatsTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.shopStatementButton,
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            onPressed: () => _releveMensuel(context, ref),
+          ),
+        ],
       ),
       body: SafeArea(
         child: statsAsync.when(
@@ -48,20 +64,32 @@ class StatistiquesBoutiquePage extends ConsumerWidget {
               ErrorView(message: messageErreurAuth(erreur), onRetry: () => ref.invalidate(commandesBoutiqueProvider)),
           data: (stats) {
             var rang = 0;
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
+            // Ordinateur : le chiffre du mois et la courbe à gauche, les
+            // tuiles et le palmarès à droite. Téléphone : dans cet ordre.
+            return ListeAdaptative(
               children: [
-                FadeSlideIn(index: rang++, child: _ChiffreDuMois(stats: stats)),
-                const SizedBox(height: AppSpacing.md),
-                FadeSlideIn(index: rang++, child: _Tuiles(stats: stats)),
-                const SizedBox(height: AppSpacing.lg),
-                FadeSlideIn(index: rang++, child: SectionHeader(title: l10n.shopStatsMonthly)),
-                FadeSlideIn(index: rang++, child: _GraphiqueMensuel(mois: stats.parMois)),
-                if (stats.meilleursProduits.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  FadeSlideIn(index: rang++, child: SectionHeader(title: l10n.shopStatsTopProducts)),
-                  FadeSlideIn(index: rang++, child: _MeilleursProduits(produits: stats.meilleursProduits)),
-                ],
+                DeuxColonnes(
+                  principal: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FadeSlideIn(index: rang++, child: _ChiffreDuMois(stats: stats)),
+                      const SizedBox(height: AppSpacing.lg),
+                      FadeSlideIn(index: rang++, child: SectionHeader(title: l10n.shopStatsMonthly)),
+                      FadeSlideIn(index: rang++, child: _GraphiqueMensuel(mois: stats.parMois)),
+                    ],
+                  ),
+                  lateral: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FadeSlideIn(index: rang++, child: _Tuiles(stats: stats)),
+                      if (stats.meilleursProduits.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        FadeSlideIn(index: rang++, child: SectionHeader(title: l10n.shopStatsTopProducts)),
+                        FadeSlideIn(index: rang++, child: _MeilleursProduits(produits: stats.meilleursProduits)),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             );
           },
@@ -69,6 +97,50 @@ class StatistiquesBoutiquePage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Relevé mensuel : choisir un des six derniers mois, puis partager le PDF
+/// (paiements acquis ce mois-là, par mode, empreinte SHA-256 en pied).
+Future<void> _releveMensuel(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
+  final maintenant = DateTime.now();
+  final moisPossibles = [for (var i = 0; i < 6; i++) DateTime(maintenant.year, maintenant.month - i)];
+  final mois = await montrerFeuille<DateTime>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Text(l10n.shopStatementPickMonth, style: AppTypography.sectionTitle),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xxs, AppSpacing.md, AppSpacing.sm),
+            child: Text(l10n.shopStatementHelp, style: AppTypography.secondary),
+          ),
+          for (final m in moisPossibles)
+            ListTile(
+              leading: const Icon(Icons.calendar_month_outlined),
+              title: Text(formatMois(m)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).pop(m),
+            ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+      ),
+    ),
+  );
+  if (mois == null || !context.mounted) return;
+  final boutique = ref.read(currentBoutiqueProvider).value;
+  final commandes = ref.read(commandesBoutiqueProvider).value ?? const [];
+  await partagerDocument(
+    context,
+    () => DocumentsPdf.releveMensuel(nomBoutique: boutique?.nom ?? '', mois: mois, commandes: commandes),
+    'releve-${mois.year}-${mois.month.toString().padLeft(2, '0')}.pdf',
+  );
 }
 
 /// Le chiffre héros : encaissé ce mois, et l'écart avec le mois précédent.
@@ -218,17 +290,21 @@ class _GraphiqueMensuelState extends State<_GraphiqueMensuel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          // Le mois choisi à gauche, la légende à droite ; sur un écran
+          // étroit en texte agrandi, la légende passe dessous.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(formatMois(choisi.mois), style: AppTypography.micro),
-                    Text(formatAmount(choisi.total), style: AppTypography.amount),
-                  ],
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(formatMois(choisi.mois), style: AppTypography.micro),
+                  Text(formatAmount(choisi.total), style: AppTypography.amount),
+                ],
               ),
               const _Legende(),
             ],
@@ -291,7 +367,7 @@ class _Legende extends StatelessWidget {
               decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(3)),
             ),
             const SizedBox(width: 4),
-            Text(texte, style: AppTypography.micro),
+            Flexible(child: Text(texte, style: AppTypography.micro)),
           ],
         );
     return Column(

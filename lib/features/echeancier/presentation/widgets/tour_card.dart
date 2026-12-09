@@ -11,6 +11,7 @@ import '../../../../domain/entities/nom.dart';
 import '../../../../domain/entities/tour.dart';
 import '../../../../domain/enums/statut_tour.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/feuille_adaptative.dart';
 
 String libelleStatutTour(StatutTour statut, AppLocalizations l10n) => switch (statut) {
       StatutTour.aVenir => l10n.turnStatusUpcoming,
@@ -70,7 +71,7 @@ class TourCard extends StatelessWidget {
 
   void _ouvrirHistorique(BuildContext context) {
     final historique = _historiqueDuTour;
-    showModalBottomSheet<void>(
+    montrerFeuille<void>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(

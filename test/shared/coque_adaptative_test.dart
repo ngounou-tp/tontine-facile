@@ -1,0 +1,95 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tontinefacile/app/router.dart';
+import 'package:tontinefacile/app/theme.dart';
+import 'package:tontinefacile/domain/entities/session.dart';
+import 'package:tontinefacile/features/auth/application/auth_providers.dart';
+import 'package:tontinefacile/features/notifications/application/notifications_providers.dart';
+import 'package:tontinefacile/shared/layout/coque_adaptative.dart';
+import 'package:tontinefacile/shared/layout/sections.dart';
+
+/// La coque pose la navigation propre à chaque largeur : barre flottante au
+/// téléphone (écrans de premier niveau seulement), rail sur tablette, barre
+/// latérale sur ordinateur et web.
+void main() {
+  // Un client du marché sans groupe : Marché, Achats, Notifications, Groupes.
+  final navigation = NavigationEspace.pour(null);
+
+  Future<GoRouter> afficher(WidgetTester tester, Size taille, String depart) async {
+    tester.view.physicalSize = taille;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    Widget page(String titre) => Scaffold(appBar: AppBar(title: Text(titre)), body: const SizedBox.expand());
+    final router = GoRouter(
+      initialLocation: depart,
+      routes: [
+        ShellRoute(
+          builder: (_, state, child) => CoqueAdaptative(emplacement: state.uri.path, child: child),
+          routes: [
+            GoRoute(path: AppRouter.marchePath, builder: (_, _) => page('page marché')),
+            GoRoute(path: '${AppRouter.achatsPath}/:id', builder: (_, _) => page('page détail')),
+            GoRoute(path: AppRouter.achatsPath, builder: (_, _) => page('page achats')),
+            GoRoute(path: AppRouter.notificationsPath, builder: (_, _) => page('page notifications')),
+            GoRoute(path: AppRouter.groupesPath, builder: (_, _) => page('page groupes')),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sessionProvider.overrideWith((ref) => Stream<Session?>.value(null)),
+          navigationEspaceProvider.overrideWithValue(navigation),
+          notificationsNonLuesProvider.overrideWithValue(3),
+        ],
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return router;
+  }
+
+  testWidgets('téléphone : barre flottante sur un écran de premier niveau, absente sur un détail', (tester) async {
+    final router = await afficher(tester, const Size(390, 844), AppRouter.marchePath);
+    expect(find.byType(BarreFlottante), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+
+    await tester.tap(find.text('Mes achats').last);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AppRouter.achatsPath);
+    expect(find.text('page achats'), findsOneWidget);
+
+    router.go('${AppRouter.achatsPath}/c1');
+    await tester.pumpAndSettle();
+    expect(find.byType(BarreFlottante), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tablette : rail de navigation, pas de barre en bas', (tester) async {
+    await afficher(tester, const Size(820, 1180), AppRouter.marchePath);
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(BarreFlottante), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ordinateur : barre latérale avec toutes les sections et la pastille des notifications', (tester) async {
+    final router = await afficher(tester, const Size(1440, 900), AppRouter.marchePath);
+    expect(find.byType(BarreFlottante), findsNothing);
+    expect(find.byType(NavigationRail), findsNothing);
+    // Les quatre sections du client, dans la barre latérale.
+    for (final libelle in ['Marché', 'Mes achats', 'Notifications', 'Mes groupes']) {
+      expect(find.text(libelle), findsWidgets, reason: libelle);
+    }
+    expect(find.text('3'), findsOneWidget);
+
+    await tester.tap(find.text('Notifications').first);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AppRouter.notificationsPath);
+    expect(tester.takeException(), isNull);
+  });
+}

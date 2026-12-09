@@ -40,6 +40,8 @@ class _DemandeAchatPageState extends ConsumerState<DemandeAchatPage> {
   final _message = TextEditingController();
   String? _erreurNom;
   String? _erreurTelephone;
+  var _accepte = false;
+  var _erreurConditions = false;
 
   @override
   void dispose() {
@@ -55,8 +57,9 @@ class _DemandeAchatPageState extends ConsumerState<DemandeAchatPage> {
     setState(() {
       _erreurNom = _nom.text.trim().length < 2 ? l10n.purchaseNameRequired : null;
       _erreurTelephone = telephone == null ? l10n.errorInvalidPhone : null;
+      _erreurConditions = !_accepte;
     });
-    if (_erreurNom != null || telephone == null) return;
+    if (_erreurNom != null || telephone == null || !_accepte) return;
 
     final messager = ScaffoldMessenger.of(context);
     try {
@@ -65,6 +68,7 @@ class _DemandeAchatPageState extends ConsumerState<DemandeAchatPage> {
               produitId: produit.id,
               nomComplet: _nom.text,
               telephone: telephone,
+              accepterConditions: _accepte,
               message: _message.text.trim().isEmpty ? null : _message.text,
             ),
           );
@@ -92,8 +96,17 @@ class _DemandeAchatPageState extends ConsumerState<DemandeAchatPage> {
           data: (produits) {
             final produit = produits.where((p) => p.id == widget.produitId).firstOrNull;
             if (produit == null) return ErrorView(message: l10n.errorProductUnavailable);
-            final premiere = DateTime.now();
-            final apercu = [for (var i = 0; i < produit.echeances && i < 3; i++) produit.periodicite.echeance(premiere, i)];
+            final plan = calculerPlan(
+              total: produit.prix,
+              echeances: produit.echeances,
+              periodicite: produit.periodicite,
+              premiere: DateUtils.dateOnly(DateTime.now()),
+              paye: 0,
+              acompte: produit.conditions.acompte,
+            );
+            final apercu = plan.take(3).toList();
+            final decalage = produit.conditions.acompte > 0 ? 1 : 0;
+            final regulier = produit.periodicite.plan(l10n, produit.echeances, formatAmount(produit.montantEcheance));
             return ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
               children: [
@@ -104,7 +117,7 @@ class _DemandeAchatPageState extends ConsumerState<DemandeAchatPage> {
                       Row(
                         children: [
                           if (boutique != null) ...[
-                            VisuelProduit(graine: produit.nom, categorie: boutique.categorie, taille: 48),
+                            PhotoProduit(chemin: produit.cheminPhoto, graine: produit.nom, categorie: boutique.categorie, taille: 48),
                             const SizedBox(width: AppSpacing.sm),
                           ],
                           Expanded(
@@ -121,22 +134,29 @@ class _DemandeAchatPageState extends ConsumerState<DemandeAchatPage> {
                       const SizedBox(height: AppSpacing.md),
                       Text(formatAmount(produit.prix), style: AppTypography.amountXl),
                       Text(
-                        produit.periodicite.plan(l10n, produit.echeances, formatAmount(produit.montantEcheance)),
+                        produit.conditions.acompte > 0
+                            ? l10n.planWithDeposit(formatAmount(produit.conditions.acompte), regulier)
+                            : regulier,
                         style: AppTypography.secondary.copyWith(color: AppColors.indigo),
                       ),
                       const Divider(height: AppSpacing.lg),
                       Text(l10n.purchaseSchedulePreview, style: AppTypography.label),
                       const SizedBox(height: AppSpacing.xs),
-                      for (final (i, date) in apercu.indexed)
+                      for (final (i, e) in apercu.indexed)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 2),
                           child: Row(
                             children: [
-                              Expanded(child: Text(l10n.purchaseInstallmentNumber(i + 1), style: AppTypography.secondary)),
+                              Expanded(
+                                child: Text(
+                                  e.acompte ? l10n.planTermsDeposit : l10n.purchaseInstallmentNumber(e.numero - decalage),
+                                  style: AppTypography.secondary,
+                                ),
+                              ),
                               const SizedBox(width: AppSpacing.sm),
                               Flexible(
                                 child: Text(
-                                  i == 0 ? l10n.purchaseFirstDueOnAcceptance : formatDate(date),
+                                  '${formatAmount(e.montant)} · ${i == 0 ? l10n.purchaseFirstDueOnAcceptance : formatDate(e.date)}',
                                   textAlign: TextAlign.end,
                                   style: AppTypography.secondary.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                                 ),
@@ -144,8 +164,8 @@ class _DemandeAchatPageState extends ConsumerState<DemandeAchatPage> {
                             ],
                           ),
                         ),
-                      if (produit.echeances > 3)
-                        Text(l10n.purchaseMoreInstallments(produit.echeances - 3), style: AppTypography.micro),
+                      if (plan.length > 3)
+                        Text(l10n.purchaseMoreInstallments(plan.length - 3), style: AppTypography.micro),
                     ],
                   ),
                 ),
@@ -183,6 +203,23 @@ class _DemandeAchatPageState extends ConsumerState<DemandeAchatPage> {
                     minLines: 2,
                     decoration: InputDecoration(hintText: l10n.purchaseMessageHint),
                   ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeader(title: l10n.planTermsTitle),
+                AppCard(child: CarteConditions(conditions: produit.conditions)),
+                const SizedBox(height: AppSpacing.xs),
+                CheckboxListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _accepte,
+                  onChanged: (v) => setState(() {
+                    _accepte = v ?? false;
+                    if (_accepte) _erreurConditions = false;
+                  }),
+                  title: Text(l10n.purchaseAcceptTerms, style: AppTypography.body),
+                  subtitle: _erreurConditions
+                      ? Text(l10n.errorTermsRequired, style: AppTypography.secondary.copyWith(color: AppColors.danger))
+                      : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppButton(

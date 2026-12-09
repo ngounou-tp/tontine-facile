@@ -1,11 +1,11 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/feuille_adaptative.dart';
 
 /// Taille maximale d'une preuve compressée, en octets (150 Ko — voir
 /// `Preuve`, stockée encodée en base64 dans Firestore).
@@ -21,6 +21,8 @@ class PreuvePicker extends StatefulWidget {
     required this.onChanged,
     this.value,
     this.obligatoire = false,
+    this.libelle,
+    this.tailleMaxOctets = preuveTailleMaxOctets,
     super.key,
   });
 
@@ -29,6 +31,13 @@ class PreuvePicker extends StatefulWidget {
 
   /// Affiche « Preuve obligatoire » plutôt que « Preuve (optionnelle) ».
   final bool obligatoire;
+
+  /// Titre au-dessus du sélecteur (photo d'un produit, de la remise…), à la
+  /// place de « Preuve (obligatoire/optionnelle) ».
+  final String? libelle;
+
+  /// Taille visée après compression.
+  final int tailleMaxOctets;
 
   @override
   State<PreuvePicker> createState() => _PreuvePickerState();
@@ -61,23 +70,40 @@ class _PreuvePickerState extends State<PreuvePicker> {
   /// Réduit la qualité JPEG par paliers jusqu'à passer sous
   /// [preuveTailleMaxOctets] ; conserve le meilleur résultat obtenu si la
   /// limite reste hors d'atteinte (photo intrinsèquement très détaillée).
+  ///
+  /// Sur Windows et Linux, où la compression n'existe pas, l'image est
+  /// gardée telle quelle si elle tient dans la limite.
   Future<Uint8List> _compresser(Uint8List original) async {
     var meilleur = original;
     for (final qualite in [85, 65, 45, 30, 15]) {
-      final compresse = await FlutterImageCompress.compressWithList(
-        original,
-        quality: qualite,
-        minWidth: 1024,
-        minHeight: 1024,
-      );
+      final Uint8List compresse;
+      try {
+        compresse = await FlutterImageCompress.compressWithList(
+          original,
+          quality: qualite,
+          minWidth: 1024,
+          minHeight: 1024,
+        );
+      } on UnimplementedError {
+        break;
+      } on MissingPluginException {
+        break;
+      }
       if (compresse.lengthInBytes < meilleur.lengthInBytes) meilleur = compresse;
-      if (compresse.lengthInBytes <= preuveTailleMaxOctets) return compresse;
+      if (compresse.lengthInBytes <= widget.tailleMaxOctets) return compresse;
     }
+    if (meilleur.lengthInBytes > widget.tailleMaxOctets * 4) throw StateError('image trop lourde');
     return meilleur;
   }
 
   Future<void> _ouvrirChoix() async {
-    final source = await showModalBottomSheet<ImageSource>(
+    // Ordinateur : pas d'appareil photo, on ouvre directement les fichiers.
+    final picker = ImagePicker();
+    if (!picker.supportsImageSource(ImageSource.camera)) {
+      await _choisir(ImageSource.gallery);
+      return;
+    }
+    final source = await montrerFeuille<ImageSource>(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.cardRadius)),
@@ -109,8 +135,8 @@ class _PreuvePickerState extends State<PreuvePicker> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          widget.obligatoire ? context.l10n.proofRequired : context.l10n.proofOptional,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          widget.libelle ?? (widget.obligatoire ? context.l10n.proofRequired : context.l10n.proofOptional),
+          style: AppTypography.bodyStrong,
         ),
         const SizedBox(height: AppSpacing.xs),
         if (widget.value != null)
@@ -147,11 +173,17 @@ class _PreuvePickerState extends State<PreuvePicker> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.add_a_photo_outlined),
-            label: Text(_enCours ? context.l10n.proofCompressing : context.l10n.proofAdd),
+            label: Text(
+              _enCours
+                  ? context.l10n.proofCompressing
+                  : widget.libelle == null
+                      ? context.l10n.proofAdd
+                      : context.l10n.photoAdd,
+            ),
           ),
         if (_erreur != null) ...[
           const SizedBox(height: AppSpacing.xs),
-          Text(_erreur!, style: const TextStyle(color: AppColors.danger)),
+          Text(_erreur!, style: AppTypography.secondary.copyWith(color: AppColors.danger)),
         ],
       ],
     );

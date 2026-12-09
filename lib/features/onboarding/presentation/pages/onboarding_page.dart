@@ -46,17 +46,17 @@ final _etapes = [
   _Etape(
     titre: (l10n) => l10n.onboarding1Title,
     texte: (l10n) => l10n.onboarding1Text(AppConstants.appName),
-    illustration: const _IllustrationCercle(),
+    illustration: const IllustrationCercle(),
   ),
   _Etape(
     titre: (l10n) => l10n.onboarding2Title,
     texte: (l10n) => l10n.onboarding2Text,
-    illustration: const _IllustrationCollecte(),
+    illustration: const IllustrationCollecte(),
   ),
   _Etape(
     titre: (l10n) => l10n.onboarding3Title,
     texte: (l10n) => l10n.onboarding3Text,
-    illustration: const _IllustrationDeclaration(),
+    illustration: const IllustrationDeclaration(),
   ),
 ];
 
@@ -396,8 +396,8 @@ class _Pastille extends StatelessWidget {
 /// Le cercle des membres : le point safran (celui qui reçoit la cagnotte)
 /// fait le tour du cercle une fois, puis s'arrête — on comprend le principe
 /// de la tontine sans lire. La cagnotte apparaît ensuite.
-class _IllustrationCercle extends StatelessWidget {
-  const _IllustrationCercle();
+class IllustrationCercle extends StatelessWidget {
+  const IllustrationCercle({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -471,8 +471,8 @@ class _IllustrationCercle extends StatelessWidget {
 /// Une collecte en cours, avec les vrais composants de l'app : une carte
 /// posée sur une seconde carte de verre (profondeur), et la notification
 /// d'un paiement qui arrive.
-class _IllustrationCollecte extends StatelessWidget {
-  const _IllustrationCollecte();
+class IllustrationCollecte extends StatelessWidget {
+  const IllustrationCollecte({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -539,8 +539,8 @@ class _IllustrationCollecte extends StatelessWidget {
 }
 
 /// Une déclaration de paiement qui passe de « En attente » à « Validée ».
-class _IllustrationDeclaration extends StatelessWidget {
-  const _IllustrationDeclaration();
+class IllustrationDeclaration extends StatelessWidget {
+  const IllustrationDeclaration({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/layout/disposition.dart';
 import '../../../../shared/widgets/brand_backdrop.dart';
 import '../../../../shared/widgets/fade_slide_in.dart';
 import '../../../../shared/widgets/tontine_logo.dart';
+import '../../../onboarding/presentation/pages/onboarding_page.dart' show IllustrationCollecte;
 
 export '../../../../shared/widgets/brand_backdrop.dart' show BadgeIcone, BoutonVerre;
 
@@ -28,6 +30,11 @@ export '../../../../shared/widgets/brand_backdrop.dart' show BadgeIcone, BoutonV
 /// [pied] (lien secondaire : « Créer un compte », « Se déconnecter »…) est
 /// fixé en bas de la feuille, à portée du pouce ; il s'efface quand le
 /// clavier est ouvert.
+///
+/// **Ordinateur et web** (fenêtre large) : écran partagé, comme Stripe ou
+/// Linear. À gauche la nuit de la marque raconte le produit ; à droite, sur
+/// fond blanc, le formulaire avec son titre, centré à une largeur de
+/// lecture. Pas de feuille qui « monte » : ce geste appartient au téléphone.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     required this.titre,
@@ -63,6 +70,9 @@ class AuthScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.disposition.aPlusieursColonnes) {
+      return _EcranPartage(titre: titre, sousTitre: sousTitre, pied: pied, onRetour: onRetour, badge: badge, child: child);
+    }
     final clavier = MediaQuery.viewInsetsOf(context).bottom > 0;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -106,6 +116,182 @@ class AuthScaffold extends StatelessWidget {
 }
 
 enum _Densite { confortable, compacte, replie }
+
+class _EcranPartage extends StatelessWidget {
+  const _EcranPartage({
+    required this.titre,
+    required this.child,
+    this.sousTitre,
+    this.pied,
+    this.onRetour,
+    this.badge,
+  });
+
+  final String titre;
+  final String? sousTitre;
+  final Widget child;
+  final Widget? pied;
+  final VoidCallback? onRetour;
+  final Widget? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final garanties = [
+      (Icons.phone_iphone_rounded, l10n.landingTrustMomo),
+      (Icons.lock_clock_outlined, l10n.landingTrustEscrow),
+      (Icons.receipt_long_outlined, l10n.landingTrustReceipt),
+    ];
+    final largeur = MediaQuery.sizeOf(context).width;
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: Row(
+        children: [
+          // Récit de la marque : ce qu'on gagne à se connecter.
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: BrandBackdrop(
+                borderRadius: BorderRadius.circular(AppSpacing.sheetRadius),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xxl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const FadeSlideIn(index: 0, child: MarqueSurFondSombre()),
+                      const Spacer(),
+                      FadeSlideIn(
+                        index: 1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Text(
+                            l10n.landingHeroTitle,
+                            style: AppTypography.pageTitle.copyWith(
+                              color: AppColors.surface,
+                              fontSize: largeur >= AppBreakpoints.large ? 44 : 36,
+                              height: 1.1,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -1.3,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      Flexible(
+                        flex: 4,
+                        child: FadeSlideIn(
+                          index: 2,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Transform.rotate(angle: -0.03, child: const IllustrationCollecte()),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                      FadeSlideIn(
+                        index: 3,
+                        child: Wrap(
+                          spacing: AppSpacing.lg,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            for (final (icone, texte) in garanties)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(icone, size: 18, color: AppColors.accent),
+                                  const SizedBox(width: AppSpacing.xs),
+                                  Text(texte, style: AppTypography.secondary.copyWith(color: AppColors.onInkMuted)),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // Le formulaire, sur blanc, à une largeur de lecture.
+          SizedBox(
+            width: largeur >= AppBreakpoints.large ? 640 : 560,
+            child: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (onRetour != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          onPressed: onRetour,
+                          tooltip: l10n.commonBack,
+                          icon: const Icon(Icons.arrow_back_rounded),
+                          style: IconButton.styleFrom(
+                            foregroundColor: AppColors.ink,
+                            side: const BorderSide(color: AppColors.line),
+                            fixedSize: const Size(44, 44),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        key: AuthScaffold.cleContenu,
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl, vertical: AppSpacing.xl),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (badge != null) ...[
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(20)),
+                                    child: badge,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.lg),
+                              ],
+                              FadeSlideIn(
+                                index: 1,
+                                child: Semantics(header: true, child: Text(titre, style: AppTypography.pageTitle)),
+                              ),
+                              if (sousTitre != null) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                FadeSlideIn(
+                                  index: 2,
+                                  child: Text(sousTitre!, style: AppTypography.body.copyWith(color: AppColors.slate)),
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.xl),
+                              FadeSlideIn(index: 3, child: child),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (pied != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: Center(child: FadeSlideIn(index: 5, child: pied!)),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _Feuille extends StatelessWidget {
   const _Feuille({required this.compacte, required this.clavier, required this.child, this.pied});

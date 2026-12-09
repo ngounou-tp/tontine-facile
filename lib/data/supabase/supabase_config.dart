@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Paramètres de connexion au projet Supabase, fournis au build. Deux
 /// environnements en ligne, deux projets distincts — les données de test ne
 /// se mélangent jamais à celles des utilisateurs :
@@ -20,8 +22,15 @@ abstract final class SupabaseConfig {
   static bool get estProduction => environnement == 'prod';
 
   /// Lien de retour après confirmation d'email ou connexion externe
-  /// (déclaré dans `supabase/config.toml`, Android et iOS).
-  static const redirectUrl = 'djanguibook://login-callback';
+  /// (déclaré dans `supabase/config.toml`) : le lien profond de l'app sur
+  /// Android et iOS, l'adresse du site sur le web.
+  static String get redirectUrl => kIsWeb ? '${Uri.base.origin}/' : 'djanguibook://login-callback';
+
+  /// Adresse publique de la version web (liens de paiement partagés aux
+  /// clients sans l'application). Sur le web : le site lui-même.
+  static const _webUrlConfiguree = String.fromEnvironment('APP_WEB_URL', defaultValue: 'https://djanguibook.vercel.app');
+
+  static String get webUrl => kIsWeb ? Uri.base.origin : _webUrlConfiguree;
 
   static bool get estConfigure => url.isNotEmpty && anonKey.isNotEmpty;
 }

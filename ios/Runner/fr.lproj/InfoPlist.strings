@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "DjanguiBook";
-"NSCameraUsageDescription" = "DjanguiBook utilise l'appareil photo pour photographier vos reçus de paiement.";
-"NSPhotoLibraryUsageDescription" = "DjanguiBook a besoin d'accéder à vos photos pour joindre un reçu de paiement.";
+"NSCameraUsageDescription" = "DjanguiBook utilise l'appareil photo pour photographier vos reçus de paiement, vos produits et les remises en main propre.";
+"NSPhotoLibraryUsageDescription" = "DjanguiBook a besoin d'accéder à vos photos pour joindre un reçu de paiement ou la photo d'un produit.";

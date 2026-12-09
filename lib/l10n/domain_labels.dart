@@ -150,3 +150,34 @@ extension PeriodiciteAchatLabel on PeriodiciteAchat {
         PeriodiciteAchat.mensuelle => l10n.periodicityMonthly,
       };
 }
+
+extension ModePaiementLabel on ModePaiement {
+  String label(AppLocalizations l10n) => switch (this) {
+        ModePaiement.application => l10n.paymentModeApp,
+        ModePaiement.horsApplication => l10n.paymentModeOffApp,
+        ModePaiement.especes => l10n.paymentModeCash,
+      };
+}
+
+extension PolitiqueAnnulationLabel on PolitiqueAnnulation {
+  String label(AppLocalizations l10n) => switch (this) {
+        PolitiqueAnnulation.remboursementIntegral => l10n.policyFullRefund,
+        PolitiqueAnnulation.remboursementMoinsFrais => l10n.policyRefundMinusFee,
+        PolitiqueAnnulation.avoir => l10n.policyCredit,
+      };
+
+  /// Ce qui arrive à l'argent payé, en une phrase.
+  String description(AppLocalizations l10n, int pourcentage) => switch (this) {
+        PolitiqueAnnulation.remboursementIntegral => l10n.policyFullRefundText,
+        PolitiqueAnnulation.remboursementMoinsFrais => l10n.policyRefundMinusFeeText(pourcentage),
+        PolitiqueAnnulation.avoir => l10n.policyCreditText,
+      };
+}
+
+extension StatutPenaliteLabel on StatutPenalite {
+  String label(AppLocalizations l10n) => switch (this) {
+        StatutPenalite.due => l10n.feeStatusDue,
+        StatutPenalite.contestee => l10n.feeStatusContested,
+        StatutPenalite.annulee => l10n.feeStatusWaived,
+      };
+}

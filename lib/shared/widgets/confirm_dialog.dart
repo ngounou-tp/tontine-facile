@@ -1,12 +1,21 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import 'aurora.dart';
 import '../../l10n/l10n.dart';
 
+/// Vrai sur iPhone, iPad et Mac : boîtes de dialogue et commutateurs
+/// prennent alors l'apparence du système.
+bool styleApple(BuildContext context) => switch (Theme.of(context).platform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    };
+
 /// Demande confirmation avant une action lourde de conséquences. Le bouton
 /// de confirmation reprend le verbe de l'action (« Désactiver », pas
-/// « OK ») : on sait ce qu'on accepte sans relire la question.
+/// « OK ») : on sait ce qu'on accepte sans relire la question. Sur iOS et
+/// macOS, c'est l'alerte du système.
 Future<bool> confirmer(
   BuildContext context, {
   required String titre,
@@ -14,6 +23,28 @@ Future<bool> confirmer(
   required String libelleConfirmation,
   bool destructif = false,
 }) async {
+  if (styleApple(context)) {
+    final resultat = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: Text(titre),
+        content: Text(message),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(dialogContext.l10n.commonCancel),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: !destructif,
+            isDestructiveAction: destructif,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(libelleConfirmation),
+          ),
+        ],
+      ),
+    );
+    return resultat ?? false;
+  }
   final resultat = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(

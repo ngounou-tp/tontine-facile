@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../layout/disposition.dart';
 
 /// Carte standard de l'app. Quand elle est cliquable, elle se tasse
 /// légèrement sous le doigt : le retour tactile confirme l'appui avant même
 /// la navigation. Le tassement passe par `onHighlightChanged` (et non un
 /// simple appui du pointeur) pour ne pas se déclencher quand le doigt fait
 /// défiler la liste.
+///
+/// À la souris (web, ordinateur), une carte cliquable se soulève d'un cran
+/// au survol (ombre plus diffuse, filet indigo très léger) : on sait ce qui
+/// réagit avant de cliquer. Au doigt, rien de tel : l'appui suffit.
 class AppCard extends StatefulWidget {
   const AppCard({
     required this.child,
@@ -31,6 +36,7 @@ class AppCard extends StatefulWidget {
 
 class _AppCardState extends State<AppCard> {
   var _enfonce = false;
+  var _survol = false;
 
   @override
   Widget build(BuildContext context) {
@@ -42,8 +48,9 @@ class _AppCardState extends State<AppCard> {
             side: BorderSide(color: widget.borderColor!, width: widget.borderWidth),
           );
     final contenu = Padding(padding: widget.padding, child: widget.child);
+    final souleve = _survol && widget.onTap != null && pointeurPrecis;
 
-    return AnimatedScale(
+    final carte = AnimatedScale(
       scale: _enfonce && !reduireAnimations ? 0.985 : 1,
       duration: AppMotion.press,
       curve: AppMotion.easeOut,
@@ -56,9 +63,21 @@ class _AppCardState extends State<AppCard> {
             : InkWell(
                 onTap: widget.onTap,
                 onHighlightChanged: (valeur) => setState(() => _enfonce = valeur),
+                onHover: pointeurPrecis ? (valeur) => setState(() => _survol = valeur) : null,
                 child: contenu,
               ),
       ),
+    );
+    if (!pointeurPrecis || widget.onTap == null) return carte;
+    return AnimatedContainer(
+      duration: AppMotion.fast,
+      curve: AppMotion.easeOut,
+      transform: Matrix4.translationValues(0, souleve && !reduireAnimations ? -2 : 0, 0),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        boxShadow: souleve ? AppShadows.hover : const [],
+      ),
+      child: carte,
     );
   }
 }

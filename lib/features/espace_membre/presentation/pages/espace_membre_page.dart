@@ -10,8 +10,8 @@ import '../../../../domain/entities/tontine.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../shared/state/flash_message.dart';
+import '../../../../shared/layout/disposition.dart';
 import '../../../../shared/widgets/app_card.dart';
-import '../../../../shared/widgets/app_navigation.dart';
 import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -27,15 +27,18 @@ import '../widgets/mes_noms_list.dart';
 import '../widgets/situation_membre_card.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/aurora.dart';
+import '../../../notifications/presentation/widgets/bouton_notifications.dart';
+import '../../../caisse_tontine/presentation/pages/cagnotte_page.dart' show EntreeCagnotte;
 
 /// Espace du membre (non-administratrice) : sa situation vis-à-vis de la
 /// tontine, ses noms et leur statut pour le tour en cours, historique de
 /// ses cotisations, et l'action « J'ai payé » quand elle est possible.
 ///
-/// N'utilise pas [AppScaffold] (mise en page différente, sans onglet actif),
-/// mais affiche la même barre de navigation : un membre peut aussi consulter
-/// Accueil, Membres, Échéancier, Réglages et Déclarations en lecture seule
-/// (voir `isAdminProvider` et `AppRouter.redirect`).
+/// La navigation (barre flottante, rail ou barre latérale) vient de la
+/// coque adaptative : un membre consulte aussi Accueil, Membres,
+/// Échéancier, Réglages et Déclarations en lecture seule (voir
+/// `isAdminProvider` et `AppRouter.redirect`). Sur grand écran, la
+/// situation et l'action du tour à gauche, le relevé à droite.
 class EspaceMembrePage extends ConsumerWidget {
   const EspaceMembrePage({super.key});
 
@@ -56,12 +59,17 @@ class EspaceMembrePage extends ConsumerWidget {
     FlashMessageListener.attach(ref, context);
     final tontineAsync = ref.watch(tontineProvider);
     final membre = ref.watch(membreCourantProvider);
+    // Barre latérale visible : changer de groupe et se déconnecter y sont
+    // déjà, l'en-tête ne les répète pas.
+    final lateral = context.disposition.aNavigationLaterale;
 
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: const AuroraEnTete(),
         title: Text(tontineAsync.value?.nom ?? context.l10n.memberSpaceTitle),
         actions: [
+          if (!lateral) ...[
+          const BoutonNotifications(),
           IconButton(
             onPressed: () => context.go(AppRouter.groupesPath),
             tooltip: context.l10n.groupsSwitch,
@@ -72,12 +80,9 @@ class EspaceMembrePage extends ConsumerWidget {
             tooltip: context.l10n.commonSignOut,
             icon: const Icon(Icons.logout),
           ),
+          ],
           const SizedBox(width: AppSpacing.xs),
         ],
-      ),
-      bottomNavigationBar: AppNavigation(
-        selectedIndex: 0,
-        onSelected: (index) => AppNavigation.go(context, index),
       ),
       body: tontineAsync.when(
         loading: () => const LoadingView(),
@@ -116,86 +121,98 @@ class _Contenu extends ConsumerWidget {
       }
     }
 
+    final situation = <Widget>[
+      SituationMembreCard(
+        nomTontine: tontine.nom,
+        nombreDeNoms: mesNoms.length,
+        prochainTour: prochainTour,
+        prochainNom: prochainNom,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      const EntreeCagnotte(),
+      const SizedBox(height: AppSpacing.xl),
+      if (tours.isEmpty)
+        EmptyState(
+          compact: true,
+          icon: Icons.event_note_outlined,
+          message: context.l10n.memberSpaceScheduleNotGenerated,
+        )
+      else if (tourActuel == null)
+        EmptyState(
+          compact: true,
+          icon: Icons.celebration_outlined,
+          message: context.l10n.memberSpaceAllTurnsPaid,
+        )
+      else ...[
+        SectionHeader(title: context.l10n.memberSpaceToPayThisTurn),
+        MesNomsList(
+          situations: situations,
+          onDeclarer: (situation) =>
+              context.go('${AppRouter.espaceMembrePath}/declarer/${situation.nom.id}'),
+          onPayer: (situation) => context.push(AppRouter.cotiserPath(situation.nom.id)),
+        ),
+      ],
+    ];
+
+    final releve = <Widget>[
+      if (mesDeclarations.isNotEmpty) ...[
+        SectionHeader(title: context.l10n.memberSpaceMyDeclarations),
+        // Une seule carte, des lignes séparées : une liste de reçus se
+        // parcourt d'un trait, comme un relevé bancaire.
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (var i = 0; i < mesDeclarations.length; i++) ...[
+                if (i > 0) const Divider(indent: AppSpacing.md, endIndent: AppSpacing.md),
+                _LigneReleve(
+                  icone: Icons.receipt_long_outlined,
+                  titre: formatAmount(mesDeclarations[i].montantDeclare),
+                  sousTitre: mesDeclarations[i].motifContestation ??
+                      context.l10n.memberSpaceDeclaredOn(formatDate(mesDeclarations[i].datePaiement)),
+                  trailing: switch (mesDeclarations[i].statut.name) {
+                    'enAttente' => AppPill(label: context.l10n.declStatusPending, tone: AppTone.warning),
+                    'validee' => AppPill(label: context.l10n.declStatusApproved, tone: AppTone.success),
+                    _ => AppPill(label: context.l10n.declStatusDisputed, tone: AppTone.danger),
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+      ],
+      if (mesCotisations.isNotEmpty) ...[
+        SectionHeader(title: context.l10n.memberSpaceContributionHistory),
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (var i = 0; i < mesCotisations.length; i++) ...[
+                if (i > 0) const Divider(indent: AppSpacing.md, endIndent: AppSpacing.md),
+                _LigneReleve(
+                  icone: Icons.check_circle_outline,
+                  couleurIcone: AppColors.success,
+                  titre: formatAmount(mesCotisations[i].montantVerse),
+                  sousTitre: context.l10n.declPaidOn(formatDate(mesCotisations[i].datePaiement)),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ];
+
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xl),
+      child: ListeAdaptative(
+        haut: AppSpacing.sm,
         children: [
           Text(context.l10n.homeHelloName(membre.nomComplet.split(' ').first), style: AppTypography.screenTitle),
           const SizedBox(height: AppSpacing.lg),
-          SituationMembreCard(
-            nomTontine: tontine.nom,
-            nombreDeNoms: mesNoms.length,
-            prochainTour: prochainTour,
-            prochainNom: prochainNom,
+          DeuxColonnes(
+            principal: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: situation),
+            lateral: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: releve),
           ),
-          const SizedBox(height: AppSpacing.xl),
-          if (tours.isEmpty)
-            EmptyState(
-              compact: true,
-              icon: Icons.event_note_outlined,
-              message: context.l10n.memberSpaceScheduleNotGenerated,
-            )
-          else if (tourActuel == null)
-            EmptyState(
-              compact: true,
-              icon: Icons.celebration_outlined,
-              message: context.l10n.memberSpaceAllTurnsPaid,
-            )
-          else ...[
-            SectionHeader(title: context.l10n.memberSpaceToPayThisTurn),
-            MesNomsList(
-              situations: situations,
-              onDeclarer: (situation) =>
-                  context.go('${AppRouter.espaceMembrePath}/declarer/${situation.nom.id}'),
-            ),
-          ],
-          if (mesDeclarations.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xl),
-            SectionHeader(title: context.l10n.memberSpaceMyDeclarations),
-            // Une seule carte, des lignes séparées : une liste de reçus se
-            // parcourt d'un trait, comme un relevé bancaire.
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  for (var i = 0; i < mesDeclarations.length; i++) ...[
-                    if (i > 0) const Divider(indent: AppSpacing.md, endIndent: AppSpacing.md),
-                    _LigneReleve(
-                      icone: Icons.receipt_long_outlined,
-                      titre: formatAmount(mesDeclarations[i].montantDeclare),
-                      sousTitre: mesDeclarations[i].motifContestation ??
-                          context.l10n.memberSpaceDeclaredOn(formatDate(mesDeclarations[i].datePaiement)),
-                      trailing: switch (mesDeclarations[i].statut.name) {
-                        'enAttente' => AppPill(label: context.l10n.declStatusPending, tone: AppTone.warning),
-                        'validee' => AppPill(label: context.l10n.declStatusApproved, tone: AppTone.success),
-                        _ => AppPill(label: context.l10n.declStatusDisputed, tone: AppTone.danger),
-                      },
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-          if (mesCotisations.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xl),
-            SectionHeader(title: context.l10n.memberSpaceContributionHistory),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  for (var i = 0; i < mesCotisations.length; i++) ...[
-                    if (i > 0) const Divider(indent: AppSpacing.md, endIndent: AppSpacing.md),
-                    _LigneReleve(
-                      icone: Icons.check_circle_outline,
-                      couleurIcone: AppColors.success,
-                      titre: formatAmount(mesCotisations[i].montantVerse),
-                      sousTitre: context.l10n.declPaidOn(formatDate(mesCotisations[i].datePaiement)),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
         ],
       ),
     );

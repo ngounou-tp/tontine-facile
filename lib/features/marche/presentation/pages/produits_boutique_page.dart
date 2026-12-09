@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../shared/layout/disposition.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../l10n/domain_labels.dart';
@@ -33,7 +34,11 @@ class ProduitsBoutiquePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: const AuroraEnTete(),
-        leading: IconButton(
+        // Barre latérale ou rail : la section y est déjà, pas de retour.
+        automaticallyImplyLeading: !context.disposition.aNavigationLaterale,
+        leading: context.disposition.aNavigationLaterale
+            ? null
+            : IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: l10n.commonBack,
           onPressed: () => context.canPop() ? context.pop() : context.go(AppRouter.boutiquePath),
@@ -63,12 +68,17 @@ class ProduitsBoutiquePage extends ConsumerWidget {
                 if (a.actif != b.actif) return a.actif ? -1 : 1;
                 return a.nom.toLowerCase().compareTo(b.nom.toLowerCase());
               });
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
+            return ListeAdaptative(
+              bas: 96,
               children: [
                 Text(l10n.shopProductsHint, style: AppTypography.secondary),
                 const SizedBox(height: AppSpacing.md),
-                for (final (i, produit) in tries.indexed) ...[
+                GrilleAdaptative(
+                  largeurMinCase: 320,
+                  maxColonnes: 3,
+                  espacement: AppSpacing.sm,
+                  children: [
+                for (final (i, produit) in tries.indexed)
                   FadeSlideIn(
                     index: i,
                     child: AppCard(
@@ -78,7 +88,7 @@ class ProduitsBoutiquePage extends ConsumerWidget {
                         child: Row(
                           children: [
                             if (categorie != null) ...[
-                              VisuelProduit(graine: produit.nom, categorie: categorie, taille: 48),
+                              PhotoProduit(chemin: produit.cheminPhoto, graine: produit.nom, categorie: categorie, taille: 48),
                               const SizedBox(width: AppSpacing.sm),
                             ],
                             Expanded(
@@ -103,8 +113,8 @@ class ProduitsBoutiquePage extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
+                  ],
+                ),
               ],
             );
           },

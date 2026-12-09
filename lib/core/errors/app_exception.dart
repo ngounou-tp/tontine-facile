@@ -151,7 +151,8 @@ final class ActionNonAutoriseeException extends AppException {
   const ActionNonAutoriseeException([super.details]);
 
   @override
-  String get message => L10n.current.errorForbidden;
+  String get message =>
+      details == 'second_approval_required' ? L10n.current.errorSecondApprovalRequired : L10n.current.errorForbidden;
 }
 
 /// Suppression de compte refusée : le compte est le seul propriétaire d'un
@@ -203,6 +204,21 @@ final class DonneesInvalidesException extends AppException {
         'release_not_yet_allowed' => L10n.current.errorReleaseNotYetAllowed,
         'too_many_open_orders' => L10n.current.errorTooManyOpenOrders,
         'product_has_orders' => L10n.current.errorProductHasOrders,
+        'terms_required' => L10n.current.errorTermsRequired,
+        'abandon_not_allowed' => L10n.current.errorAbandonNotAllowed,
+        'payment_pending' => L10n.current.errorPaymentPending,
+        'fee_not_due' || 'fee_not_found' => L10n.current.errorFeeNotDue,
+        'invalid_plan' => L10n.current.errorInvalidPlan,
+        'reschedule_not_found' || 'reschedule_not_pending' => L10n.current.errorRescheduleNotPending,
+        'turn_closed' || 'turn_not_found' => L10n.current.errorTurnClosed,
+        'pot_empty' => L10n.current.errorPotEmpty,
+        'payout_pending' => L10n.current.errorPayoutPending,
+        'payout_not_found' || 'payout_not_pending' => L10n.current.errorPayoutNotPending,
+        'payout_account_changed' => L10n.current.errorPayoutAccountChanged,
+        'turn_without_beneficiary' => L10n.current.errorTurnWithoutBeneficiary,
+        'provider_unavailable' || 'provider_misconfigured' => L10n.current.errorProviderUnavailable,
+        'payout_failed' || 'refund_failed' => L10n.current.errorPayoutFailed,
+        'invalid_request' => L10n.current.errorInvalidRequest,
         _ => L10n.current.errorGeneric,
       };
 }

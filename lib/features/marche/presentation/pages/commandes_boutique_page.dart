@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../shared/layout/disposition.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
@@ -33,7 +34,11 @@ class CommandesBoutiquePage extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           flexibleSpace: const AuroraEnTete(),
-          leading: IconButton(
+          // Barre latérale ou rail : la section y est déjà, pas de retour.
+          automaticallyImplyLeading: !context.disposition.aNavigationLaterale,
+          leading: context.disposition.aNavigationLaterale
+              ? null
+              : IconButton(
             icon: const Icon(Icons.arrow_back),
             tooltip: l10n.commonBack,
             onPressed: () => context.canPop() ? context.pop() : context.go(AppRouter.boutiquePath),
@@ -50,6 +55,11 @@ class CommandesBoutiquePage extends ConsumerWidget {
               Tab(text: l10n.shopOrdersClosed),
             ],
           ),
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => context.push(AppRouter.nouvelleVentePath),
+          icon: const Icon(Icons.add_shopping_cart_rounded),
+          label: Text(l10n.saleNew),
         ),
         body: SafeArea(
           child: commandesAsync.when(
@@ -144,7 +154,7 @@ class _CarteCommande extends StatelessWidget {
           ),
           if (commande.statut != StatutCommande.enAttente && commande.statut != StatutCommande.refusee) ...[
             const SizedBox(height: AppSpacing.sm),
-            ProgressionAchat(commande: commande),
+            ProgressionAchat.de(commande),
           ],
           if (raison != null) ...[
             const SizedBox(height: AppSpacing.xs),

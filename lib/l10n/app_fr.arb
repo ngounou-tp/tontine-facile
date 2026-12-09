@@ -1687,5 +1687,755 @@
   "errorRefundIncomplete": "Un remboursement n’a pas abouti. L’annulation est suspendue ; réessayez dans un instant.",
   "errorReleaseNotYetAllowed": "Le paiement ne peut pas encore être débloqué.",
   "errorTooManyOpenOrders": "Vous avez trop d’achats en cours. Terminez-en un avant d’en commencer un autre.",
-  "errorProductHasOrders": "Ce produit a déjà été commandé : retirez-le de la vente plutôt que de le supprimer."
+  "errorProductHasOrders": "Ce produit a déjà été commandé : retirez-le de la vente plutôt que de le supprimer.",
+  "errorSecondApprovalRequired": "Un second membre du bureau, ou le bénéficiaire, doit valider ce versement.",
+  "errorTermsRequired": "Acceptez les conditions du plan pour continuer.",
+  "errorAbandonNotAllowed": "L’abandon n’est possible qu’après 3 échéances impayées.",
+  "errorPaymentPending": "Un paiement est encore en cours de validation. Réessayez dans quelques minutes.",
+  "errorFeeNotDue": "Cette pénalité a déjà été traitée.",
+  "errorInvalidPlan": "Ce plan n’est pas valable : au moins 500 FCFA par échéance, entre 1 et 52 échéances.",
+  "errorRescheduleNotPending": "Cette proposition n’est plus en attente.",
+  "errorTurnClosed": "Ce tour est déjà clos.",
+  "errorPotEmpty": "La cagnotte de ce tour est vide : aucune cotisation payée dans l’application.",
+  "errorPayoutPending": "Un versement est en attente sur votre numéro : vous pourrez le changer après.",
+  "errorPayoutNotPending": "Ce versement n’est plus en attente.",
+  "errorPayoutAccountChanged": "Le numéro du bénéficiaire a changé depuis la préparation. Annulez et préparez à nouveau le versement.",
+  "errorTurnWithoutBeneficiary": "Ce tour n’a pas de bénéficiaire.",
+  "errorProviderUnavailable": "Le service Mobile Money ne répond pas. Réessayez dans un instant.",
+  "errorPayoutFailed": "L’envoi de l’argent a échoué. Rien n’a été débité ; réessayez.",
+  "errorInvalidRequest": "Demande invalide. Rechargez la page et réessayez.",
+  "paymentModeCash": "Espèces",
+  "receiptNumber": "Reçu n° {numero}",
+  "@receiptNumber": {
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptShare": "Partager le reçu",
+  "photoAdd": "Ajouter une photo",
+  "planTermsTitle": "Conditions du plan",
+  "planTermsDeposit": "Acompte",
+  "planTermsDepositText": "{montant} à payer d’abord, à la première date du plan.",
+  "@planTermsDepositText": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "planTermsLateFee": "Retard",
+  "planTermsLateFeeValue": "{montant} de pénalité par échéance payée plus de {jours} jours après sa date.",
+  "@planTermsLateFeeValue": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      },
+      "jours": {
+        "type": "int"
+      }
+    }
+  },
+  "planTermsNoLateFee": "Aucune pénalité de retard.",
+  "planTermsCancellation": "En cas d’abandon",
+  "planTermsAcceptedOn": "Conditions acceptées le {date}",
+  "@planTermsAcceptedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "policyFullRefund": "Remboursement intégral",
+  "policyRefundMinusFee": "Remboursement moins des frais",
+  "policyCredit": "Avoir chez la boutique",
+  "policyFullRefundText": "Tout ce qui a été payé est rendu.",
+  "policyRefundMinusFeeText": "Ce qui a été payé est rendu, moins {pourcentage} % de frais gardés par la boutique.",
+  "@policyRefundMinusFeeText": {
+    "placeholders": {
+      "pourcentage": {
+        "type": "int"
+      }
+    }
+  },
+  "policyCreditText": "Rien n’est rendu en argent : le montant payé devient un avoir chez la boutique.",
+  "feeStatusDue": "Due",
+  "feeStatusContested": "Contestée",
+  "feeStatusWaived": "Levée",
+  "feeInstallment": "Retard sur l’échéance {numero}",
+  "@feeInstallment": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "feeClientReason": "Client : {motif}",
+  "@feeClientReason": {
+    "placeholders": {
+      "motif": {
+        "type": "String"
+      }
+    }
+  },
+  "feeShopAnswer": "Boutique : {reponse}",
+  "@feeShopAnswer": {
+    "placeholders": {
+      "reponse": {
+        "type": "String"
+      }
+    }
+  },
+  "shopProductPhoto": "Photo (facultatif)",
+  "shopProductInstallmentTooSmall": "L’acompte doit laisser au moins {montant} par échéance.",
+  "@shopProductInstallmentTooSmall": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "planWithDeposit": "{acompte} d’acompte, puis {plan}",
+  "@planWithDeposit": {
+    "placeholders": {
+      "acompte": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "shopProductTermsHint": "Le client les voit et les accepte avant d’acheter. Elles s’appliquent ensuite à sa commande, même si vous les changez.",
+  "shopProductDeposit": "Acompte (facultatif)",
+  "shopProductDepositHint": "Payé d’abord ; le reste est réparti sur les échéances.",
+  "shopProductLateFee": "Pénalité de retard (facultatif)",
+  "shopProductLateFeeHint": "Par échéance en retard. Le client peut la contester.",
+  "shopProductGraceDays": "Délai de grâce",
+  "shopProductCancellationFee": "Frais gardés",
+  "purchaseAcceptTerms": "J’ai lu et j’accepte ces conditions et le plan de paiement.",
+  "docShop": "Boutique",
+  "docCustomer": "Client",
+  "docProduct": "Produit",
+  "docAmount": "Montant",
+  "docDate": "Date",
+  "docMode": "Mode de paiement",
+  "docReference": "Référence",
+  "docNote": "Note",
+  "docTotalPaid": "Payé à ce jour",
+  "docReceipt": "Reçu de paiement",
+  "docReceiptShort": "Reçu",
+  "docPrice": "Prix",
+  "docLateFees": "Pénalités de retard",
+  "docTermsAccepted": "Conditions acceptées le",
+  "docStatus": "Statut",
+  "docRemaining": "Reste à payer",
+  "docAttestation": "Attestation de paiement",
+  "docAttestationText": "{client} a payé {montant} pour « {produit} ».",
+  "@docAttestationText": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "montant": {
+        "type": "String"
+      },
+      "produit": {
+        "type": "String"
+      }
+    }
+  },
+  "docMonthlyStatement": "Relevé de {mois}",
+  "@docMonthlyStatement": {
+    "placeholders": {
+      "mois": {
+        "type": "String"
+      }
+    }
+  },
+  "docCollectedApp": "Encaissé dans l’application",
+  "docCollectedDeclared": "Payé directement (preuve confirmée)",
+  "docCollectedCash": "Espèces enregistrées",
+  "docTotal": "Total encaissé",
+  "docStillInEscrow": "Dont encore en séquestre",
+  "docRefunded": "Remboursé aux clients",
+  "docPaymentsCount": "Nombre de paiements",
+  "docFingerprint": "Empreinte SHA-256 du contenu",
+  "docFingerprintHelp": "Recalculée depuis DjanguiBook, elle prouve que ce document n’a pas été modifié.",
+  "docShare": "Partager le PDF",
+  "docAttestationButton": "Attestation de paiement (PDF)",
+  "docError": "Le document n’a pas pu être créé. Réessayez.",
+  "rescheduleAccepted": "Nouveau plan accepté.",
+  "rescheduleRefused": "Proposition refusée : le plan actuel continue.",
+  "rescheduleProposedTitle": "La boutique propose un nouveau plan",
+  "rescheduleProposedText": "Il reste {reste} à payer : {plan}, à partir du {date}.",
+  "@rescheduleProposedText": {
+    "placeholders": {
+      "reste": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rescheduleAccept": "Accepter",
+  "rescheduleRefuse": "Refuser",
+  "feesSection": "Pénalités de retard",
+  "feeContest": "Contester",
+  "feeContestTitle": "Contester la pénalité ?",
+  "feeContestHint": "Expliquez pourquoi (paiement fait à temps, accord avec la boutique…)",
+  "feeContested": "Contestation envoyée à la boutique.",
+  "purchaseProviderPending": "{montant} en cours de validation sur votre téléphone",
+  "@purchaseProviderPending": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseProviderPendingHint": "Un paiement attend votre validation Mobile Money. Il apparaîtra dès qu’il sera confirmé.",
+  "purchaseFeesIncluded": "Dont {montant} de pénalités",
+  "@purchaseFeesIncluded": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "saleAcceptTitle": "Accepter cet achat ?",
+  "saleAcceptMessage": "Vous acceptez le plan et les conditions de {boutique}. Vous pourrez ensuite payer vos échéances ici.",
+  "@saleAcceptMessage": {
+    "placeholders": {
+      "boutique": {
+        "type": "String"
+      }
+    }
+  },
+  "saleAccept": "Accepter l’achat",
+  "saleAccepted": "Achat accepté. Votre plan de paiement commence aujourd’hui.",
+  "saleDecline": "Refuser",
+  "saleProposedTitle": "{boutique} vous propose cet achat à crédit",
+  "@saleProposedTitle": {
+    "placeholders": {
+      "boutique": {
+        "type": "String"
+      }
+    }
+  },
+  "saleProposedMessage": "Lisez le plan et les conditions, puis acceptez pour commencer à payer.",
+  "abandonTitle": "Abandonner l’achat ?",
+  "abandonHint": "Dites pourquoi à la boutique",
+  "abandonConfirm": "Abandonner",
+  "abandonDone": "Achat abandonné. Les conditions acceptées ont été appliquées.",
+  "abandonButton": "Abandonner l’achat",
+  "abandonedTitle": "Achat abandonné",
+  "abandonPreviewIntro": "Selon les conditions acceptées :",
+  "abandonRefundApp": "{montant} vous est rendu sur votre numéro Mobile Money.",
+  "@abandonRefundApp": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "abandonShopRefundApp": "{montant} est rendu au client sur son numéro.",
+  "@abandonShopRefundApp": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "abandonFeeKept": "{montant} de frais vont à la boutique.",
+  "@abandonFeeKept": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "abandonRefundByShop": "{montant}, payé directement, doit vous être rendu par la boutique.",
+  "@abandonRefundByShop": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "abandonShopMustRefund": "Vous devez rendre {montant} (payé directement) au client.",
+  "@abandonShopMustRefund": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "abandonCredit": "{montant} devient un avoir chez la boutique.",
+  "@abandonCredit": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "abandonNothingPaid": "Rien n’a encore été payé : l’achat est simplement arrêté.",
+  "handoverViewPhoto": "Voir la photo de la remise",
+  "disputeShopAnswer": "Réponse de la boutique : {reponse}",
+  "@disputeShopAnswer": {
+    "placeholders": {
+      "reponse": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentApproveOnPhone": "Validez le paiement de {montant} sur votre téléphone : il apparaîtra dès sa confirmation.",
+  "@paymentApproveOnPhone": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "payChipNext": "Échéance · {montant}",
+  "@payChipNext": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "payChipPayOff": "Tout solder · {montant}",
+  "@payChipPayOff": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptSendWhatsapp": "Envoyer par WhatsApp",
+  "receiptWhatsappText": "Reçu n° {numero} — {boutique}\nMontant reçu : {montant}, le {date}\nAchat : {produit}\nPayé à ce jour : {paye} sur {du}\nMerci !",
+  "@receiptWhatsappText": {
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      },
+      "boutique": {
+        "type": "String"
+      },
+      "montant": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "produit": {
+        "type": "String"
+      },
+      "paye": {
+        "type": "String"
+      },
+      "du": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsappUnavailable": "WhatsApp n’a pas pu s’ouvrir sur cet appareil.",
+  "saleLinkWhatsappText": "Bonjour, {boutique} vous propose « {produit} » à crédit. Voyez le plan et acceptez-le ici : {url}",
+  "@saleLinkWhatsappText": {
+    "placeholders": {
+      "boutique": {
+        "type": "String"
+      },
+      "produit": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "payLinkWhatsappText": "Bonjour, pour « {produit} » il reste {reste} à payer. Payez par Mobile Money ici : {url}",
+  "@payLinkWhatsappText": {
+    "placeholders": {
+      "produit": {
+        "type": "String"
+      },
+      "reste": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "saleLinkCopied": "Lien copié : collez-le dans un message au client.",
+  "saleCreatedOn": "Vente créée le {date}",
+  "@saleCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "saleWithdrawTitle": "Retirer cette vente ?",
+  "saleWithdrawMessage": "{client} ne pourra plus l’accepter.",
+  "@saleWithdrawMessage": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "saleWithdraw": "Retirer la vente",
+  "saleWithdrawn": "Vente retirée.",
+  "saleWaitingTitle": "En attente de l’accord de {client}",
+  "@saleWaitingTitle": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "saleWaitingMessage": "Envoyez-lui le lien : il voit le plan et les conditions, les accepte, puis paie ses échéances — avec ou sans l’application.",
+  "saleSendLink": "Envoyer le lien par WhatsApp",
+  "disputeAnswerTitle": "Répondre au client",
+  "disputeAnswerHint": "Ce que vous proposez pour régler le problème",
+  "disputeAnswer": "Répondre",
+  "disputeAnswerAgain": "Compléter la réponse",
+  "disputeAnswered": "Réponse envoyée au client.",
+  "disputeYourAnswer": "Votre réponse : {reponse}",
+  "@disputeYourAnswer": {
+    "placeholders": {
+      "reponse": {
+        "type": "String"
+      }
+    }
+  },
+  "cashRecorded": "{montant} en espèces enregistré.",
+  "@cashRecorded": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "rescheduleSent": "Nouveau plan proposé au client.",
+  "shopAbandonTitle": "Constater l’abandon ?",
+  "shopAbandonHint": "Ce qui s’est passé (relances, échanges…)",
+  "shopAbandonConfirm": "Constater l’abandon",
+  "shopAbandonDone": "Abandon enregistré. Les conditions acceptées ont été appliquées.",
+  "shopAbandonButton": "Constater l’abandon ({nombre} échéances impayées)",
+  "@shopAbandonButton": {
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "shopAbandonedByShop": "Abandon constaté par la boutique",
+  "shopAbandonedByClient": "Abandonné par le client",
+  "rescheduleWaiting": "Nouveau plan proposé ({plan}) : en attente de la réponse du client.",
+  "@rescheduleWaiting": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "cashRecord": "Enregistrer un paiement en espèces",
+  "payLinkSend": "Lien de paiement",
+  "rescheduleButton": "Nouveau plan",
+  "feeKeepTitle": "Maintenir la pénalité ?",
+  "feeKeepHint": "Expliquez au client pourquoi elle est maintenue",
+  "feeKeep": "Maintenir",
+  "feeKept": "Pénalité maintenue.",
+  "feeWaive": "Lever",
+  "feeWaived": "Pénalité levée.",
+  "cashRecordTitle": "Espèces reçues de {client}",
+  "@cashRecordTitle": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "cashNote": "Note (facultatif)",
+  "cashNoteHint": "Ex. : payé par son frère",
+  "cashReceiptHint": "Un reçu numéroté est créé : vous pourrez l’envoyer par WhatsApp.",
+  "rescheduleTitle": "Proposer un nouveau plan",
+  "rescheduleSend": "Proposer au client",
+  "rescheduleIntro": "Le reste dû ({reste}) est réparti à nouveau. Le client accepte ou refuse ; s’il refuse, le plan actuel continue.",
+  "@rescheduleIntro": {
+    "placeholders": {
+      "reste": {
+        "type": "String"
+      }
+    }
+  },
+  "rescheduleFirstDate": "Première échéance",
+  "rescheduleNote": "Message au client (facultatif)",
+  "rescheduleNoteHint": "Ex. : comme convenu au téléphone",
+  "rescheduleHint": "Sans acompte ; les pénalités déjà dues restent dues.",
+  "handoverPhoto": "Photo de la remise (facultatif)",
+  "handoverPhotoHint": "Le client la verra : elle protège les deux parties en cas de désaccord.",
+  "saleNew": "Nouvelle vente",
+  "saleProductRequired": "Choisissez le produit vendu.",
+  "saleNoProduct": "Ajoutez d’abord un produit à votre catalogue : la vente reprend son prix, son plan et ses conditions.",
+  "saleIntro": "Pour un client venu en boutique, avec ou sans l’application. Il reçoit un lien par WhatsApp : il y accepte le plan, puis paie ses échéances par Mobile Money.",
+  "saleProduct": "Produit",
+  "saleCustomer": "Client",
+  "salePhoneHelp": "Le lien de paiement lui est envoyé sur ce numéro WhatsApp.",
+  "saleCreate": "Créer la vente et envoyer le lien",
+  "saleCreateFootnote": "Rien n’est dû tant que le client n’a pas accepté.",
+  "commonRefresh": "Actualiser",
+  "linkNotFound": "Ce lien de paiement n’existe pas ou n’est plus valable. Demandez un nouveau lien à la boutique.",
+  "linkPaidOff": "Tout est payé. La boutique va vous remettre le produit.",
+  "linkClosed": "Cet achat est terminé.",
+  "linkGreeting": "Bonjour {client}",
+  "@linkGreeting": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "linkRemaining": "reste à payer",
+  "linkPayTitle": "Payer par Mobile Money",
+  "linkPayUnavailable": "Le paiement en ligne n’est pas encore ouvert. Payez la boutique directement : elle enregistrera votre paiement.",
+  "linkCreateAccountHint": "Avec un compte DjanguiBook, vous recevez les rappels d’échéance, vos reçus et votre attestation de paiement.",
+  "linkCreateAccount": "Créer mon compte",
+  "linkFollowInApp": "Ajouter à mes achats",
+  "notificationsTitle": "Notifications",
+  "notificationsMarkAllRead": "Tout lire",
+  "notificationsEmptyTitle": "Rien de nouveau",
+  "notificationsEmpty": "Les rappels d’échéance, les paiements et les réponses des boutiques arrivent ici.",
+  "notifRequestAccepted": "Votre demande d’achat est acceptée",
+  "notifRequestRejected": "Votre demande d’achat est refusée",
+  "notifOrderCancelled": "Achat annulé",
+  "notifPurchasePaidOff": "Achat entièrement payé",
+  "notifHandedOver": "La boutique a remis le produit",
+  "notifProblemAnswered": "La boutique a répondu à votre réclamation",
+  "notifPaymentRecorded": "Paiement enregistré par la boutique",
+  "notifPaymentContested": "Paiement contesté par la boutique",
+  "notifPaymentConfirmed": "Paiement confirmé",
+  "notifLateFee": "Pénalité de retard appliquée",
+  "notifLateFeeWaived": "Pénalité levée",
+  "notifLateFeeKept": "Pénalité maintenue",
+  "notifRescheduleProposed": "Nouveau plan proposé",
+  "notifDueSoon": "Échéance dans 3 jours",
+  "notifDueToday": "Échéance aujourd’hui",
+  "notifLate": "Échéance en retard",
+  "notifNewRequest": "Nouvelle demande d’achat",
+  "notifSaleAccepted": "Vente acceptée par le client",
+  "notifCustomerAbandoned": "Achat abandonné par le client",
+  "notifProblemReported": "Problème signalé par un client",
+  "notifOrderPaidOff": "Commande soldée : remettez le produit",
+  "notifReceptionConfirmed": "Réception confirmée : argent versé",
+  "notifPaymentToCheck": "Paiement à vérifier",
+  "notifPaymentReceived": "Paiement reçu dans l’application",
+  "notifLateFeeContested": "Pénalité contestée par un client",
+  "notifRescheduleAccepted": "Nouveau plan accepté par le client",
+  "notifRescheduleRefused": "Nouveau plan refusé par le client",
+  "notifCustomerLate": "Client en retard",
+  "notifPayoutPrepared": "Versement de la cagnotte à valider",
+  "notifPayoutDone": "Cagnotte versée",
+  "notifGeneric": "Nouvelle activité",
+  "contribPayMobileMoney": "Payer par Mobile Money",
+  "contribPaidMobileMoney": "{montant} payé : votre cotisation est validée.",
+  "@contribPaidMobileMoney": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "contribMobileMoneyUnavailable": "Le paiement Mobile Money n’est pas encore ouvert pour cette tontine. Déclarez votre paiement avec une preuve.",
+  "contribNothingToPay": "Rien à payer pour ce nom sur le tour en cours.",
+  "contribRemainingForTurn": "Reste {montant} pour le tour en cours",
+  "@contribRemainingForTurn": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "contribMobileMoneyExplanation": "Validé d’office, sans preuve : l’argent rejoint la cagnotte du tour et sera versé au bénéficiaire.",
+  "potTitle": "Cagnotte",
+  "potEmpty": "Aucune cotisation payée dans l’application pour l’instant.",
+  "potPayouts": "Versements",
+  "potNoPayout": "Aucun versement pour l’instant.",
+  "potTwoApprovalsRule": "Un membre du bureau prépare le versement ; un second membre du bureau, ou le bénéficiaire, le valide. L’argent part alors sur le numéro du bénéficiaire.",
+  "potTurn": "Tour {position} · {nom}",
+  "@potTurn": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "potCurrentTurn": "En cours",
+  "potAvailable": "disponible à verser",
+  "potCollected": "Cotisé : {montant}",
+  "@potCollected": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "potPaidOut": "Versé : {montant}",
+  "@potPaidOut": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "potPending": "À valider : {montant}",
+  "@potPending": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "potPreparePayout": "Préparer le versement",
+  "potPrepareTitle": "Préparer le versement ?",
+  "potPrepareMessage": "{montant} sera versé aux détenteurs de « {nom} », sur leur numéro de versement, après une seconde validation.",
+  "@potPrepareMessage": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      },
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "potPrepared": "Versement préparé : il attend une seconde validation.",
+  "potPayoutPending": "À valider",
+  "potPayoutDone": "Versé",
+  "potPayoutCancelled": "Annulé",
+  "potPayoutCancelledDone": "Versement annulé.",
+  "potApproveTitle": "Valider et envoyer ?",
+  "potApproveMessage": "{montant} part maintenant vers {beneficiaire} ({numero}). Cette opération ne peut pas être annulée.",
+  "@potApproveMessage": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      },
+      "beneficiaire": {
+        "type": "String"
+      },
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "potApprove": "Valider et envoyer",
+  "potApproved": "Argent envoyé au bénéficiaire.",
+  "potWaitingSecondApproval": "Attend la validation d’un autre membre du bureau ou du bénéficiaire.",
+  "potMyNumber": "Mon numéro de versement",
+  "potMyNumberMissing": "Ajoutez le numéro Mobile Money où recevoir votre cagnotte.",
+  "potMyNumberHint": "Quand votre tour arrive, la cagnotte est versée sur ce numéro.",
+  "potMyNumberSaved": "Numéro de versement enregistré.",
+  "potMyNumberRemove": "Retirer mon numéro",
+  "potToApprove": "{nombre, plural, =1{1 versement à valider} other{{nombre} versements à valider}}",
+  "@potToApprove": {
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "potAvailableShort": "Disponible pour ce tour : {montant}",
+  "@potAvailableShort": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "shopStatementButton": "Relevé mensuel (PDF)",
+  "shopStatementPickMonth": "Quel mois ?",
+  "shopStatementHelp": "Paiements encaissés ce mois-là, par mode, avec une empreinte SHA-256.",
+  "navSectionGroup": "Ce groupe",
+  "navSectionGeneral": "Partout",
+  "navSwitchGroup": "Changer de groupe",
+  "navNoGroup": "Client du marché",
+  "navAccount": "Mon compte",
+  "landingNavTontines": "Tontines",
+  "landingNavShops": "Boutiques",
+  "landingNavSecurity": "Sécurité",
+  "landingSignIn": "Se connecter",
+  "landingCreateAccount": "Créer un compte",
+  "landingEyebrow": "Tontines · Ventes à crédit · Mobile Money",
+  "landingHeroTitle": "Votre tontine et vos ventes à crédit, tenues au franc près.",
+  "landingHeroText": "Cotisations, tours, déclarations de paiement, échéanciers de vos clients : tout le groupe voit la même chose, et l’argent payé dans l’app attend en séquestre jusqu’à la remise.",
+  "landingHaveCode": "J’ai un code d’invitation",
+  "landingTrustMomo": "MTN MoMo et Orange Money",
+  "landingTrustEscrow": "Argent en séquestre jusqu’à la remise",
+  "landingTrustReceipt": "Un reçu numéroté pour chaque paiement",
+  "landingTontineOverline": "Pour les tontines",
+  "landingTontineTitle": "Le cercle tourne, chacun sait où il en est.",
+  "landingTontineText": "Le bureau suit la collecte du tour en direct ; chaque membre voit ce qu’il doit, et quand il reçoit.",
+  "landingTontinePoint1": "Échéancier généré, tours attribués par nom",
+  "landingTontinePoint2": "« J’ai payé » avec preuve, validé par le bureau",
+  "landingTontinePoint3": "Cagnotte Mobile Money, remise à deux signatures",
+  "landingShopOverline": "Pour les boutiques",
+  "landingShopTitle": "Vendez à crédit, sans cahier ni relances gênantes.",
+  "landingShopText": "Fixez l’acompte et les échéances, envoyez le lien de paiement sur WhatsApp : le client accepte le plan et paie depuis son téléphone, même sans compte.",
+  "landingShopPoint1": "Plan de paiement accepté par le client",
+  "landingShopPoint2": "Pénalités de retard contestables, rééchelonnement en un geste",
+  "landingShopPoint3": "Relevé mensuel en PDF pour votre comptabilité",
+  "landingStepsOverline": "Comment ça marche",
+  "landingStepsTitle": "Trois étapes, aucune formation.",
+  "landingStep1Title": "Créez votre groupe",
+  "landingStep1Text": "Une tontine ou une boutique, en deux minutes.",
+  "landingStep2Title": "Invitez par code",
+  "landingStep2Text": "Partagez le code sur WhatsApp ; chacun rejoint depuis son téléphone ou le web.",
+  "landingStep3Title": "Suivez chaque franc",
+  "landingStep3Text": "Cotisations, paiements et reçus au même endroit, pour tout le monde.",
+  "landingSecurityOverline": "Sécurité",
+  "landingSecurityTitle": "L’argent des autres mérite des règles strictes.",
+  "landingSecurity1Title": "Séquestre",
+  "landingSecurity1Text": "Un paiement fait dans l’app attend la confirmation de remise avant d’être versé à la boutique.",
+  "landingSecurity2Title": "Preuve obligatoire",
+  "landingSecurity2Text": "Un paiement en espèces ou hors de l’app exige une preuve et la validation du bureau.",
+  "landingSecurity3Title": "Données cloisonnées",
+  "landingSecurity3Text": "Chaque groupe ne voit que ses propres membres, commandes et paiements.",
+  "landingSecurity4Title": "Jamais deux fois",
+  "landingSecurity4Text": "Chaque paiement porte une clé unique : un double clic ne débite pas deux fois.",
+  "landingCtaTitle": "Lancez votre groupe avant la prochaine réunion.",
+  "landingCtaText": "Créez un compte, invitez le bureau, et la prochaine collecte se fait dans l’app.",
+  "landingFooterTagline": "Tontines et ventes à crédit, au Cameroun et ailleurs.",
+  "landingFooterRights": "© {annee} DjanguiBook",
+  "@landingFooterRights": {
+    "placeholders": {
+      "annee": {
+        "type": "int"
+      }
+    }
+  },
+  "landingOtherLanguage": "English",
+  "landingMockPlan": "Réfrigérateur 2 portes",
+  "landingMockDeposit": "Acompte",
+  "landingMockInstalment": "Échéance {numero}",
+  "@landingMockInstalment": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "landingMockLinkSent": "Lien envoyé sur WhatsApp",
+  "landingMockAccepted": "Plan accepté"
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
@@ -211,6 +212,56 @@ abstract final class AppShadows {
   static final primary = [
     BoxShadow(color: AppColors.indigo.withValues(alpha: 0.32), blurRadius: 18, offset: const Offset(0, 8)),
   ];
+
+  /// Carte survolée à la souris (web, ordinateur) : elle se soulève un peu.
+  static const hover = [
+    BoxShadow(color: Color(0x1A101B45), blurRadius: 32, offset: Offset(0, 14)),
+    BoxShadow(color: Color(0x0D101B45), blurRadius: 6, offset: Offset(0, 2)),
+  ];
+
+  /// Barre de navigation flottante (téléphone).
+  static const navigation = [
+    BoxShadow(color: Color(0x2407102E), blurRadius: 30, offset: Offset(0, 12)),
+    BoxShadow(color: Color(0x1407102E), blurRadius: 6, offset: Offset(0, 2)),
+  ];
+}
+
+/// Seuils de largeur (Material 3 « window size classes ») : la même app se
+/// compose en une colonne au téléphone, avec un rail sur tablette, avec une
+/// barre latérale et plusieurs colonnes sur ordinateur et sur le web.
+abstract final class AppBreakpoints {
+  /// En dessous : téléphone (une colonne, barre de navigation en bas).
+  static const medium = 600.0;
+
+  /// À partir d'ici : rail de navigation, grilles à deux colonnes.
+  static const expanded = 1024.0;
+
+  /// À partir d'ici : barre latérale complète, tableaux de bord en 3 colonnes.
+  static const large = 1440.0;
+}
+
+/// Mesures de mise en page des grands écrans.
+abstract final class AppLayout {
+  /// Barre latérale (ordinateur, web).
+  static const sidebarWidth = 264.0;
+
+  /// Rail de navigation (tablette).
+  static const railWidth = 88.0;
+
+  /// Largeur maximale d'un tableau de bord ou d'une liste.
+  static const contentMax = 1240.0;
+
+  /// Colonne de lecture (détail, formulaire long) : ~70 caractères.
+  static const readingMax = 760.0;
+
+  /// Formulaire court (connexion, saisie d'un montant).
+  static const formMax = 480.0;
+
+  /// Panneau latéral (détail à droite d'une liste, récapitulatif de paiement).
+  static const panelWidth = 420.0;
+
+  /// Barre de navigation flottante du téléphone.
+  static const floatingNavHeight = 68.0;
 }
 
 abstract final class AppSpacing {
@@ -420,15 +471,37 @@ abstract final class AppTheme {
       //
       // Chaque page reçoit son fond animé ici : elle reste opaque pendant la
       // transition, et toutes partagent la même horloge (aucun saut).
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: {
-          TargetPlatform.android: AuroraPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
-          TargetPlatform.iOS: AuroraPageTransitionsBuilder(CupertinoPageTransitionsBuilder()),
-          TargetPlatform.windows: AuroraPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
-          TargetPlatform.macOS: AuroraPageTransitionsBuilder(CupertinoPageTransitionsBuilder()),
-          TargetPlatform.linux: AuroraPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
-          TargetPlatform.fuchsia: AuroraPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
-        },
+      //
+      // Android : retour prédictif (Android 14+, l'écran précédent se dévoile
+      // sous le geste). Web et ordinateur : fondu court, sans glissement.
+      pageTransitionsTheme: kIsWeb
+          ? PageTransitionsTheme(
+              builders: {
+                for (final plateforme in TargetPlatform.values)
+                  plateforme: AuroraPageTransitionsBuilder(FonduPageTransitionsBuilder()),
+              },
+            )
+          : const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: AuroraPageTransitionsBuilder(PredictiveBackPageTransitionsBuilder()),
+                TargetPlatform.iOS: AuroraPageTransitionsBuilder(CupertinoPageTransitionsBuilder()),
+                TargetPlatform.windows: AuroraPageTransitionsBuilder(FonduPageTransitionsBuilder()),
+                TargetPlatform.macOS: AuroraPageTransitionsBuilder(FonduPageTransitionsBuilder()),
+                TargetPlatform.linux: AuroraPageTransitionsBuilder(FonduPageTransitionsBuilder()),
+                TargetPlatform.fuchsia: AuroraPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
+              },
+            ),
+      // Infobulles (survol à la souris) : sobres, à la typographie de l'app.
+      tooltipTheme: TooltipThemeData(
+        waitDuration: const Duration(milliseconds: 400),
+        decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(AppSpacing.xs)),
+        textStyle: const TextStyle(fontFamily: AppTypography.famille, fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.surface),
+      ),
+      // Barres de défilement fines et discrètes sur ordinateur.
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: const WidgetStatePropertyAll(6),
+        radius: const Radius.circular(3),
+        thumbColor: WidgetStatePropertyAll(AppColors.slate.withValues(alpha: 0.35)),
       ),
       // Champs « remplis » : un fond teinté sans bordure au repos, une
       // bordure indigo nette au focus — l'œil voit tout de suite où il écrit.

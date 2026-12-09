@@ -33,6 +33,7 @@ import '../../application/cotisations_providers.dart';
 import '../widgets/cotisation_form.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/aurora.dart';
+import '../../../../shared/widgets/feuille_adaptative.dart';
 
 const _calculateur = CalculateurCotisation();
 
@@ -202,7 +203,7 @@ class _Contenu extends ConsumerWidget {
     WidgetRef ref,
     _Detenteur detenteur,
   ) async {
-    await showModalBottomSheet<void>(
+    await montrerFeuille<void>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(

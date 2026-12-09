@@ -9,7 +9,9 @@ import 'package:tontinefacile/domain/enums/role_membre.dart';
 import 'package:tontinefacile/domain/enums/type_groupe.dart';
 import 'package:tontinefacile/features/auth/application/auth_providers.dart';
 import 'package:tontinefacile/features/auth/presentation/pages/nouveau_mot_de_passe_page.dart';
+import 'package:tontinefacile/features/caisse_tontine/application/caisse_providers.dart';
 import 'package:tontinefacile/features/groupes/presentation/pages/mes_groupes_page.dart';
+import 'package:tontinefacile/features/notifications/application/notifications_providers.dart';
 
 import '../../support/fakes.dart';
 
@@ -50,6 +52,8 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         authServiceProvider.overrideWithValue(auth),
+        notificationsRepositoryProvider.overrideWithValue(FakeNotificationsRepository()),
+        caisseTontineRepositoryProvider.overrideWithValue(FakeCaisseTontineRepository()),
         groupesRepositoryProvider.overrideWithValue(groupes),
         preferencesSessionProvider.overrideWithValue(preferences),
       ],

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../shared/layout/disposition.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../domain/entities/boutique.dart';
@@ -28,6 +29,7 @@ import '../../application/boutique_providers.dart';
 import '../widgets/boutique_carte.dart';
 import '../widgets/operateur_selector.dart';
 import '../../../../shared/widgets/aurora.dart';
+import '../../../notifications/presentation/widgets/bouton_notifications.dart';
 
 /// Accueil d'une boutique. Une question principale : « que me reste-t-il à
 /// faire pour encaisser mes clients ? » — d'où la liste « Premiers pas »
@@ -49,13 +51,17 @@ class BoutiqueHomePage extends ConsumerWidget {
       appBar: AppBar(
         flexibleSpace: const AuroraEnTete(),
         title: Text(boutiqueAsync.value?.nom ?? l10n.groupTypeShop, overflow: TextOverflow.ellipsis),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.swap_horiz),
-            tooltip: l10n.groupsSwitch,
-            onPressed: () => context.go(AppRouter.groupesPath),
-          ),
-        ],
+        // Barre latérale : notifications et changement de groupe y sont.
+        actions: context.disposition.aNavigationLaterale
+            ? null
+            : [
+                const BoutonNotifications(),
+                IconButton(
+                  icon: const Icon(Icons.swap_horiz),
+                  tooltip: l10n.groupsSwitch,
+                  onPressed: () => context.go(AppRouter.groupesPath),
+                ),
+              ],
       ),
       body: SafeArea(
         child: boutiqueAsync.when(
@@ -89,50 +95,52 @@ class _Contenu extends StatelessWidget {
     final description = boutique.description;
     var rang = 0;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
+    final carte = FadeSlideIn(
+      index: rang++,
+      child: BoutiqueCarte(
+        nom: boutique.nom,
+        categorie: boutique.categorie,
+        ville: boutique.ville,
+        telephone: boutique.telephoneContact,
+        etiquette: roles.isEmpty ? null : roles.first.label(l10n),
+      ),
+    );
+    // Ordinateur : l'action (raccourcis, premiers pas) à gauche, l'identité
+    // de la boutique et son versement à droite, comme une fiche.
+    final principal = <Widget>[
+      if (profil.estGestionnaire) ...[
+        FadeSlideIn(index: rang++, child: const _Raccourcis()),
+        const SizedBox(height: AppSpacing.sm),
+        FadeSlideIn(index: rang++, child: _VisibiliteMarche(boutique: boutique)),
+        const SizedBox(height: AppSpacing.lg),
+        FadeSlideIn(index: rang++, child: _PremiersPas(boutique: boutique, profil: profil)),
+      ],
+    ];
+    final lateral = <Widget>[
+      if (profil.estGestionnaire) ...[
+        FadeSlideIn(index: rang++, child: SectionHeader(title: l10n.shopHomePayoutSection)),
+        FadeSlideIn(index: rang++, child: _CarteVersement(boutique: boutique, profil: profil)),
+      ],
+      if (description != null) ...[
+        if (profil.estGestionnaire) const SizedBox(height: AppSpacing.lg),
+        FadeSlideIn(index: rang++, child: SectionHeader(title: l10n.shopHomeAboutSection)),
+        FadeSlideIn(index: rang++, child: AppCard(child: Text(description, style: AppTypography.body))),
+      ],
+    ];
+
+    return ListeAdaptative(
       children: [
-        FadeSlideIn(
-          index: rang++,
-          child: BoutiqueCarte(
-            nom: boutique.nom,
-            categorie: boutique.categorie,
-            ville: boutique.ville,
-            telephone: boutique.telephoneContact,
-            etiquette: roles.isEmpty ? null : roles.first.label(l10n),
+        carte,
+        const SizedBox(height: AppSpacing.lg),
+        if (principal.isEmpty)
+          ...lateral
+        else if (lateral.isEmpty)
+          ...principal
+        else
+          DeuxColonnes(
+            principal: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: principal),
+            lateral: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: lateral),
           ),
-        ),
-        if (profil.estGestionnaire) ...[
-          const SizedBox(height: AppSpacing.lg),
-          FadeSlideIn(index: rang++, child: const _Raccourcis()),
-          const SizedBox(height: AppSpacing.sm),
-          FadeSlideIn(index: rang++, child: _VisibiliteMarche(boutique: boutique)),
-          const SizedBox(height: AppSpacing.lg),
-          FadeSlideIn(
-            index: rang++,
-            child: _PremiersPas(boutique: boutique, profil: profil),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          FadeSlideIn(
-            index: rang++,
-            child: SectionHeader(title: l10n.shopHomePayoutSection),
-          ),
-          FadeSlideIn(
-            index: rang++,
-            child: _CarteVersement(boutique: boutique, profil: profil),
-          ),
-        ],
-        if (description != null) ...[
-          const SizedBox(height: AppSpacing.lg),
-          FadeSlideIn(
-            index: rang++,
-            child: SectionHeader(title: l10n.shopHomeAboutSection),
-          ),
-          FadeSlideIn(
-            index: rang++,
-            child: AppCard(child: Text(description, style: AppTypography.body)),
-          ),
-        ],
       ],
     );
   }

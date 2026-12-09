@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'app_navigation.dart';
-
-/// Scaffold partagé par les cinq sections principales de l'application
-/// (Accueil, Membres, Échéancier, Déclarations, Réglages) : assure que la
-/// barre de navigation inférieure est toujours présente et cohérente, quel
-/// que soit l'écran — y compris pour un membre, qui consulte ces mêmes
-/// sections en lecture seule (voir `isAdminProvider`). Les écrans
-/// secondaires (fiche membre, formulaires…), atteints depuis une section
-/// plutôt qu'en étant eux-mêmes une section, utilisent un [Scaffold]
-/// classique avec une flèche de retour à la place.
+/// Scaffold partagé par les sections principales d'une tontine (Accueil,
+/// Membres, Échéancier, Déclarations, Réglages).
+///
+/// La navigation entre sections n'est plus portée par l'écran : la coque
+/// adaptative (`CoqueAdaptative`) pose la barre flottante au téléphone, le
+/// rail sur tablette et la barre latérale sur ordinateur et sur le web.
 class AppScaffold extends StatelessWidget {
   const AppScaffold({
     required this.selectedNavIndex,
@@ -19,8 +15,9 @@ class AppScaffold extends StatelessWidget {
     super.key,
   });
 
-  /// Onglet actif : 0 Accueil, 1 Membres, 2 Échéancier, 3 Déclarations,
-  /// 4 Réglages.
+  /// Section de l'écran : 0 Accueil, 1 Membres, 2 Échéancier,
+  /// 3 Déclarations, 4 Réglages. La coque déduit l'onglet actif de
+  /// l'adresse ; ce repère documente l'écran.
   final int selectedNavIndex;
   final Widget body;
   final PreferredSizeWidget? appBar;
@@ -32,10 +29,6 @@ class AppScaffold extends StatelessWidget {
       appBar: appBar,
       body: SafeArea(child: body),
       floatingActionButton: floatingActionButton,
-      bottomNavigationBar: AppNavigation(
-        selectedIndex: selectedNavIndex,
-        onSelected: (index) => AppNavigation.go(context, index),
-      ),
     );
   }
 }

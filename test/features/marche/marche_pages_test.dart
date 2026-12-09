@@ -17,7 +17,9 @@ import 'package:tontinefacile/domain/enums/type_groupe.dart';
 import 'package:tontinefacile/domain/value_objects/numero_cameroun.dart';
 import 'package:tontinefacile/features/auth/application/auth_providers.dart';
 import 'package:tontinefacile/features/boutique/application/boutique_providers.dart';
+import 'package:tontinefacile/features/caisse_tontine/application/caisse_providers.dart';
 import 'package:tontinefacile/features/marche/application/marche_providers.dart';
+import 'package:tontinefacile/features/notifications/application/notifications_providers.dart';
 import 'package:tontinefacile/shared/widgets/app_button.dart';
 
 import '../../support/fakes.dart';
@@ -66,6 +68,8 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         authServiceProvider.overrideWithValue(auth),
+        notificationsRepositoryProvider.overrideWithValue(FakeNotificationsRepository()),
+        caisseTontineRepositoryProvider.overrideWithValue(FakeCaisseTontineRepository()),
         groupesRepositoryProvider.overrideWithValue(groupes),
         preferencesSessionProvider.overrideWithValue(FakePreferencesSession()),
         boutiqueRepositoryProvider.overrideWithValue(boutiques),
@@ -123,16 +127,20 @@ void main() {
       await toucher(tester, bouton('Acheter à crédit'));
 
       expect(find.text('Votre plan de paiement'), findsOneWidget);
-      expect(find.text('À l’acceptation'), findsOneWidget);
+      expect(find.textContaining('À l’acceptation'), findsOneWidget);
       expect(find.text('+ 3 autres échéances'), findsOneWidget);
 
       // Rien n'est envoyé tant que les coordonnées manquent.
       await toucher(tester, bouton('Envoyer la demande'));
-      expect(find.text('Indiquez votre nom (2 caractères au moins).'), findsOneWidget);
       expect(marche.commandes, isEmpty);
+      // Les conditions du plan doivent être acceptées, de façon horodatée.
+      expect(find.text('Acceptez les conditions du plan pour continuer.'), findsOneWidget);
+      await voir(tester, find.text('Indiquez votre nom (2 caractères au moins).'), pas: -200);
+      expect(find.text('Indiquez votre nom (2 caractères au moins).'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField).at(0), 'Awa Ndiaye');
       await tester.enterText(find.byType(TextField).at(1), '699000111');
+      await toucher(tester, find.byType(CheckboxListTile));
       await toucher(tester, bouton('Envoyer la demande'));
 
       final commande = marche.commandes.values.single;
@@ -147,6 +155,7 @@ void main() {
         produitId: 'tv',
         nomComplet: 'Awa Ndiaye',
         telephone: NumeroCameroun.lire('699000111')!,
+        accepterConditions: true,
       );
       await marche.repondreDemande(id, accepter: true);
       await pump(tester, AppRouter.achatPath(id));
@@ -159,6 +168,7 @@ void main() {
       expect(tester.widget<TextField>(find.byType(TextField).first).controller!.text, '40000');
 
       // Le numéro fait deviner l'opérateur.
+      await voir(tester, find.text('Numéro Mobile Money à débiter'));
       await tester.enterText(find.byType(TextField).at(1), '699000111');
       await toucher(tester, bouton('Payer maintenant'));
 
@@ -175,6 +185,7 @@ void main() {
         produitId: 'tv',
         nomComplet: 'Awa Ndiaye',
         telephone: NumeroCameroun.lire('699000111')!,
+        accepterConditions: true,
       );
       await marche.repondreDemande(id, accepter: true);
       await pump(tester, AppRouter.payerAchatPath(id));
@@ -191,11 +202,13 @@ void main() {
         produitId: 'tv',
         nomComplet: 'Awa Ndiaye',
         telephone: NumeroCameroun.lire('699000111')!,
+        accepterConditions: true,
       );
       await marche.repondreDemande(id, accepter: true);
       await pump(tester, AppRouter.payerAchatPath(id));
 
       await tester.enterText(find.byType(TextField).first, '999999');
+      await voir(tester, find.text('Numéro Mobile Money à débiter'));
       await tester.enterText(find.byType(TextField).at(1), '699000111');
       await toucher(tester, bouton('Payer maintenant'));
 
@@ -208,6 +221,7 @@ void main() {
         produitId: 'tv',
         nomComplet: 'Awa Ndiaye',
         telephone: NumeroCameroun.lire('699000111')!,
+        accepterConditions: true,
       );
       await marche.repondreDemande(id, accepter: true);
       await marche.payerDansApplication(
@@ -235,6 +249,7 @@ void main() {
         produitId: 'tv',
         nomComplet: 'Awa Ndiaye',
         telephone: NumeroCameroun.lire('699000111')!,
+        accepterConditions: true,
       );
       await marche.repondreDemande(id, accepter: true);
       await pump(tester, AppRouter.achatsPath);
@@ -394,6 +409,7 @@ void main() {
         produitId: 'tv',
         nomComplet: 'Marie-Chantal Ngo Mbappé Épse Tchuente et Associés',
         telephone: NumeroCameroun.lire('699000111')!,
+        accepterConditions: true,
       );
       await marche.repondreDemande(id, accepter: true);
       await marche.payerDansApplication(

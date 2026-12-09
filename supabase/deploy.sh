@@ -54,7 +54,9 @@ echo "→ $ENV : projet $REF"
 "${CLI[@]}" config push
 "${CLI[@]}" db push --remote
 "${CLI[@]}" functions deploy send-invitation-email --remote="$REF"
-"${CLI[@]}" functions deploy marketplace-escrow --remote="$REF"
+for FONCTION in marketplace-escrow payment-link tontine-payments reconcile; do
+  "${CLI[@]}" functions deploy "$FONCTION" --remote="$REF"
+done
 # Données de démonstration : jamais en production.
 if [ "$ENV" = "dev" ]; then
   "${CLI[@]}" functions deploy seed-demo --remote="$REF"

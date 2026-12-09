@@ -27,6 +27,9 @@ Pour tout travail sur l'interface (écran, widget, thème, animation dans `lib/`
   `SUPABASE_DB_URL=... SUPABASE_SECRET_KEY=... supabase/tests/run_dev.sh` — jamais contre la production
 - Déploiement : `supabase/deploy.sh dev` puis, une fois validé, `supabase/deploy.sh prod`
 - Edge Functions (Deno) : `cd supabase/functions && deno test tests/*.ts`
+- Web (Vercel, backend dev tant que la prod n'existe pas) : `scripts/deploy_web.sh dev` (`--preview` pour
+  une adresse de prévisualisation) ; en continu via `.github/workflows/web.yml` sur `develop`. Les liens de
+  paiement publics (`/p/<jeton>`) vivent sur cette version web.
 
 ## Backend
 

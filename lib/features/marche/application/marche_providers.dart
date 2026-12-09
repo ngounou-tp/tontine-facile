@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/repositories/marche_repository.dart';
@@ -36,6 +38,18 @@ final achatProvider = Provider.autoDispose.family<AsyncValue<Commande?>, String>
   return ref.watch(mesAchatsProvider).whenData(
         (achats) => achats.where((c) => c.id == commandeId).firstOrNull,
       );
+});
+
+/// Photo d'un produit, gardée en mémoire pour la session (une liste qui
+/// défile ne la retélécharge pas).
+final photoProduitProvider = FutureProvider.autoDispose.family<Uint8List, String>((ref, chemin) {
+  ref.keepAlive();
+  return ref.watch(marcheRepositoryProvider).photoProduit(chemin);
+});
+
+/// Commande d'un lien de paiement (page publique, sans compte).
+final commandeLienProvider = FutureProvider.autoDispose.family<CommandeLien, String>((ref, jeton) {
+  return ref.watch(marcheRepositoryProvider).commandeLien(jeton);
 });
 
 // ---------------------------------------------------------------- boutique

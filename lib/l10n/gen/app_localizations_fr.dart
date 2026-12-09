@@ -2946,4 +2946,1175 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorProductHasOrders =>
       'Ce produit a déjà été commandé : retirez-le de la vente plutôt que de le supprimer.';
+
+  @override
+  String get errorSecondApprovalRequired =>
+      'Un second membre du bureau, ou le bénéficiaire, doit valider ce versement.';
+
+  @override
+  String get errorTermsRequired =>
+      'Acceptez les conditions du plan pour continuer.';
+
+  @override
+  String get errorAbandonNotAllowed =>
+      'L’abandon n’est possible qu’après 3 échéances impayées.';
+
+  @override
+  String get errorPaymentPending =>
+      'Un paiement est encore en cours de validation. Réessayez dans quelques minutes.';
+
+  @override
+  String get errorFeeNotDue => 'Cette pénalité a déjà été traitée.';
+
+  @override
+  String get errorInvalidPlan =>
+      'Ce plan n’est pas valable : au moins 500 FCFA par échéance, entre 1 et 52 échéances.';
+
+  @override
+  String get errorRescheduleNotPending =>
+      'Cette proposition n’est plus en attente.';
+
+  @override
+  String get errorTurnClosed => 'Ce tour est déjà clos.';
+
+  @override
+  String get errorPotEmpty =>
+      'La cagnotte de ce tour est vide : aucune cotisation payée dans l’application.';
+
+  @override
+  String get errorPayoutPending =>
+      'Un versement est en attente sur votre numéro : vous pourrez le changer après.';
+
+  @override
+  String get errorPayoutNotPending => 'Ce versement n’est plus en attente.';
+
+  @override
+  String get errorPayoutAccountChanged =>
+      'Le numéro du bénéficiaire a changé depuis la préparation. Annulez et préparez à nouveau le versement.';
+
+  @override
+  String get errorTurnWithoutBeneficiary => 'Ce tour n’a pas de bénéficiaire.';
+
+  @override
+  String get errorProviderUnavailable =>
+      'Le service Mobile Money ne répond pas. Réessayez dans un instant.';
+
+  @override
+  String get errorPayoutFailed =>
+      'L’envoi de l’argent a échoué. Rien n’a été débité ; réessayez.';
+
+  @override
+  String get errorInvalidRequest =>
+      'Demande invalide. Rechargez la page et réessayez.';
+
+  @override
+  String get paymentModeCash => 'Espèces';
+
+  @override
+  String receiptNumber(String numero) {
+    return 'Reçu n° $numero';
+  }
+
+  @override
+  String get receiptShare => 'Partager le reçu';
+
+  @override
+  String get photoAdd => 'Ajouter une photo';
+
+  @override
+  String get planTermsTitle => 'Conditions du plan';
+
+  @override
+  String get planTermsDeposit => 'Acompte';
+
+  @override
+  String planTermsDepositText(String montant) {
+    return '$montant à payer d’abord, à la première date du plan.';
+  }
+
+  @override
+  String get planTermsLateFee => 'Retard';
+
+  @override
+  String planTermsLateFeeValue(String montant, int jours) {
+    return '$montant de pénalité par échéance payée plus de $jours jours après sa date.';
+  }
+
+  @override
+  String get planTermsNoLateFee => 'Aucune pénalité de retard.';
+
+  @override
+  String get planTermsCancellation => 'En cas d’abandon';
+
+  @override
+  String planTermsAcceptedOn(String date) {
+    return 'Conditions acceptées le $date';
+  }
+
+  @override
+  String get policyFullRefund => 'Remboursement intégral';
+
+  @override
+  String get policyRefundMinusFee => 'Remboursement moins des frais';
+
+  @override
+  String get policyCredit => 'Avoir chez la boutique';
+
+  @override
+  String get policyFullRefundText => 'Tout ce qui a été payé est rendu.';
+
+  @override
+  String policyRefundMinusFeeText(int pourcentage) {
+    return 'Ce qui a été payé est rendu, moins $pourcentage % de frais gardés par la boutique.';
+  }
+
+  @override
+  String get policyCreditText =>
+      'Rien n’est rendu en argent : le montant payé devient un avoir chez la boutique.';
+
+  @override
+  String get feeStatusDue => 'Due';
+
+  @override
+  String get feeStatusContested => 'Contestée';
+
+  @override
+  String get feeStatusWaived => 'Levée';
+
+  @override
+  String feeInstallment(int numero) {
+    return 'Retard sur l’échéance $numero';
+  }
+
+  @override
+  String feeClientReason(String motif) {
+    return 'Client : $motif';
+  }
+
+  @override
+  String feeShopAnswer(String reponse) {
+    return 'Boutique : $reponse';
+  }
+
+  @override
+  String get shopProductPhoto => 'Photo (facultatif)';
+
+  @override
+  String shopProductInstallmentTooSmall(String montant) {
+    return 'L’acompte doit laisser au moins $montant par échéance.';
+  }
+
+  @override
+  String planWithDeposit(String acompte, String plan) {
+    return '$acompte d’acompte, puis $plan';
+  }
+
+  @override
+  String get shopProductTermsHint =>
+      'Le client les voit et les accepte avant d’acheter. Elles s’appliquent ensuite à sa commande, même si vous les changez.';
+
+  @override
+  String get shopProductDeposit => 'Acompte (facultatif)';
+
+  @override
+  String get shopProductDepositHint =>
+      'Payé d’abord ; le reste est réparti sur les échéances.';
+
+  @override
+  String get shopProductLateFee => 'Pénalité de retard (facultatif)';
+
+  @override
+  String get shopProductLateFeeHint =>
+      'Par échéance en retard. Le client peut la contester.';
+
+  @override
+  String get shopProductGraceDays => 'Délai de grâce';
+
+  @override
+  String get shopProductCancellationFee => 'Frais gardés';
+
+  @override
+  String get purchaseAcceptTerms =>
+      'J’ai lu et j’accepte ces conditions et le plan de paiement.';
+
+  @override
+  String get docShop => 'Boutique';
+
+  @override
+  String get docCustomer => 'Client';
+
+  @override
+  String get docProduct => 'Produit';
+
+  @override
+  String get docAmount => 'Montant';
+
+  @override
+  String get docDate => 'Date';
+
+  @override
+  String get docMode => 'Mode de paiement';
+
+  @override
+  String get docReference => 'Référence';
+
+  @override
+  String get docNote => 'Note';
+
+  @override
+  String get docTotalPaid => 'Payé à ce jour';
+
+  @override
+  String get docReceipt => 'Reçu de paiement';
+
+  @override
+  String get docReceiptShort => 'Reçu';
+
+  @override
+  String get docPrice => 'Prix';
+
+  @override
+  String get docLateFees => 'Pénalités de retard';
+
+  @override
+  String get docTermsAccepted => 'Conditions acceptées le';
+
+  @override
+  String get docStatus => 'Statut';
+
+  @override
+  String get docRemaining => 'Reste à payer';
+
+  @override
+  String get docAttestation => 'Attestation de paiement';
+
+  @override
+  String docAttestationText(String client, String montant, String produit) {
+    return '$client a payé $montant pour « $produit ».';
+  }
+
+  @override
+  String docMonthlyStatement(String mois) {
+    return 'Relevé de $mois';
+  }
+
+  @override
+  String get docCollectedApp => 'Encaissé dans l’application';
+
+  @override
+  String get docCollectedDeclared => 'Payé directement (preuve confirmée)';
+
+  @override
+  String get docCollectedCash => 'Espèces enregistrées';
+
+  @override
+  String get docTotal => 'Total encaissé';
+
+  @override
+  String get docStillInEscrow => 'Dont encore en séquestre';
+
+  @override
+  String get docRefunded => 'Remboursé aux clients';
+
+  @override
+  String get docPaymentsCount => 'Nombre de paiements';
+
+  @override
+  String get docFingerprint => 'Empreinte SHA-256 du contenu';
+
+  @override
+  String get docFingerprintHelp =>
+      'Recalculée depuis DjanguiBook, elle prouve que ce document n’a pas été modifié.';
+
+  @override
+  String get docShare => 'Partager le PDF';
+
+  @override
+  String get docAttestationButton => 'Attestation de paiement (PDF)';
+
+  @override
+  String get docError => 'Le document n’a pas pu être créé. Réessayez.';
+
+  @override
+  String get rescheduleAccepted => 'Nouveau plan accepté.';
+
+  @override
+  String get rescheduleRefused =>
+      'Proposition refusée : le plan actuel continue.';
+
+  @override
+  String get rescheduleProposedTitle => 'La boutique propose un nouveau plan';
+
+  @override
+  String rescheduleProposedText(String reste, String plan, String date) {
+    return 'Il reste $reste à payer : $plan, à partir du $date.';
+  }
+
+  @override
+  String get rescheduleAccept => 'Accepter';
+
+  @override
+  String get rescheduleRefuse => 'Refuser';
+
+  @override
+  String get feesSection => 'Pénalités de retard';
+
+  @override
+  String get feeContest => 'Contester';
+
+  @override
+  String get feeContestTitle => 'Contester la pénalité ?';
+
+  @override
+  String get feeContestHint =>
+      'Expliquez pourquoi (paiement fait à temps, accord avec la boutique…)';
+
+  @override
+  String get feeContested => 'Contestation envoyée à la boutique.';
+
+  @override
+  String purchaseProviderPending(String montant) {
+    return '$montant en cours de validation sur votre téléphone';
+  }
+
+  @override
+  String get purchaseProviderPendingHint =>
+      'Un paiement attend votre validation Mobile Money. Il apparaîtra dès qu’il sera confirmé.';
+
+  @override
+  String purchaseFeesIncluded(String montant) {
+    return 'Dont $montant de pénalités';
+  }
+
+  @override
+  String get saleAcceptTitle => 'Accepter cet achat ?';
+
+  @override
+  String saleAcceptMessage(String boutique) {
+    return 'Vous acceptez le plan et les conditions de $boutique. Vous pourrez ensuite payer vos échéances ici.';
+  }
+
+  @override
+  String get saleAccept => 'Accepter l’achat';
+
+  @override
+  String get saleAccepted =>
+      'Achat accepté. Votre plan de paiement commence aujourd’hui.';
+
+  @override
+  String get saleDecline => 'Refuser';
+
+  @override
+  String saleProposedTitle(String boutique) {
+    return '$boutique vous propose cet achat à crédit';
+  }
+
+  @override
+  String get saleProposedMessage =>
+      'Lisez le plan et les conditions, puis acceptez pour commencer à payer.';
+
+  @override
+  String get abandonTitle => 'Abandonner l’achat ?';
+
+  @override
+  String get abandonHint => 'Dites pourquoi à la boutique';
+
+  @override
+  String get abandonConfirm => 'Abandonner';
+
+  @override
+  String get abandonDone =>
+      'Achat abandonné. Les conditions acceptées ont été appliquées.';
+
+  @override
+  String get abandonButton => 'Abandonner l’achat';
+
+  @override
+  String get abandonedTitle => 'Achat abandonné';
+
+  @override
+  String get abandonPreviewIntro => 'Selon les conditions acceptées :';
+
+  @override
+  String abandonRefundApp(String montant) {
+    return '$montant vous est rendu sur votre numéro Mobile Money.';
+  }
+
+  @override
+  String abandonShopRefundApp(String montant) {
+    return '$montant est rendu au client sur son numéro.';
+  }
+
+  @override
+  String abandonFeeKept(String montant) {
+    return '$montant de frais vont à la boutique.';
+  }
+
+  @override
+  String abandonRefundByShop(String montant) {
+    return '$montant, payé directement, doit vous être rendu par la boutique.';
+  }
+
+  @override
+  String abandonShopMustRefund(String montant) {
+    return 'Vous devez rendre $montant (payé directement) au client.';
+  }
+
+  @override
+  String abandonCredit(String montant) {
+    return '$montant devient un avoir chez la boutique.';
+  }
+
+  @override
+  String get abandonNothingPaid =>
+      'Rien n’a encore été payé : l’achat est simplement arrêté.';
+
+  @override
+  String get handoverViewPhoto => 'Voir la photo de la remise';
+
+  @override
+  String disputeShopAnswer(String reponse) {
+    return 'Réponse de la boutique : $reponse';
+  }
+
+  @override
+  String paymentApproveOnPhone(String montant) {
+    return 'Validez le paiement de $montant sur votre téléphone : il apparaîtra dès sa confirmation.';
+  }
+
+  @override
+  String payChipNext(String montant) {
+    return 'Échéance · $montant';
+  }
+
+  @override
+  String payChipPayOff(String montant) {
+    return 'Tout solder · $montant';
+  }
+
+  @override
+  String get receiptSendWhatsapp => 'Envoyer par WhatsApp';
+
+  @override
+  String receiptWhatsappText(
+    String numero,
+    String boutique,
+    String montant,
+    String date,
+    String produit,
+    String paye,
+    String du,
+  ) {
+    return 'Reçu n° $numero — $boutique\nMontant reçu : $montant, le $date\nAchat : $produit\nPayé à ce jour : $paye sur $du\nMerci !';
+  }
+
+  @override
+  String get whatsappUnavailable =>
+      'WhatsApp n’a pas pu s’ouvrir sur cet appareil.';
+
+  @override
+  String saleLinkWhatsappText(String boutique, String produit, String url) {
+    return 'Bonjour, $boutique vous propose « $produit » à crédit. Voyez le plan et acceptez-le ici : $url';
+  }
+
+  @override
+  String payLinkWhatsappText(String produit, String reste, String url) {
+    return 'Bonjour, pour « $produit » il reste $reste à payer. Payez par Mobile Money ici : $url';
+  }
+
+  @override
+  String get saleLinkCopied =>
+      'Lien copié : collez-le dans un message au client.';
+
+  @override
+  String saleCreatedOn(String date) {
+    return 'Vente créée le $date';
+  }
+
+  @override
+  String get saleWithdrawTitle => 'Retirer cette vente ?';
+
+  @override
+  String saleWithdrawMessage(String client) {
+    return '$client ne pourra plus l’accepter.';
+  }
+
+  @override
+  String get saleWithdraw => 'Retirer la vente';
+
+  @override
+  String get saleWithdrawn => 'Vente retirée.';
+
+  @override
+  String saleWaitingTitle(String client) {
+    return 'En attente de l’accord de $client';
+  }
+
+  @override
+  String get saleWaitingMessage =>
+      'Envoyez-lui le lien : il voit le plan et les conditions, les accepte, puis paie ses échéances — avec ou sans l’application.';
+
+  @override
+  String get saleSendLink => 'Envoyer le lien par WhatsApp';
+
+  @override
+  String get disputeAnswerTitle => 'Répondre au client';
+
+  @override
+  String get disputeAnswerHint =>
+      'Ce que vous proposez pour régler le problème';
+
+  @override
+  String get disputeAnswer => 'Répondre';
+
+  @override
+  String get disputeAnswerAgain => 'Compléter la réponse';
+
+  @override
+  String get disputeAnswered => 'Réponse envoyée au client.';
+
+  @override
+  String disputeYourAnswer(String reponse) {
+    return 'Votre réponse : $reponse';
+  }
+
+  @override
+  String cashRecorded(String montant) {
+    return '$montant en espèces enregistré.';
+  }
+
+  @override
+  String get rescheduleSent => 'Nouveau plan proposé au client.';
+
+  @override
+  String get shopAbandonTitle => 'Constater l’abandon ?';
+
+  @override
+  String get shopAbandonHint => 'Ce qui s’est passé (relances, échanges…)';
+
+  @override
+  String get shopAbandonConfirm => 'Constater l’abandon';
+
+  @override
+  String get shopAbandonDone =>
+      'Abandon enregistré. Les conditions acceptées ont été appliquées.';
+
+  @override
+  String shopAbandonButton(int nombre) {
+    return 'Constater l’abandon ($nombre échéances impayées)';
+  }
+
+  @override
+  String get shopAbandonedByShop => 'Abandon constaté par la boutique';
+
+  @override
+  String get shopAbandonedByClient => 'Abandonné par le client';
+
+  @override
+  String rescheduleWaiting(String plan) {
+    return 'Nouveau plan proposé ($plan) : en attente de la réponse du client.';
+  }
+
+  @override
+  String get cashRecord => 'Enregistrer un paiement en espèces';
+
+  @override
+  String get payLinkSend => 'Lien de paiement';
+
+  @override
+  String get rescheduleButton => 'Nouveau plan';
+
+  @override
+  String get feeKeepTitle => 'Maintenir la pénalité ?';
+
+  @override
+  String get feeKeepHint => 'Expliquez au client pourquoi elle est maintenue';
+
+  @override
+  String get feeKeep => 'Maintenir';
+
+  @override
+  String get feeKept => 'Pénalité maintenue.';
+
+  @override
+  String get feeWaive => 'Lever';
+
+  @override
+  String get feeWaived => 'Pénalité levée.';
+
+  @override
+  String cashRecordTitle(String client) {
+    return 'Espèces reçues de $client';
+  }
+
+  @override
+  String get cashNote => 'Note (facultatif)';
+
+  @override
+  String get cashNoteHint => 'Ex. : payé par son frère';
+
+  @override
+  String get cashReceiptHint =>
+      'Un reçu numéroté est créé : vous pourrez l’envoyer par WhatsApp.';
+
+  @override
+  String get rescheduleTitle => 'Proposer un nouveau plan';
+
+  @override
+  String get rescheduleSend => 'Proposer au client';
+
+  @override
+  String rescheduleIntro(String reste) {
+    return 'Le reste dû ($reste) est réparti à nouveau. Le client accepte ou refuse ; s’il refuse, le plan actuel continue.';
+  }
+
+  @override
+  String get rescheduleFirstDate => 'Première échéance';
+
+  @override
+  String get rescheduleNote => 'Message au client (facultatif)';
+
+  @override
+  String get rescheduleNoteHint => 'Ex. : comme convenu au téléphone';
+
+  @override
+  String get rescheduleHint =>
+      'Sans acompte ; les pénalités déjà dues restent dues.';
+
+  @override
+  String get handoverPhoto => 'Photo de la remise (facultatif)';
+
+  @override
+  String get handoverPhotoHint =>
+      'Le client la verra : elle protège les deux parties en cas de désaccord.';
+
+  @override
+  String get saleNew => 'Nouvelle vente';
+
+  @override
+  String get saleProductRequired => 'Choisissez le produit vendu.';
+
+  @override
+  String get saleNoProduct =>
+      'Ajoutez d’abord un produit à votre catalogue : la vente reprend son prix, son plan et ses conditions.';
+
+  @override
+  String get saleIntro =>
+      'Pour un client venu en boutique, avec ou sans l’application. Il reçoit un lien par WhatsApp : il y accepte le plan, puis paie ses échéances par Mobile Money.';
+
+  @override
+  String get saleProduct => 'Produit';
+
+  @override
+  String get saleCustomer => 'Client';
+
+  @override
+  String get salePhoneHelp =>
+      'Le lien de paiement lui est envoyé sur ce numéro WhatsApp.';
+
+  @override
+  String get saleCreate => 'Créer la vente et envoyer le lien';
+
+  @override
+  String get saleCreateFootnote =>
+      'Rien n’est dû tant que le client n’a pas accepté.';
+
+  @override
+  String get commonRefresh => 'Actualiser';
+
+  @override
+  String get linkNotFound =>
+      'Ce lien de paiement n’existe pas ou n’est plus valable. Demandez un nouveau lien à la boutique.';
+
+  @override
+  String get linkPaidOff =>
+      'Tout est payé. La boutique va vous remettre le produit.';
+
+  @override
+  String get linkClosed => 'Cet achat est terminé.';
+
+  @override
+  String linkGreeting(String client) {
+    return 'Bonjour $client';
+  }
+
+  @override
+  String get linkRemaining => 'reste à payer';
+
+  @override
+  String get linkPayTitle => 'Payer par Mobile Money';
+
+  @override
+  String get linkPayUnavailable =>
+      'Le paiement en ligne n’est pas encore ouvert. Payez la boutique directement : elle enregistrera votre paiement.';
+
+  @override
+  String get linkCreateAccountHint =>
+      'Avec un compte DjanguiBook, vous recevez les rappels d’échéance, vos reçus et votre attestation de paiement.';
+
+  @override
+  String get linkCreateAccount => 'Créer mon compte';
+
+  @override
+  String get linkFollowInApp => 'Ajouter à mes achats';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsMarkAllRead => 'Tout lire';
+
+  @override
+  String get notificationsEmptyTitle => 'Rien de nouveau';
+
+  @override
+  String get notificationsEmpty =>
+      'Les rappels d’échéance, les paiements et les réponses des boutiques arrivent ici.';
+
+  @override
+  String get notifRequestAccepted => 'Votre demande d’achat est acceptée';
+
+  @override
+  String get notifRequestRejected => 'Votre demande d’achat est refusée';
+
+  @override
+  String get notifOrderCancelled => 'Achat annulé';
+
+  @override
+  String get notifPurchasePaidOff => 'Achat entièrement payé';
+
+  @override
+  String get notifHandedOver => 'La boutique a remis le produit';
+
+  @override
+  String get notifProblemAnswered =>
+      'La boutique a répondu à votre réclamation';
+
+  @override
+  String get notifPaymentRecorded => 'Paiement enregistré par la boutique';
+
+  @override
+  String get notifPaymentContested => 'Paiement contesté par la boutique';
+
+  @override
+  String get notifPaymentConfirmed => 'Paiement confirmé';
+
+  @override
+  String get notifLateFee => 'Pénalité de retard appliquée';
+
+  @override
+  String get notifLateFeeWaived => 'Pénalité levée';
+
+  @override
+  String get notifLateFeeKept => 'Pénalité maintenue';
+
+  @override
+  String get notifRescheduleProposed => 'Nouveau plan proposé';
+
+  @override
+  String get notifDueSoon => 'Échéance dans 3 jours';
+
+  @override
+  String get notifDueToday => 'Échéance aujourd’hui';
+
+  @override
+  String get notifLate => 'Échéance en retard';
+
+  @override
+  String get notifNewRequest => 'Nouvelle demande d’achat';
+
+  @override
+  String get notifSaleAccepted => 'Vente acceptée par le client';
+
+  @override
+  String get notifCustomerAbandoned => 'Achat abandonné par le client';
+
+  @override
+  String get notifProblemReported => 'Problème signalé par un client';
+
+  @override
+  String get notifOrderPaidOff => 'Commande soldée : remettez le produit';
+
+  @override
+  String get notifReceptionConfirmed => 'Réception confirmée : argent versé';
+
+  @override
+  String get notifPaymentToCheck => 'Paiement à vérifier';
+
+  @override
+  String get notifPaymentReceived => 'Paiement reçu dans l’application';
+
+  @override
+  String get notifLateFeeContested => 'Pénalité contestée par un client';
+
+  @override
+  String get notifRescheduleAccepted => 'Nouveau plan accepté par le client';
+
+  @override
+  String get notifRescheduleRefused => 'Nouveau plan refusé par le client';
+
+  @override
+  String get notifCustomerLate => 'Client en retard';
+
+  @override
+  String get notifPayoutPrepared => 'Versement de la cagnotte à valider';
+
+  @override
+  String get notifPayoutDone => 'Cagnotte versée';
+
+  @override
+  String get notifGeneric => 'Nouvelle activité';
+
+  @override
+  String get contribPayMobileMoney => 'Payer par Mobile Money';
+
+  @override
+  String contribPaidMobileMoney(String montant) {
+    return '$montant payé : votre cotisation est validée.';
+  }
+
+  @override
+  String get contribMobileMoneyUnavailable =>
+      'Le paiement Mobile Money n’est pas encore ouvert pour cette tontine. Déclarez votre paiement avec une preuve.';
+
+  @override
+  String get contribNothingToPay =>
+      'Rien à payer pour ce nom sur le tour en cours.';
+
+  @override
+  String contribRemainingForTurn(String montant) {
+    return 'Reste $montant pour le tour en cours';
+  }
+
+  @override
+  String get contribMobileMoneyExplanation =>
+      'Validé d’office, sans preuve : l’argent rejoint la cagnotte du tour et sera versé au bénéficiaire.';
+
+  @override
+  String get potTitle => 'Cagnotte';
+
+  @override
+  String get potEmpty =>
+      'Aucune cotisation payée dans l’application pour l’instant.';
+
+  @override
+  String get potPayouts => 'Versements';
+
+  @override
+  String get potNoPayout => 'Aucun versement pour l’instant.';
+
+  @override
+  String get potTwoApprovalsRule =>
+      'Un membre du bureau prépare le versement ; un second membre du bureau, ou le bénéficiaire, le valide. L’argent part alors sur le numéro du bénéficiaire.';
+
+  @override
+  String potTurn(int position, String nom) {
+    return 'Tour $position · $nom';
+  }
+
+  @override
+  String get potCurrentTurn => 'En cours';
+
+  @override
+  String get potAvailable => 'disponible à verser';
+
+  @override
+  String potCollected(String montant) {
+    return 'Cotisé : $montant';
+  }
+
+  @override
+  String potPaidOut(String montant) {
+    return 'Versé : $montant';
+  }
+
+  @override
+  String potPending(String montant) {
+    return 'À valider : $montant';
+  }
+
+  @override
+  String get potPreparePayout => 'Préparer le versement';
+
+  @override
+  String get potPrepareTitle => 'Préparer le versement ?';
+
+  @override
+  String potPrepareMessage(String montant, String nom) {
+    return '$montant sera versé aux détenteurs de « $nom », sur leur numéro de versement, après une seconde validation.';
+  }
+
+  @override
+  String get potPrepared =>
+      'Versement préparé : il attend une seconde validation.';
+
+  @override
+  String get potPayoutPending => 'À valider';
+
+  @override
+  String get potPayoutDone => 'Versé';
+
+  @override
+  String get potPayoutCancelled => 'Annulé';
+
+  @override
+  String get potPayoutCancelledDone => 'Versement annulé.';
+
+  @override
+  String get potApproveTitle => 'Valider et envoyer ?';
+
+  @override
+  String potApproveMessage(String montant, String beneficiaire, String numero) {
+    return '$montant part maintenant vers $beneficiaire ($numero). Cette opération ne peut pas être annulée.';
+  }
+
+  @override
+  String get potApprove => 'Valider et envoyer';
+
+  @override
+  String get potApproved => 'Argent envoyé au bénéficiaire.';
+
+  @override
+  String get potWaitingSecondApproval =>
+      'Attend la validation d’un autre membre du bureau ou du bénéficiaire.';
+
+  @override
+  String get potMyNumber => 'Mon numéro de versement';
+
+  @override
+  String get potMyNumberMissing =>
+      'Ajoutez le numéro Mobile Money où recevoir votre cagnotte.';
+
+  @override
+  String get potMyNumberHint =>
+      'Quand votre tour arrive, la cagnotte est versée sur ce numéro.';
+
+  @override
+  String get potMyNumberSaved => 'Numéro de versement enregistré.';
+
+  @override
+  String get potMyNumberRemove => 'Retirer mon numéro';
+
+  @override
+  String potToApprove(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre versements à valider',
+      one: '1 versement à valider',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String potAvailableShort(String montant) {
+    return 'Disponible pour ce tour : $montant';
+  }
+
+  @override
+  String get shopStatementButton => 'Relevé mensuel (PDF)';
+
+  @override
+  String get shopStatementPickMonth => 'Quel mois ?';
+
+  @override
+  String get shopStatementHelp =>
+      'Paiements encaissés ce mois-là, par mode, avec une empreinte SHA-256.';
+
+  @override
+  String get navSectionGroup => 'Ce groupe';
+
+  @override
+  String get navSectionGeneral => 'Partout';
+
+  @override
+  String get navSwitchGroup => 'Changer de groupe';
+
+  @override
+  String get navNoGroup => 'Client du marché';
+
+  @override
+  String get navAccount => 'Mon compte';
+
+  @override
+  String get landingNavTontines => 'Tontines';
+
+  @override
+  String get landingNavShops => 'Boutiques';
+
+  @override
+  String get landingNavSecurity => 'Sécurité';
+
+  @override
+  String get landingSignIn => 'Se connecter';
+
+  @override
+  String get landingCreateAccount => 'Créer un compte';
+
+  @override
+  String get landingEyebrow => 'Tontines · Ventes à crédit · Mobile Money';
+
+  @override
+  String get landingHeroTitle =>
+      'Votre tontine et vos ventes à crédit, tenues au franc près.';
+
+  @override
+  String get landingHeroText =>
+      'Cotisations, tours, déclarations de paiement, échéanciers de vos clients : tout le groupe voit la même chose, et l’argent payé dans l’app attend en séquestre jusqu’à la remise.';
+
+  @override
+  String get landingHaveCode => 'J’ai un code d’invitation';
+
+  @override
+  String get landingTrustMomo => 'MTN MoMo et Orange Money';
+
+  @override
+  String get landingTrustEscrow => 'Argent en séquestre jusqu’à la remise';
+
+  @override
+  String get landingTrustReceipt => 'Un reçu numéroté pour chaque paiement';
+
+  @override
+  String get landingTontineOverline => 'Pour les tontines';
+
+  @override
+  String get landingTontineTitle =>
+      'Le cercle tourne, chacun sait où il en est.';
+
+  @override
+  String get landingTontineText =>
+      'Le bureau suit la collecte du tour en direct ; chaque membre voit ce qu’il doit, et quand il reçoit.';
+
+  @override
+  String get landingTontinePoint1 =>
+      'Échéancier généré, tours attribués par nom';
+
+  @override
+  String get landingTontinePoint2 =>
+      '« J’ai payé » avec preuve, validé par le bureau';
+
+  @override
+  String get landingTontinePoint3 =>
+      'Cagnotte Mobile Money, remise à deux signatures';
+
+  @override
+  String get landingShopOverline => 'Pour les boutiques';
+
+  @override
+  String get landingShopTitle =>
+      'Vendez à crédit, sans cahier ni relances gênantes.';
+
+  @override
+  String get landingShopText =>
+      'Fixez l’acompte et les échéances, envoyez le lien de paiement sur WhatsApp : le client accepte le plan et paie depuis son téléphone, même sans compte.';
+
+  @override
+  String get landingShopPoint1 => 'Plan de paiement accepté par le client';
+
+  @override
+  String get landingShopPoint2 =>
+      'Pénalités de retard contestables, rééchelonnement en un geste';
+
+  @override
+  String get landingShopPoint3 =>
+      'Relevé mensuel en PDF pour votre comptabilité';
+
+  @override
+  String get landingStepsOverline => 'Comment ça marche';
+
+  @override
+  String get landingStepsTitle => 'Trois étapes, aucune formation.';
+
+  @override
+  String get landingStep1Title => 'Créez votre groupe';
+
+  @override
+  String get landingStep1Text =>
+      'Une tontine ou une boutique, en deux minutes.';
+
+  @override
+  String get landingStep2Title => 'Invitez par code';
+
+  @override
+  String get landingStep2Text =>
+      'Partagez le code sur WhatsApp ; chacun rejoint depuis son téléphone ou le web.';
+
+  @override
+  String get landingStep3Title => 'Suivez chaque franc';
+
+  @override
+  String get landingStep3Text =>
+      'Cotisations, paiements et reçus au même endroit, pour tout le monde.';
+
+  @override
+  String get landingSecurityOverline => 'Sécurité';
+
+  @override
+  String get landingSecurityTitle =>
+      'L’argent des autres mérite des règles strictes.';
+
+  @override
+  String get landingSecurity1Title => 'Séquestre';
+
+  @override
+  String get landingSecurity1Text =>
+      'Un paiement fait dans l’app attend la confirmation de remise avant d’être versé à la boutique.';
+
+  @override
+  String get landingSecurity2Title => 'Preuve obligatoire';
+
+  @override
+  String get landingSecurity2Text =>
+      'Un paiement en espèces ou hors de l’app exige une preuve et la validation du bureau.';
+
+  @override
+  String get landingSecurity3Title => 'Données cloisonnées';
+
+  @override
+  String get landingSecurity3Text =>
+      'Chaque groupe ne voit que ses propres membres, commandes et paiements.';
+
+  @override
+  String get landingSecurity4Title => 'Jamais deux fois';
+
+  @override
+  String get landingSecurity4Text =>
+      'Chaque paiement porte une clé unique : un double clic ne débite pas deux fois.';
+
+  @override
+  String get landingCtaTitle =>
+      'Lancez votre groupe avant la prochaine réunion.';
+
+  @override
+  String get landingCtaText =>
+      'Créez un compte, invitez le bureau, et la prochaine collecte se fait dans l’app.';
+
+  @override
+  String get landingFooterTagline =>
+      'Tontines et ventes à crédit, au Cameroun et ailleurs.';
+
+  @override
+  String landingFooterRights(int annee) {
+    return '© $annee DjanguiBook';
+  }
+
+  @override
+  String get landingOtherLanguage => 'English';
+
+  @override
+  String get landingMockPlan => 'Réfrigérateur 2 portes';
+
+  @override
+  String get landingMockDeposit => 'Acompte';
+
+  @override
+  String landingMockInstalment(int numero) {
+    return 'Échéance $numero';
+  }
+
+  @override
+  String get landingMockLinkSent => 'Lien envoyé sur WhatsApp';
+
+  @override
+  String get landingMockAccepted => 'Plan accepté';
 }

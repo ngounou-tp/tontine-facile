@@ -23,8 +23,14 @@ file_size_limit = "1MiB"
 
 [auth]
 enabled = true
-site_url = "https://djanguibook.pages.dev"
-additional_redirect_urls = ["djanguibook://login-callback"]
+# Version web (Vercel) : retour des e-mails de confirmation et de la
+# connexion Google ; aperçus Vercel compris.
+site_url = "https://djanguibook.vercel.app"
+additional_redirect_urls = [
+  "djanguibook://login-callback",
+  "https://djanguibook.vercel.app/**",
+  "https://djanguibook-*.vercel.app/**",
+]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true
@@ -51,6 +57,15 @@ double_confirm_changes = true
 [functions.send-invitation-email]
 verify_jwt = false
 
+# Lien de paiement public (client sans compte) : clé publishable seulement,
+# l'autorisation vient du jeton du lien (`auth: 'publishable'`).
+[functions.payment-link]
+verify_jwt = false
+
+# Appelée par la base (pg_cron + pg_net) avec la clé secrète (`auth: 'secret'`).
+[functions.reconcile]
+verify_jwt = false
+
 [auth.external.google]
 enabled = false
 client_id = "env(GOOGLE_WEB_CLIENT_ID)"
@@ -68,6 +83,17 @@ secret = "env(APPLE_CLIENT_SECRET)"
 # ---------------------------------------------------------------------------
 [remotes.dev]
 project_id = "cjrnlzopcnawbxpoudcn"
+
+# Développement : aussi `flutter run -d chrome` en local.
+[remotes.dev.auth]
+site_url = "https://djanguibook.vercel.app"
+additional_redirect_urls = [
+  "djanguibook://login-callback",
+  "https://djanguibook.vercel.app/**",
+  "https://djanguibook-*.vercel.app/**",
+  "http://localhost:*/**",
+  "http://127.0.0.1:*/**",
+]
 
 # Pas d'e-mail de confirmation en développement : le compte est actif dès sa
 # création, l'app ramène à l'écran de connexion (e-mail déjà rempli).

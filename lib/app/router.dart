@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../domain/entities/session.dart';
 import '../domain/entities/tontine.dart';
+import '../features/accueil_public/presentation/pages/racine_page.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/application/auth_providers.dart';
 import '../features/auth/presentation/pages/choix_parcours_page.dart';
@@ -13,6 +13,8 @@ import '../features/auth/presentation/pages/inscription_page.dart';
 import '../features/auth/presentation/pages/nouveau_mot_de_passe_page.dart';
 import '../features/auth/presentation/pages/rejoindre_tontine_page.dart';
 import '../features/auth/presentation/pages/verify_email_page.dart';
+import '../features/caisse_tontine/presentation/pages/cagnotte_page.dart';
+import '../features/caisse_tontine/presentation/pages/cotiser_page.dart';
 import '../features/boutique/presentation/pages/boutique_home_page.dart';
 import '../features/boutique/presentation/pages/creer_boutique_page.dart';
 import '../features/boutique/presentation/pages/versement_page.dart';
@@ -34,18 +36,20 @@ import '../features/marche/presentation/pages/boutique_marche_page.dart';
 import '../features/marche/presentation/pages/commande_boutique_page.dart';
 import '../features/marche/presentation/pages/commandes_boutique_page.dart';
 import '../features/marche/presentation/pages/demande_achat_page.dart';
+import '../features/marche/presentation/pages/lien_paiement_page.dart';
 import '../features/marche/presentation/pages/marche_page.dart';
 import '../features/marche/presentation/pages/mes_achats_page.dart';
 import '../features/marche/presentation/pages/payer_achat_page.dart';
 import '../features/marche/presentation/pages/produit_form_page.dart';
 import '../features/marche/presentation/pages/produits_boutique_page.dart';
 import '../features/marche/presentation/pages/statistiques_boutique_page.dart';
+import '../features/marche/presentation/pages/vendre_page.dart';
+import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/tontine/presentation/pages/creer_tontine_page.dart';
 import '../features/tontine/presentation/pages/home_page.dart';
 import '../features/tontine/presentation/pages/modifier_tontine_page.dart';
 import '../features/tontine/presentation/pages/reglages_page.dart';
-import '../shared/pages/route_placeholder_page.dart';
-import '../core/constants/app_constants.dart';
+import '../shared/layout/coque_adaptative.dart';
 
 /// Fournit le routeur réactif à l'état Firebase et au profil Firestore.
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -98,11 +102,23 @@ abstract final class AppRouter {
   static const commandesBoutiquePath = '$boutiquePath/commandes';
   static String commandeBoutiquePath(String commandeId) => '$commandesBoutiquePath/$commandeId';
   static const statistiquesBoutiquePath = '$boutiquePath/statistiques';
+  static const nouvelleVentePath = '$commandesBoutiquePath/nouvelle';
+
+  /// Lien de paiement public (client avec ou sans compte, sur le web).
+  static const lienPaiementRacine = '/p';
+  static String lienPaiementPath(String jeton) => '$lienPaiementRacine/$jeton';
+
+  /// Boîte de réception : tout compte connecté.
+  static const notificationsPath = '/notifications';
+
+  // Argent de la tontine passé par l'application.
+  static const cagnottePath = '/cagnotte';
+  static String cotiserPath(String nomId) => '/cotiser/$nomId';
 
   static final routes = <RouteBase>[
     GoRoute(
       path: rootPath,
-      builder: (_, _) => const RoutePlaceholderPage(title: AppConstants.appName),
+      builder: (_, _) => const RacinePage(),
     ),
     GoRoute(
       path: onboardingPath,
@@ -145,163 +161,200 @@ abstract final class AppRouter {
       builder: (_, _) => const CreerBoutiquePage(),
     ),
     GoRoute(
-      path: boutiquePath,
-      name: 'boutique',
-      builder: (_, _) => const BoutiqueHomePage(),
-    ),
-    GoRoute(
-      path: versementPath,
-      name: 'versement',
-      builder: (_, _) => const VersementPage(),
-    ),
-    GoRoute(
-      path: produitsBoutiquePath,
-      name: 'produits-boutique',
-      builder: (_, _) => const ProduitsBoutiquePage(),
-    ),
-    GoRoute(
-      path: nouveauProduitPath,
-      name: 'nouveau-produit',
-      builder: (_, _) => const ProduitFormPage(),
-    ),
-    GoRoute(
-      path: '$produitsBoutiquePath/:produitId',
-      name: 'produit',
-      builder: (_, state) => ProduitFormPage(produitId: state.pathParameters['produitId']),
-    ),
-    GoRoute(
-      path: commandesBoutiquePath,
-      name: 'commandes-boutique',
-      builder: (_, _) => const CommandesBoutiquePage(),
-    ),
-    GoRoute(
-      path: '$commandesBoutiquePath/:commandeId',
-      name: 'commande-boutique',
-      builder: (_, state) => CommandeBoutiquePage(commandeId: state.pathParameters['commandeId']!),
-    ),
-    GoRoute(
-      path: statistiquesBoutiquePath,
-      name: 'statistiques-boutique',
-      builder: (_, _) => const StatistiquesBoutiquePage(),
-    ),
-    GoRoute(
-      path: marchePath,
-      name: 'marche',
-      builder: (_, _) => const MarchePage(),
-    ),
-    GoRoute(
-      path: '$marchePath/boutiques/:boutiqueId',
-      name: 'boutique-marche',
-      builder: (_, state) => BoutiqueMarchePage(boutiqueId: state.pathParameters['boutiqueId']!),
-    ),
-    GoRoute(
-      path: '$marchePath/boutiques/:boutiqueId/produits/:produitId',
-      name: 'demande-achat',
-      builder: (_, state) => DemandeAchatPage(
-        boutiqueId: state.pathParameters['boutiqueId']!,
-        produitId: state.pathParameters['produitId']!,
-      ),
-    ),
-    GoRoute(
-      path: achatsPath,
-      name: 'achats',
-      builder: (_, _) => const MesAchatsPage(),
-    ),
-    GoRoute(
-      path: '$achatsPath/:commandeId',
-      name: 'achat',
-      builder: (_, state) => AchatPage(commandeId: state.pathParameters['commandeId']!),
-    ),
-    GoRoute(
-      path: '$achatsPath/:commandeId/payer',
-      name: 'payer-achat',
-      builder: (_, state) => PayerAchatPage(commandeId: state.pathParameters['commandeId']!),
+      path: '$lienPaiementRacine/:jeton',
+      name: 'lien-paiement',
+      builder: (_, state) => LienPaiementPage(jeton: state.pathParameters['jeton']!),
     ),
     GoRoute(
       path: nouveauMotDePassePath,
       name: 'nouveau-mot-de-passe',
       builder: (_, _) => const NouveauMotDePassePage(),
     ),
-    GoRoute(
-      path: groupesPath,
-      name: 'groupes',
-      builder: (_, _) => const MesGroupesPage(),
-    ),
-    GoRoute(
-      path: accueilPath,
-      name: 'accueil',
-      builder: (_, _) => const HomePage(),
-    ),
-    GoRoute(
-      path: espaceMembrePath,
-      name: 'espace-membre',
-      builder: (_, _) => const EspaceMembrePage(),
-    ),
-    GoRoute(
-      path: '$espaceMembrePath/declarer/:nomId',
-      name: 'declarer-paiement',
-      builder: (_, state) => DeclarerPaiementPage(nomId: state.pathParameters['nomId']!),
-    ),
-    GoRoute(
-      path: membresPath,
-      name: 'membres',
-      builder: (_, _) => const MembresPage(),
-    ),
-    GoRoute(
-      path: '$membresPath/ajouter',
-      name: 'ajouter-membre',
-      builder: (_, _) => const AjouterMembrePage(),
-    ),
-    GoRoute(
-      path: '$membresPath/noms/nouveau',
-      name: 'attribuer-nom',
-      builder: (_, _) => const AttribuerNomPage(),
-    ),
-    GoRoute(
-      path: '$membresPath/noms/:nomId',
-      name: 'modifier-nom',
-      builder: (_, state) => AttribuerNomPage(nomId: state.pathParameters['nomId']),
-    ),
-    GoRoute(
-      path: '$membresPath/:membreId',
-      name: 'fiche-membre',
-      builder: (_, state) => FicheMembrePage(membreId: state.pathParameters['membreId']!),
-    ),
-    GoRoute(
-      path: echeancierPath,
-      name: 'echeancier',
-      builder: (_, _) => const EcheancierPage(),
-    ),
-    GoRoute(
-      path: reglagesPath,
-      name: 'reglages',
-      builder: (_, _) => const ReglagesPage(),
-    ),
-    GoRoute(
-      path: '$reglagesPath/tontine',
-      name: 'modifier-tontine',
-      builder: (_, _) => const ModifierTontinePage(),
-    ),
-    GoRoute(
-      path: '$cotisationsPath/:tourId',
-      name: 'cotisations',
-      builder: (_, state) => SaisirCotisationPage(tourId: state.pathParameters['tourId']!),
-    ),
-    GoRoute(
-      path: declarationsPath,
-      name: 'declarations',
-      builder: (_, _) => const DeclarationsEnAttentePage(),
-    ),
-    GoRoute(
-      path: '$declarationsPath/:declarationId',
-      name: 'detail-declaration',
-      builder: (_, state) =>
-          DetailDeclarationPage(declarationId: state.pathParameters['declarationId']!),
+    // Écrans de l'application connectée : la coque pose la navigation
+    // propre à chaque plateforme (barre flottante, rail, barre latérale).
+    ShellRoute(
+      builder: (_, state, child) => CoqueAdaptative(emplacement: state.uri.path, child: child),
+      routes: [
+        GoRoute(
+          path: boutiquePath,
+          name: 'boutique',
+          builder: (_, _) => const BoutiqueHomePage(),
+        ),
+        GoRoute(
+          path: versementPath,
+          name: 'versement',
+          builder: (_, _) => const VersementPage(),
+        ),
+        GoRoute(
+          path: produitsBoutiquePath,
+          name: 'produits-boutique',
+          builder: (_, _) => const ProduitsBoutiquePage(),
+        ),
+        GoRoute(
+          path: nouveauProduitPath,
+          name: 'nouveau-produit',
+          builder: (_, _) => const ProduitFormPage(),
+        ),
+        GoRoute(
+          path: '$produitsBoutiquePath/:produitId',
+          name: 'produit',
+          builder: (_, state) => ProduitFormPage(produitId: state.pathParameters['produitId']),
+        ),
+        GoRoute(
+          path: commandesBoutiquePath,
+          name: 'commandes-boutique',
+          builder: (_, _) => const CommandesBoutiquePage(),
+        ),
+        GoRoute(
+          path: nouvelleVentePath,
+          name: 'nouvelle-vente',
+          builder: (_, _) => const VendrePage(),
+        ),
+        GoRoute(
+          path: '$commandesBoutiquePath/:commandeId',
+          name: 'commande-boutique',
+          builder: (_, state) => CommandeBoutiquePage(commandeId: state.pathParameters['commandeId']!),
+        ),
+        GoRoute(
+          path: statistiquesBoutiquePath,
+          name: 'statistiques-boutique',
+          builder: (_, _) => const StatistiquesBoutiquePage(),
+        ),
+        GoRoute(
+          path: marchePath,
+          name: 'marche',
+          builder: (_, _) => const MarchePage(),
+        ),
+        GoRoute(
+          path: '$marchePath/boutiques/:boutiqueId',
+          name: 'boutique-marche',
+          builder: (_, state) => BoutiqueMarchePage(boutiqueId: state.pathParameters['boutiqueId']!),
+        ),
+        GoRoute(
+          path: '$marchePath/boutiques/:boutiqueId/produits/:produitId',
+          name: 'demande-achat',
+          builder: (_, state) => DemandeAchatPage(
+            boutiqueId: state.pathParameters['boutiqueId']!,
+            produitId: state.pathParameters['produitId']!,
+          ),
+        ),
+        GoRoute(
+          path: achatsPath,
+          name: 'achats',
+          builder: (_, _) => const MesAchatsPage(),
+        ),
+        GoRoute(
+          path: '$achatsPath/:commandeId',
+          name: 'achat',
+          builder: (_, state) => AchatPage(commandeId: state.pathParameters['commandeId']!),
+        ),
+        GoRoute(
+          path: '$achatsPath/:commandeId/payer',
+          name: 'payer-achat',
+          builder: (_, state) => PayerAchatPage(commandeId: state.pathParameters['commandeId']!),
+        ),
+        GoRoute(
+          path: notificationsPath,
+          name: 'notifications',
+          builder: (_, _) => const NotificationsPage(),
+        ),
+        GoRoute(
+          path: cagnottePath,
+          name: 'cagnotte',
+          builder: (_, _) => const CagnottePage(),
+        ),
+        GoRoute(
+          path: '/cotiser/:nomId',
+          name: 'cotiser',
+          builder: (_, state) => CotiserPage(nomId: state.pathParameters['nomId']!),
+        ),
+        GoRoute(
+          path: groupesPath,
+          name: 'groupes',
+          builder: (_, _) => const MesGroupesPage(),
+        ),
+        GoRoute(
+          path: accueilPath,
+          name: 'accueil',
+          builder: (_, _) => const HomePage(),
+        ),
+        GoRoute(
+          path: espaceMembrePath,
+          name: 'espace-membre',
+          builder: (_, _) => const EspaceMembrePage(),
+        ),
+        GoRoute(
+          path: '$espaceMembrePath/declarer/:nomId',
+          name: 'declarer-paiement',
+          builder: (_, state) => DeclarerPaiementPage(nomId: state.pathParameters['nomId']!),
+        ),
+        GoRoute(
+          path: membresPath,
+          name: 'membres',
+          builder: (_, _) => const MembresPage(),
+        ),
+        GoRoute(
+          path: '$membresPath/ajouter',
+          name: 'ajouter-membre',
+          builder: (_, _) => const AjouterMembrePage(),
+        ),
+        GoRoute(
+          path: '$membresPath/noms/nouveau',
+          name: 'attribuer-nom',
+          builder: (_, _) => const AttribuerNomPage(),
+        ),
+        GoRoute(
+          path: '$membresPath/noms/:nomId',
+          name: 'modifier-nom',
+          builder: (_, state) => AttribuerNomPage(nomId: state.pathParameters['nomId']),
+        ),
+        GoRoute(
+          path: '$membresPath/:membreId',
+          name: 'fiche-membre',
+          builder: (_, state) => FicheMembrePage(membreId: state.pathParameters['membreId']!),
+        ),
+        GoRoute(
+          path: echeancierPath,
+          name: 'echeancier',
+          builder: (_, _) => const EcheancierPage(),
+        ),
+        GoRoute(
+          path: reglagesPath,
+          name: 'reglages',
+          builder: (_, _) => const ReglagesPage(),
+        ),
+        GoRoute(
+          path: '$reglagesPath/tontine',
+          name: 'modifier-tontine',
+          builder: (_, _) => const ModifierTontinePage(),
+        ),
+        GoRoute(
+          path: '$cotisationsPath/:tourId',
+          name: 'cotisations',
+          builder: (_, state) => SaisirCotisationPage(tourId: state.pathParameters['tourId']!),
+        ),
+        GoRoute(
+          path: declarationsPath,
+          name: 'declarations',
+          builder: (_, _) => const DeclarationsEnAttentePage(),
+        ),
+        GoRoute(
+          path: '$declarationsPath/:declarationId',
+          name: 'detail-declaration',
+          builder: (_, state) =>
+              DetailDeclarationPage(declarationId: state.pathParameters['declarationId']!),
+        ),
+      ],
     ),
   ];
 
   static String? redirect(Ref ref, GoRouterState state) {
     final location = state.uri.path;
+
+    // Lien de paiement : ouvert à tous, avec ou sans compte, avant même la
+    // découverte de l'app (le client arrive d'un message WhatsApp).
+    if (location.startsWith('$lienPaiementRacine/')) return null;
+
     final sessionState = ref.read(sessionProvider);
 
     if (sessionState.isLoading) return null;
@@ -309,6 +362,19 @@ abstract final class AppRouter {
 
     final Session? session = sessionState.value;
     if (session == null) {
+      // Web : le visiteur arrive sur la page d'accueil publique (ce qu'est
+      // l'app, pour qui, comment), jamais sur la découverte en trois écrans
+      // pensée pour le premier lancement sur téléphone.
+      if (kIsWeb) {
+        if (location == onboardingPath) return rootPath;
+        return (location == rootPath ||
+                _isPublic(location) ||
+                location == rejoindrePath ||
+                location == verifyEmailPath)
+            ? null
+            : connexionPath;
+      }
+
       // Premier lancement : la découverte de l'app passe avant tout le
       // reste. Une fois vue (ou passée), elle ne revient plus.
       final onboardingVu = ref.read(onboardingVuProvider);
@@ -333,7 +399,7 @@ abstract final class AppRouter {
 
     // Marché et achats : accessibles à tout compte, qu'il gère une tontine,
     // une boutique ou rien du tout (acheteur seulement).
-    if (_estMarche(location)) return null;
+    if (_estMarche(location) || location == notificationsPath) return null;
 
     // Aucun groupe encore : créer une tontine ou en rejoindre une.
     final profil = session.profil;

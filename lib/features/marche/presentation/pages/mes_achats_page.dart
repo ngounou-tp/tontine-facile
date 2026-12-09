@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../shared/layout/disposition.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
@@ -19,6 +20,7 @@ import '../../../../shared/widgets/section_header.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
 import '../../application/marche_providers.dart';
 import '../widgets/marche_widgets.dart';
+import '../../../notifications/presentation/widgets/bouton_notifications.dart';
 
 /// Mes achats à crédit. Une question : « combien dois-je payer, et
 /// quand ? » — d'où le total restant en tête, puis ce qui est à payer.
@@ -33,13 +35,18 @@ class MesAchatsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: const AuroraEnTete(),
-        leading: IconButton(
+        // Barre latérale ou rail : la section y est déjà, pas de retour.
+        automaticallyImplyLeading: !context.disposition.aNavigationLaterale,
+        leading: context.disposition.aNavigationLaterale
+            ? null
+            : IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: l10n.commonBack,
           onPressed: () => context.canPop() ? context.pop() : context.go(AppRouter.marchePath),
         ),
         title: Text(l10n.purchasesTitle),
         actions: [
+          const BoutonNotifications(),
           IconButton(
             tooltip: l10n.marketTitle,
             icon: const Icon(Icons.storefront_outlined),
@@ -65,8 +72,7 @@ class MesAchatsPage extends ConsumerWidget {
             final enAttente = achats.where((c) => c.statut == StatutCommande.enAttente || c.statut == StatutCommande.soldee).toList();
             final termines = achats.where((c) => c.statut.terminee).toList();
             var rang = 0;
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
+            return ListeAdaptative(
               children: [
                 FadeSlideIn(index: rang++, child: _Synthese(achats: achats)),
                 for (final (titre, liste) in [
@@ -77,10 +83,14 @@ class MesAchatsPage extends ConsumerWidget {
                   if (liste.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.lg),
                     SectionHeader(title: titre),
-                    for (final achat in liste) ...[
-                      FadeSlideIn(index: rang++, child: _CarteAchat(achat: achat)),
-                      const SizedBox(height: AppSpacing.sm),
-                    ],
+                    GrilleAdaptative(
+                      largeurMinCase: 340,
+                      maxColonnes: 3,
+                      espacement: AppSpacing.sm,
+                      children: [
+                        for (final achat in liste) FadeSlideIn(index: rang++, child: _CarteAchat(achat: achat)),
+                      ],
+                    ),
                   ],
               ],
             );
@@ -195,7 +205,7 @@ class _CarteAchat extends StatelessWidget {
           ),
           if (achat.statut != StatutCommande.enAttente && achat.statut != StatutCommande.refusee) ...[
             const SizedBox(height: AppSpacing.sm),
-            ProgressionAchat(commande: achat),
+            ProgressionAchat.de(achat),
           ],
           if (retard > 0) ...[
             const SizedBox(height: AppSpacing.xs),

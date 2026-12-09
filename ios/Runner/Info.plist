@@ -25,9 +25,15 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>DjanguiBook uses the camera to photograph your payment receipts.</string>
+	<string>DjanguiBook uses the camera to photograph payment receipts, your products and handovers.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>DjanguiBook needs access to your photos to attach a payment receipt.</string>
+	<string>DjanguiBook needs access to your photos to attach a payment receipt or a product photo.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>whatsapp</string>
+		<string>tel</string>
+		<string>https</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

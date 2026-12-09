@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../shared/layout/disposition.dart';
 import '../../../../app/theme.dart';
 import '../../../../data/supabase/supabase_config.dart';
 import '../../../../domain/entities/adhesion.dart';
@@ -51,7 +52,11 @@ class MesGroupesPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: const AuroraEnTete(),
-        leading: IconButton(
+        // Barre latérale ou rail : la section y est déjà, pas de retour.
+        automaticallyImplyLeading: !context.disposition.aNavigationLaterale,
+        leading: context.disposition.aNavigationLaterale
+            ? null
+            : IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: l10n.commonBack,
           onPressed: () => context.go(AppRouter.rootPath),
