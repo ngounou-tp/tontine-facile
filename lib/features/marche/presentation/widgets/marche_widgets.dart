@@ -19,8 +19,8 @@ import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAut
 import '../../../boutique/presentation/widgets/categorie_grid.dart' show CategorieBoutiqueIcone;
 import '../../application/marche_providers.dart';
 
-/// Visuel d'un produit ou d'une boutique sans photo : un dégradé propre à
-/// son nom (toujours le même) et l'icône de sa catégorie.
+/// Visuel d'un produit ou d'une boutique sans photo : une tuile teintée
+/// propre à son nom (toujours la même) et l'icône de sa catégorie.
 class VisuelProduit extends StatelessWidget {
   const VisuelProduit({required this.graine, required this.categorie, this.taille = 56, this.rayon, super.key});
 
@@ -29,26 +29,26 @@ class VisuelProduit extends StatelessWidget {
   final double taille;
   final double? rayon;
 
-  static const _degrades = [
-    [Color(0xFF4F69E6), Color(0xFF2A3AA6)],
-    [Color(0xFFF8C866), Color(0xFFE39A2C)],
-    [Color(0xFF3DBB85), Color(0xFF1E8A5A)],
-    [Color(0xFF6FC3D0), Color(0xFF1E7F93)],
-    [Color(0xFFB59CF0), Color(0xFF6E52C8)],
-    [Color(0xFFF29A7E), Color(0xFFC2412D)],
+  /// (fond, encre) : des teintes du thème, jamais une couleur de statut.
+  static const _teintes = [
+    (AppColors.sand, AppColors.ink),
+    (AppColors.accentSoft, AppColors.warningInk),
+    (AppColors.indigoSoft, AppColors.indigo),
+    (AppColors.field, AppColors.slate),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final degrade = _degrades[graine.codeUnits.fold(0, (a, b) => a + b) % _degrades.length];
+    final (fond, encre) = _teintes[graine.codeUnits.fold(0, (a, b) => a + b) % _teintes.length];
     return Container(
       width: taille,
       height: taille,
       decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: degrade),
+        color: fond,
         borderRadius: BorderRadius.circular(rayon ?? AppSpacing.controlRadius),
+        border: fond == AppColors.field ? Border.all(color: AppColors.line) : null,
       ),
-      child: Icon(categorie.icone, color: AppColors.surface, size: taille * 0.46),
+      child: Icon(categorie.icone, color: encre, size: taille * 0.46),
     );
   }
 }

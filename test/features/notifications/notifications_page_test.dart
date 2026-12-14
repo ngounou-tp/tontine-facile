@@ -28,9 +28,9 @@ void main() {
     notifications = FakeNotificationsRepository();
   });
 
-  Future<void> pump(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(390, 844) * 3;
-    tester.view.devicePixelRatio = 3;
+  Future<void> pump(WidgetTester tester, {Size taille = const Size(390, 844), double dpr = 3}) async {
+    tester.view.physicalSize = taille * dpr;
+    tester.view.devicePixelRatio = dpr;
     addTearDown(tester.view.reset);
 
     final container = ProviderContainer(
@@ -58,10 +58,10 @@ void main() {
   testWidgets('boîte vide : elle explique ce qui arrivera ici', (tester) async {
     await pump(tester);
     expect(find.text('Rien de nouveau'), findsOneWidget);
-    expect(find.text('Tout lire'), findsNothing);
+    expect(find.byTooltip('Tout lire'), findsNothing);
   });
 
-  testWidgets('groupées par jour ; « Tout lire » vide la pastille', (tester) async {
+  testWidgets('non lues sous « Nouveau », lues sous « Plus tôt » ; « Tout lire » vide la pastille', (tester) async {
     final maintenant = DateTime.now();
     notifications
       ..ajouter(NotificationApp(
@@ -74,18 +74,19 @@ void main() {
       ))
       ..ajouter(NotificationApp(id: 'n2', type: 'penalite', creeLe: maintenant, commandeId: 'c1', libelle: 'Téléviseur'))
       ..ajouter(NotificationApp(id: 'n3', type: 'typeFutur', creeLe: maintenant));
+    await notifications.marquerLues(['n1']);
     await pump(tester);
 
-    expect(find.text("Aujourd'hui"), findsOneWidget);
-    expect(find.text('Hier'), findsOneWidget);
+    expect(find.text('Nouveau'), findsOneWidget);
+    expect(find.text('Plus tôt'), findsOneWidget);
     expect(find.text('Échéance dans 3 jours'), findsOneWidget);
     expect(find.text('Pénalité de retard appliquée'), findsOneWidget);
     expect(find.text('Nouvelle activité'), findsOneWidget, reason: 'un type inconnu reste lisible');
 
-    await tester.tap(find.text('Tout lire'));
+    await tester.tap(find.byTooltip('Tout lire'));
     await tester.pumpAndSettle();
     expect(notifications.notifications.every((n) => n.lue), isTrue);
-    expect(find.text('Tout lire'), findsNothing);
+    expect(find.byTooltip('Tout lire'), findsNothing);
   });
 
   testWidgets('toucher une notification sans destination la marque lue', (tester) async {
@@ -95,6 +96,43 @@ void main() {
     await tester.tap(find.text('Nouvelle activité'));
     await tester.pumpAndSettle();
     expect(notifications.notifications.single.lue, isTrue);
+  });
+
+  testWidgets('une échéance dépassée affiche ses jours de retard', (tester) async {
+    final maintenant = DateTime.now();
+    notifications.ajouter(NotificationApp(
+      id: 'n1',
+      type: 'retard',
+      creeLe: maintenant,
+      commandeId: 'c1',
+      libelle: 'Réfrigérateur 250 L',
+      montant: 30000,
+      echeance: maintenant.subtract(const Duration(days: 16)),
+    ));
+    await pump(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('16 j'), findsOneWidget);
+  });
+
+  testWidgets('bureau : filtres Toutes / Non lues / Tontine / Achats', (tester) async {
+    final maintenant = DateTime.now();
+    notifications
+      ..ajouter(NotificationApp(id: 'n1', type: 'penalite', creeLe: maintenant, commandeId: 'c1', libelle: 'Téléviseur'))
+      ..ajouter(NotificationApp(id: 'n2', type: 'versementTontineEffectue', creeLe: maintenant, groupeId: 'g1'));
+    await pump(tester, taille: const Size(1440, 1000), dpr: 1);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Tous vos groupes et achats'), findsOneWidget);
+    expect(find.text('À traiter'), findsOneWidget);
+    expect(find.text('Pénalité de retard appliquée'), findsOneWidget);
+
+    await tester.tap(find.text('Tontine'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pénalité de retard appliquée'), findsNothing);
+
+    await tester.tap(find.text('Achats'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pénalité de retard appliquée'), findsOneWidget);
   });
 
   test('chaque type envoyé par le serveur a son titre', () {

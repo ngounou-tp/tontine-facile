@@ -14,7 +14,6 @@ import '../../../../domain/entities/membre.dart';
 import '../../../../domain/entities/nom.dart';
 import '../../../../domain/entities/tontine.dart';
 import '../../../../domain/entities/tour.dart';
-import '../../../../shared/state/flash_message.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_pill.dart';
@@ -24,12 +23,12 @@ import '../../../../shared/widgets/loading_view.dart';
 import '../../../../shared/widgets/member_avatar.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../auth/application/auth_providers.dart';
-import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
 import '../../../echeancier/application/echeancier_providers.dart';
 import '../../../membres/application/membres_providers.dart';
 import '../../../tontine/application/tontine_providers.dart';
 import '../../application/cotisations_providers.dart';
 import '../../application/declaration_controller.dart';
+import '../widgets/actions_declaration.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/aurora.dart';
 
@@ -42,64 +41,15 @@ class DetailDeclarationPage extends ConsumerWidget {
 
   final String declarationId;
 
-  Future<void> _valider(
-    BuildContext context,
-    WidgetRef ref,
-    String tontineId,
-    Declaration declaration,
-    Tontine tontine,
-    Nom nom,
-    Tour tour,
-  ) async {
-    final adminUid = ref.read(sessionProvider).value?.utilisateur.uid;
-    if (adminUid == null) return;
-    try {
-      await ref.read(declarationControllerProvider.notifier).validerDeclaration(
-            tontineId: tontineId,
-            declaration: declaration,
-            tontine: tontine,
-            nom: nom,
-            tour: tour,
-            adminUid: adminUid,
-          );
-      if (context.mounted) {
-        ref.read(flashMessageProvider.notifier).set(L10n.current.declValidated);
-        context.go(AppRouter.declarationsPath);
-      }
-    } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(messageErreurAuth(error))));
-      }
+  Future<void> _valider(BuildContext context, WidgetRef ref, Declaration declaration) async {
+    if (await validerDeclaration(context, ref, declaration) && context.mounted) {
+      context.go(AppRouter.declarationsPath);
     }
   }
 
-  Future<void> _refuser(
-    BuildContext context,
-    WidgetRef ref,
-    String tontineId,
-    Declaration declaration,
-  ) async {
-    final motif = await showDialog<String>(
-      context: context,
-      builder: (context) => const _MotifRefusDialog(),
-    );
-    if (motif == null || !context.mounted) return;
-    try {
-      await ref.read(declarationControllerProvider.notifier).refuserDeclaration(
-            tontineId: tontineId,
-            declaration: declaration,
-            motif: motif,
-          );
-      if (context.mounted) {
-        ref.read(flashMessageProvider.notifier).set(L10n.current.declRejected);
-        context.go(AppRouter.declarationsPath);
-      }
-    } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(messageErreurAuth(error))));
-      }
+  Future<void> _refuser(BuildContext context, WidgetRef ref, Declaration declaration) async {
+    if (await refuserDeclaration(context, ref, declaration) && context.mounted) {
+      context.go(AppRouter.declarationsPath);
     }
   }
 
@@ -150,9 +100,8 @@ class DetailDeclarationPage extends ConsumerWidget {
                   tours: toursAsync.value ?? const [],
                   isAdmin: ref.watch(isAdminProvider),
                   monMembreId: ref.watch(sessionProvider).value?.profil?.membreId,
-                  onValider: (declaration, tontine, nom, tour) =>
-                      _valider(context, ref, tontineId!, declaration, tontine, nom, tour),
-                  onRefuser: (declaration) => _refuser(context, ref, tontineId!, declaration),
+                  onValider: (declaration, tontine, nom, tour) => _valider(context, ref, declaration),
+                  onRefuser: (declaration) => _refuser(context, ref, declaration),
                 ),
     );
   }
@@ -300,7 +249,7 @@ class _Contenu extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               SectionHeader(title: context.l10n.declProofOfPayment),
-              _CartePreuve(preuveId: declaration.preuveId),
+              CartePreuve(preuveId: declaration.preuveId),
               if (peutTraiter) ...[
                 const SizedBox(height: AppSpacing.xl),
                 AppButton(
@@ -341,8 +290,9 @@ class _Contenu extends ConsumerWidget {
       };
 }
 
-class _CartePreuve extends ConsumerWidget {
-  const _CartePreuve({required this.preuveId});
+/// Capture de la preuve de paiement, agrandissable en plein écran.
+class CartePreuve extends ConsumerWidget {
+  const CartePreuve({required this.preuveId, super.key});
 
   final String preuveId;
 
@@ -440,14 +390,15 @@ class _CartePreuve extends ConsumerWidget {
   }
 }
 
-class _MotifRefusDialog extends StatefulWidget {
-  const _MotifRefusDialog();
+/// Demande le motif d'un refus (obligatoire, montré au membre).
+class MotifRefusDialog extends StatefulWidget {
+  const MotifRefusDialog({super.key});
 
   @override
-  State<_MotifRefusDialog> createState() => _MotifRefusDialogState();
+  State<MotifRefusDialog> createState() => MotifRefusDialogState();
 }
 
-class _MotifRefusDialogState extends State<_MotifRefusDialog> {
+class MotifRefusDialogState extends State<MotifRefusDialog> {
   final _motif = TextEditingController();
   String? _erreur;
 

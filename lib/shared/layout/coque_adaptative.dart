@@ -20,8 +20,9 @@ import 'sections.dart';
 
 /// Cadre de l'application connectée, choisi selon la largeur :
 ///
-/// * téléphone : l'écran tel quel, avec la barre flottante en bas sur les
-///   écrans de premier niveau (Wave, Revolut : une main, le pouce) ;
+/// * téléphone : la barre d'onglets en bas, écrite pour la plateforme
+///   (barre iOS translucide, barre Material 3 à pilule sur Android), sur tous
+///   les écrans d'un onglet sauf les formulaires ;
 /// * tablette : rail de navigation à gauche ;
 /// * ordinateur et web : barre latérale complète (Linear, Stripe), le groupe
 ///   affiché en tête, les écrans de lecture posés au centre comme un document.
@@ -40,6 +41,14 @@ class CoqueAdaptative extends ConsumerWidget {
   static bool estLarge(String emplacement, NavigationEspace navigation) {
     const larges = {
       AppRouter.accueilPath,
+      AppRouter.echeancierPath,
+      AppRouter.cagnottePath,
+      AppRouter.reglagesPath,
+      '${AppRouter.reglagesPath}/tontine',
+      AppRouter.membresPath,
+      AppRouter.declarationsPath,
+      AppRouter.notificationsPath,
+      AppRouter.groupesPath,
       AppRouter.espaceMembrePath,
       AppRouter.boutiquePath,
       AppRouter.marchePath,
@@ -48,7 +57,10 @@ class CoqueAdaptative extends ConsumerWidget {
       AppRouter.produitsBoutiquePath,
     };
     if (larges.contains(emplacement)) return true;
-    return emplacement.startsWith('${AppRouter.marchePath}/boutiques/') && !emplacement.contains('/produits/');
+    // Détail d'un achat : plan et action côte à côte (pas l'écran de paiement).
+    if (RegExp('^${AppRouter.achatsPath}/[^/]+\$').hasMatch(emplacement)) return true;
+    // Vitrine d'une boutique et fiche produit (détail à gauche, demande à droite).
+    return emplacement.startsWith('${AppRouter.marchePath}/boutiques/');
   }
 
   @override
@@ -58,10 +70,11 @@ class CoqueAdaptative extends ConsumerWidget {
     final active = navigation.active(emplacement);
 
     if (disposition.estCompacte) {
-      if (!navigation.estRacine(emplacement)) return child;
+      if (!navigation.afficheBarreMobile(emplacement)) return child;
       return Scaffold(
+        backgroundColor: Colors.transparent,
         body: child,
-        bottomNavigationBar: BarreFlottante(sections: navigation.principales, active: active),
+        bottomNavigationBar: BarreOnglets(sections: navigation.mobiles, active: navigation.ongletMobile(emplacement)),
       );
     }
 
@@ -121,11 +134,12 @@ class _Document extends StatelessWidget {
 
 // --------------------------------------------------------------- téléphone
 
-/// Barre de navigation flottante du téléphone : une pilule blanche détachée
-/// du bord, l'onglet actif dans une capsule indigo. Libellés toujours
+/// Barre d'onglets du téléphone. iOS : barre posée sur le crème, filet en
+/// haut, onglet actif en nuit gras (Apple HIG). Android : `NavigationBar`
+/// Material 3, pilule safran pâle sous l'onglet actif. Libellés toujours
 /// visibles (lisibles par tous, comme Wave).
-class BarreFlottante extends ConsumerWidget {
-  const BarreFlottante({required this.sections, required this.active, super.key});
+class BarreOnglets extends ConsumerWidget {
+  const BarreOnglets({required this.sections, required this.active, super.key});
 
   final List<SectionNavigation> sections;
   final SectionNavigation? active;
@@ -134,91 +148,89 @@ class BarreFlottante extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final nonLues = ref.watch(notificationsNonLuesProvider);
-    final basSysteme = MediaQuery.paddingOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, AppSpacing.sm, AppSpacing.sm + basSysteme),
-      child: Container(
-        height: AppLayout.floatingNavHeight,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.lg),
-          border: Border.all(color: AppColors.line),
-          boxShadow: AppShadows.navigation,
+    final index = sections.indexWhere((s) => s.chemin == active?.chemin);
+    // L'accueil porte la pastille des notifications : elles en partent.
+    int pastille(SectionNavigation s) =>
+        s.chemin == AppRouter.notificationsPath || s.prefixes.contains(AppRouter.notificationsPath) ? nonLues : 0;
+    void aller(int i) {
+      if (i == index) return;
+      HapticFeedback.selectionClick();
+      context.go(sections[i].chemin);
+    }
+
+    Widget icone(SectionNavigation s, {required bool actif}) => Badge(
+          isLabelVisible: pastille(s) > 0,
+          backgroundColor: AppColors.danger,
+          textColor: AppColors.surface,
+          label: Text(pastille(s) > 99 ? '99+' : '${pastille(s)}'),
+          child: Icon(actif ? s.iconeActive : s.icone),
+        );
+
+    if (Theme.of(context).platform case TargetPlatform.iOS || TargetPlatform.macOS) {
+      return DecoratedBox(
+        decoration: const BoxDecoration(
+          color: AppColors.canvas,
+          border: Border(top: BorderSide(color: AppColors.line, width: 0.8)),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-        child: Row(
-          children: [
-            for (final s in sections)
-              Expanded(
-                child: _OngletFlottant(
-                  section: s,
-                  libelle: s.libelle(l10n),
-                  actif: identical(s, active) || s.chemin == active?.chemin,
-                  pastille: s.chemin == AppRouter.notificationsPath ? nonLues : 0,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OngletFlottant extends StatelessWidget {
-  const _OngletFlottant({required this.section, required this.libelle, required this.actif, this.pastille = 0});
-
-  final SectionNavigation section;
-  final String libelle;
-  final bool actif;
-  final int pastille;
-
-  @override
-  Widget build(BuildContext context) {
-    final couleur = actif ? AppColors.indigo : AppColors.slate;
-    return Semantics(
-      selected: actif,
-      button: true,
-      label: libelle,
-      child: InkResponse(
-        onTap: () {
-          if (actif) return;
-          HapticFeedback.selectionClick();
-          context.go(section.chemin);
-        },
-        radius: 36,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: AppMotion.fast,
-              curve: AppMotion.easeOut,
-              width: actif ? 52 : 36,
-              height: 30,
-              decoration: BoxDecoration(
-                color: actif ? AppColors.indigoSoft : Colors.transparent,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Badge(
-                isLabelVisible: pastille > 0,
-                backgroundColor: AppColors.accent,
-                textColor: AppColors.ink,
-                label: Text(pastille > 99 ? '99+' : '$pastille'),
-                child: Icon(actif ? section.iconeActive : section.icone, color: couleur, size: 22),
-              ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 56,
+            child: Row(
+              children: [
+                for (var i = 0; i < sections.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      selected: i == index,
+                      button: true,
+                      label: sections[i].libelle(l10n),
+                      child: InkResponse(
+                        onTap: () => aller(i),
+                        radius: 32,
+                        child: ExcludeSemantics(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              IconTheme(
+                                data: IconThemeData(color: i == index ? AppColors.ink : AppColors.slate, size: 26),
+                                child: icone(sections[i], actif: i == index),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                sections[i].libelle(l10n),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.micro.copyWith(
+                                  fontSize: 11,
+                                  color: i == index ? AppColors.ink : AppColors.slate,
+                                  fontWeight: i == index ? FontWeight.w800 : FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(height: 3),
-            Text(
-              libelle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.micro.copyWith(
-                color: couleur,
-                fontWeight: actif ? FontWeight.w700 : FontWeight.w600,
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+      );
+    }
+
+    return NavigationBar(
+      selectedIndex: index < 0 ? 0 : index,
+      indicatorColor: index < 0 ? Colors.transparent : null,
+      onDestinationSelected: aller,
+      destinations: [
+        for (final s in sections)
+          NavigationDestination(
+            icon: icone(s, actif: false),
+            selectedIcon: icone(s, actif: true),
+            label: s.libelle(l10n),
+          ),
+      ],
     );
   }
 }

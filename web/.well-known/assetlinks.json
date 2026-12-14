@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.tontinefacile",
+      "sha256_cert_fingerprints": [
+        "79:2C:3F:2D:FA:F0:7E:A5:AB:24:60:C4:1F:3A:A2:EE:46:10:71:5C:77:48:3F:1A:D8:98:07:4C:AF:75:BD:CB"
+      ]
+    }
+  }
+]

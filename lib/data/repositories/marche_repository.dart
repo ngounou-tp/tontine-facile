@@ -93,6 +93,10 @@ abstract interface class MarcheRepository {
 
   Future<void> repondreReechelonnementLien(String jeton, String reechelonnementId, {required bool accepter});
 
+  /// Fournisseur de paiement actif (simulé, MeSomb, aucun). Ne fait bouger
+  /// aucun argent ; sert au bandeau affiché hors production.
+  Future<EtatPaiements> etatPaiements();
+
   /// Compte connecté : rattache la commande du lien à « Mes achats ».
   Future<String> rattacherCommande(String jeton);
 

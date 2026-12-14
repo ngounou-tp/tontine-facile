@@ -84,6 +84,11 @@ class AuroraFond extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Palette unie (pages de l'app connectée) : une simple couleur, rien à
+    // repeindre à chaque image.
+    if (palette.nappes.isEmpty && palette.grainClair == 0 && palette.grainSombre == 0) {
+      return ColoredBox(color: palette.base.first, child: child ?? const SizedBox.expand());
+    }
     final temps = AuroraHorloge.of(context) ?? const _TempsFixe();
     return Stack(
       fit: StackFit.passthrough,
@@ -254,12 +259,14 @@ class FonduPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-/// Fond animé d'un en-tête (`AppBar.flexibleSpace`) : la nuit de la marque.
+/// Fond d'un en-tête (`AppBar.flexibleSpace`) : le crème de la page, pour
+/// que le titre se lise comme le haut d'une feuille (grands titres iOS,
+/// barre d'application Material 3), et non comme un bandeau posé dessus.
 class AuroraEnTete extends StatelessWidget {
   const AuroraEnTete({super.key});
 
   @override
-  Widget build(BuildContext context) => const AuroraFond(palette: AppAurora.entete);
+  Widget build(BuildContext context) => const ColoredBox(color: AppColors.canvas);
 }
 
 /// Remplissage d'un bouton plein : un dégradé dont l'orientation tourne

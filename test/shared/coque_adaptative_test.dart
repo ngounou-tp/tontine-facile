@@ -10,9 +10,9 @@ import 'package:tontinefacile/features/notifications/application/notifications_p
 import 'package:tontinefacile/shared/layout/coque_adaptative.dart';
 import 'package:tontinefacile/shared/layout/sections.dart';
 
-/// La coque pose la navigation propre à chaque largeur : barre flottante au
-/// téléphone (écrans de premier niveau seulement), rail sur tablette, barre
-/// latérale sur ordinateur et web.
+/// La coque pose la navigation propre à chaque largeur : barre d'onglets au
+/// téléphone (sauf sur les formulaires), rail sur tablette, barre latérale
+/// sur ordinateur et web.
 void main() {
   // Un client du marché sans groupe : Marché, Achats, Notifications, Groupes.
   final navigation = NavigationEspace.pour(null);
@@ -31,6 +31,7 @@ void main() {
           builder: (_, state, child) => CoqueAdaptative(emplacement: state.uri.path, child: child),
           routes: [
             GoRoute(path: AppRouter.marchePath, builder: (_, _) => page('page marché')),
+            GoRoute(path: '${AppRouter.achatsPath}/:id/payer', builder: (_, _) => page('page payer')),
             GoRoute(path: '${AppRouter.achatsPath}/:id', builder: (_, _) => page('page détail')),
             GoRoute(path: AppRouter.achatsPath, builder: (_, _) => page('page achats')),
             GoRoute(path: AppRouter.notificationsPath, builder: (_, _) => page('page notifications')),
@@ -54,9 +55,9 @@ void main() {
     return router;
   }
 
-  testWidgets('téléphone : barre flottante sur un écran de premier niveau, absente sur un détail', (tester) async {
+  testWidgets("téléphone : barre d'onglets sur les écrans d'un onglet, absente sur un formulaire", (tester) async {
     final router = await afficher(tester, const Size(390, 844), AppRouter.marchePath);
-    expect(find.byType(BarreFlottante), findsOneWidget);
+    expect(find.byType(BarreOnglets), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
 
     await tester.tap(find.text('Mes achats').last);
@@ -66,20 +67,53 @@ void main() {
 
     router.go('${AppRouter.achatsPath}/c1');
     await tester.pumpAndSettle();
-    expect(find.byType(BarreFlottante), findsNothing);
+    expect(find.byType(BarreOnglets), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget, reason: 'Android : NavigationBar Material 3');
+
+    router.go('${AppRouter.achatsPath}/c1/payer');
+    await tester.pumpAndSettle();
+    expect(find.byType(BarreOnglets), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    "téléphone iOS : barre d'onglets iOS, pas de NavigationBar Material",
+    (tester) async {
+      await afficher(tester, const Size(390, 844), AppRouter.marchePath);
+      expect(find.byType(BarreOnglets), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  test("tontine : cinq onglets au téléphone, membres et déclarations sous l'accueil", () {
+    final nav = NavigationEspace(
+      principales: const [],
+      generales: const [],
+      ongletsMobiles: [
+        for (final c in [AppRouter.accueilPath, AppRouter.echeancierPath, AppRouter.cagnottePath])
+          SectionNavigation(chemin: c, icone: Icons.circle, iconeActive: Icons.circle, libelle: (_) => c, prefixes: [
+            if (c == AppRouter.accueilPath) ...[AppRouter.membresPath, AppRouter.declarationsPath],
+          ]),
+      ],
+    );
+    expect(nav.ongletMobile('${AppRouter.membresPath}/m1')?.chemin, AppRouter.accueilPath);
+    expect(nav.afficheBarreMobile(AppRouter.declarationsPath), isTrue);
+    expect(nav.afficheBarreMobile('${AppRouter.membresPath}/ajouter'), isFalse);
+    expect(nav.afficheBarreMobile('${AppRouter.reglagesPath}/tontine'), isFalse);
   });
 
   testWidgets('tablette : rail de navigation, pas de barre en bas', (tester) async {
     await afficher(tester, const Size(820, 1180), AppRouter.marchePath);
     expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(BarreFlottante), findsNothing);
+    expect(find.byType(BarreOnglets), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('ordinateur : barre latérale avec toutes les sections et la pastille des notifications', (tester) async {
     final router = await afficher(tester, const Size(1440, 900), AppRouter.marchePath);
-    expect(find.byType(BarreFlottante), findsNothing);
+    expect(find.byType(BarreOnglets), findsNothing);
     expect(find.byType(NavigationRail), findsNothing);
     // Les quatre sections du client, dans la barre latérale.
     for (final libelle in ['Marché', 'Mes achats', 'Notifications', 'Mes groupes']) {

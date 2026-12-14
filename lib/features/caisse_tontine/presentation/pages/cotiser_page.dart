@@ -18,6 +18,7 @@ import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/labeled_field.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
 import '../../../boutique/presentation/widgets/numero_field.dart';
+import '../../../boutique/presentation/widgets/bandeau_mode_paiement.dart';
 import '../../../boutique/presentation/widgets/operateur_selector.dart';
 import '../../../cotisations/application/cotisations_providers.dart';
 import '../../../espace_membre/application/espace_membre_providers.dart';
@@ -159,6 +160,7 @@ class _CotiserPageState extends ConsumerState<CotiserPage> {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
+              const BandeauModePaiement(),
               OperateurSelector(valeur: _operateur, onChanged: (v) => setState(() => _operateur = v)),
               if (_erreur != null) ...[
                 const SizedBox(height: AppSpacing.sm),

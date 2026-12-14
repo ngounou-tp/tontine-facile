@@ -12,7 +12,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/layout/disposition.dart';
 import '../../../../shared/widgets/app_card.dart';
-import '../../../../shared/widgets/aurora.dart';
+import '../../../../shared/widgets/carnet.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/fade_slide_in.dart';
@@ -35,40 +35,38 @@ class BoutiqueMarchePage extends ConsumerWidget {
     final boutique = ref.watch(boutiquesMarcheProvider).value?.where((b) => b.id == boutiqueId).firstOrNull;
     final produitsAsync = ref.watch(produitsMarcheProvider(boutiqueId));
 
-    return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: const AuroraEnTete(),
-        title: Text(boutique?.nom ?? l10n.marketTitle, overflow: TextOverflow.ellipsis),
-      ),
-      body: SafeArea(
-        child: produitsAsync.when(
-          loading: () => const LoadingView(),
-          error: (erreur, _) => ErrorView(
+    return PageCarnet(
+      titre: boutique?.nom ?? l10n.marketTitle,
+      surtitre: l10n.marketTitle,
+      retour: l10n.marketTitle,
+      retourVers: AppRouter.marchePath,
+      enfants: produitsAsync.when(
+        loading: () => const [LoadingView()],
+        error: (erreur, _) => [
+          ErrorView(
             message: messageErreurAuth(erreur),
             onRetry: () => ref.invalidate(produitsMarcheProvider(boutiqueId)),
           ),
-          data: (produits) => ListeAdaptative(
-            children: [
-              if (boutique != null) FadeSlideIn(index: 0, child: _EnTeteBoutique(boutique: boutique)),
-              const SizedBox(height: AppSpacing.lg),
-              SectionHeader(title: l10n.marketProductsSection(produits.length)),
-              if (produits.isEmpty)
-                EmptyState(icon: Icons.inventory_2_outlined, message: l10n.marketNoProducts, compact: true)
-              else
-                // Une vitrine : une colonne au téléphone, jusqu'à trois
-                // produits par rangée sur grand écran.
-                GrilleAdaptative(
-                  largeurMinCase: 300,
-                  maxColonnes: 3,
-                  espacement: AppSpacing.sm,
-                  children: [
-                    for (final (index, produit) in produits.indexed)
-                      FadeSlideIn(index: 1 + index, child: _CarteProduit(produit: produit, boutique: boutique)),
-                  ],
-                ),
-            ],
-          ),
-        ),
+        ],
+        data: (produits) => [
+          if (boutique != null) FadeSlideIn(index: 0, child: _EnTeteBoutique(boutique: boutique)),
+          const SizedBox(height: AppSpacing.lg),
+          SectionHeader(title: l10n.marketProductsSection(produits.length)),
+          if (produits.isEmpty)
+            EmptyState(icon: Icons.inventory_2_outlined, message: l10n.marketNoProducts, compact: true)
+          else
+            // Une vitrine : une colonne au téléphone, jusqu'à trois
+            // produits par rangée sur grand écran.
+            GrilleAdaptative(
+              largeurMinCase: 300,
+              maxColonnes: 3,
+              espacement: AppSpacing.sm,
+              children: [
+                for (final (index, produit) in produits.indexed)
+                  FadeSlideIn(index: 1 + index, child: _CarteProduit(produit: produit, boutique: boutique)),
+              ],
+            ),
+        ],
       ),
     );
   }

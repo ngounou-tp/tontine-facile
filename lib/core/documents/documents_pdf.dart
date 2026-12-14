@@ -131,6 +131,47 @@ abstract final class DocumentsPdf {
     );
   }
 
+  /// Échéancier d'un groupe : un tour par ligne (rang, bénéficiaire, date,
+  /// statut), dans l'ordre de remise.
+  static Future<Uint8List> echeancier({
+    required String groupe,
+    required String progression,
+    required List<(int position, String beneficiaire, DateTime date, String statut)> tours,
+  }) {
+    final l10n = L10n.current;
+    return _document(
+      titre: l10n.docSchedule,
+      sousTitre: groupe,
+      lignes: [(l10n.scheduleProgress, progression)],
+      entetes: [l10n.scheduleColTurn, l10n.scheduleColBeneficiary, l10n.scheduleColDate, l10n.scheduleColStatus],
+      tableau: [
+        for (final (position, beneficiaire, date, statut) in tours) ['$position', beneficiaire, formatDate(date), statut],
+      ],
+      identifiant: 'echeancier:$groupe',
+    );
+  }
+
+  /// Relevé des achats à crédit d'un client : un achat par ligne (article,
+  /// boutique, payé, reste, statut) et le total restant.
+  static Future<Uint8List> mesAchats({
+    required String client,
+    required int reste,
+    required List<(String article, String boutique, int paye, int du, String statut)> achats,
+  }) {
+    final l10n = L10n.current;
+    return _document(
+      titre: l10n.docPurchases,
+      sousTitre: client,
+      lignes: [(l10n.purchasesLeftToPay, formatAmount(reste))],
+      entetes: [l10n.purchasesColItem, l10n.purchasesColShop, l10n.purchasesColPaid, l10n.purchasesColLeft, l10n.purchasesColStatus],
+      tableau: [
+        for (final (article, boutique, paye, du, statut) in achats)
+          [article, boutique, formatAmount(paye), formatAmount((du - paye).clamp(0, du)), statut],
+      ],
+      identifiant: 'achats:$client',
+    );
+  }
+
   /// Partage (mobile), enregistre (ordinateur) ou télécharge (web) le PDF.
   static Future<void> partager(Uint8List octets, String nomFichier) =>
       Printing.sharePdf(bytes: octets, filename: nomFichier);

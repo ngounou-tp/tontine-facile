@@ -3,6 +3,8 @@
 //
 // POST { "action": "payer", "jeton", "montant", "operateur", "telephone", "cleIdempotence" }
 //        → { paiementId, deja, enAttente }
+// POST { "action": "etat" }
+//        → { mode: simule|mesomb|indisponible, joignable, enDirect? } (aucun argent ne bouge)
 //
 // Accès : clé publishable de l'application (`auth: 'publishable'`) — aucun
 // compte. L'autorisation vient du jeton du lien (64 caractères aléatoires,
@@ -13,15 +15,19 @@
 import { withSupabase } from 'npm:@supabase/server@1';
 
 import { depotSequestre } from '../_shared/depot_sequestre.ts';
-import { fournisseurDepuisEnvironnement } from '../_shared/fournisseur.ts';
+import { etatFournisseurDepuisEnvironnement, fournisseurDepuisEnvironnement } from '../_shared/fournisseur.ts';
 import { lireCorps, repondre } from '../_shared/reponse.ts';
 import { payerParLien } from '../_shared/sequestre.ts';
 
 const fournisseur = fournisseurDepuisEnvironnement();
+const etatFournisseur = etatFournisseurDepuisEnvironnement();
 
 export default {
   fetch: withSupabase({ auth: 'publishable' }, async (requete, ctx) => {
     const corps = await lireCorps(requete);
+    // POST { "action": "etat" } → { mode: simule|mesomb|indisponible, joignable, enDirect? }
+    // Affiché par l'application hors production : simulé ou argent réel ?
+    if (corps?.action === 'etat') return Response.json(await etatFournisseur());
     if (!corps || corps.action !== 'payer') return Response.json({ code: 'invalid_request' }, { status: 400 });
     return repondre('payment-link', () => payerParLien(depotSequestre(ctx.supabaseAdmin), fournisseur, corps));
   }),

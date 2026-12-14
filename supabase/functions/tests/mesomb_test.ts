@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from 'jsr:@std/assert@1';
 
-import { fournisseurDepuisEnvironnement } from '../_shared/fournisseur.ts';
+import { etatFournisseurDepuisEnvironnement, fournisseurDepuisEnvironnement } from '../_shared/fournisseur.ts';
 import { fournisseurMeSomb, issueDe, nonce, signer } from '../_shared/mesomb.ts';
 import { ErreurSequestre } from '../_shared/sequestre.ts';
 
@@ -100,4 +100,28 @@ Deno.test('choix du fournisseur selon les secrets', async () => {
     ErreurSequestre,
     'provider_not_configured',
   );
+});
+
+Deno.test("état du fournisseur : simulé, absent, MeSomb vérifié sans argent puis gardé en cache", async () => {
+  const simule = etatFournisseurDepuisEnvironnement((n) => (n === 'PAIEMENTS_SIMULES' ? 'true' : undefined));
+  assertEquals(await simule(), { mode: 'simule', joignable: true });
+  const aucun = etatFournisseurDepuisEnvironnement(() => undefined);
+  assertEquals((await aucun()).mode, 'indisponible');
+
+  const env = (n: string) =>
+    ({ MESOMB_APPLICATION_KEY: 'a', MESOMB_ACCESS_KEY: 'b', MESOMB_SECRET_KEY: 'c' } as Record<string, string>)[n];
+  const appels: Request[] = [];
+  const faux = (statut: number, corps: unknown) => (url: string | URL | Request, init?: RequestInit) => {
+    appels.push(new Request(url, init));
+    return Promise.resolve(new Response(JSON.stringify(corps), { status: statut }));
+  };
+  const etat = etatFournisseurDepuisEnvironnement(env, faux(200, { name: 'DjanguiBook', is_live: false }) as typeof fetch);
+  assertEquals(await etat(), { mode: 'mesomb', joignable: true, enDirect: false });
+  await etat();
+  assertEquals(appels.length, 1);
+  assertEquals(appels[0].method, 'GET');
+  assertEquals(new URL(appels[0].url).pathname, '/api/v1.1/payment/status/');
+
+  const refuse = etatFournisseurDepuisEnvironnement(env, faux(401, { detail: 'x' }) as typeof fetch);
+  assertEquals(await refuse(), { mode: 'mesomb', joignable: false, code: 'provider_misconfigured' });
 });

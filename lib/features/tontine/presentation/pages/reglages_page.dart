@@ -5,18 +5,27 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/locale_controller.dart';
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
-import '../../../../shared/widgets/app_card.dart';
-import '../../../../shared/widgets/app_scaffold.dart';
+import '../../../../domain/value_objects/numero_cameroun.dart';
+import '../../../../l10n/domain_labels.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/app_pill.dart';
+import '../../../../shared/widgets/carnet.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
+import '../../../../shared/widgets/feuille_adaptative.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
-import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/aurora.dart';
-import '../../../../shared/widgets/feuille_adaptative.dart';
+import '../../../caisse_tontine/application/caisse_providers.dart';
+import '../../../caisse_tontine/presentation/pages/cagnotte_page.dart' show modifierNumeroVersement;
 
-/// Onglet Réglages : menu des paramètres de l'application (tontine, profil
-/// utilisateur...) et actions de compte.
+/// Onglet Réglages : le compte en tête, puis le groupe, les préférences et
+/// la session.
+///
+/// * iOS : listes groupées à la Réglages (tuiles d'icône colorées, valeur
+///   grise à droite).
+/// * Android : sections à titre indigo, sous-titres explicites.
+/// * Bureau : carte du compte en large, puis une grille de cartes ; la
+///   langue se choisit sur place (Auto / FR / EN).
 class ReglagesPage extends ConsumerWidget {
   const ReglagesPage({super.key});
 
@@ -77,9 +86,7 @@ class ReglagesPage extends ConsumerWidget {
             for (final (locale, libelle) in options)
               ListTile(
                 title: Text(libelle),
-                trailing: locale?.languageCode == actuelle?.languageCode
-                    ? const Icon(Icons.check, color: AppColors.indigo)
-                    : null,
+                trailing: locale?.languageCode == actuelle?.languageCode ? const Icon(Icons.check, color: AppColors.indigo) : null,
                 onTap: () => Navigator.of(sheetContext).pop((locale,)),
               ),
             const SizedBox(height: AppSpacing.sm),
@@ -94,154 +101,262 @@ class ReglagesPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final session = ref.watch(sessionProvider).value;
-    final membreId = session?.profil?.membreId;
-    final isAdmin = ref.watch(isAdminProvider);
     final l10n = context.l10n;
+    final style = context.styleAppli;
+    final session = ref.watch(sessionProvider).value;
+    final profil = session?.profil;
+    final membreId = profil?.membreId;
+    final isAdmin = ref.watch(isAdminProvider);
     final langue = ref.watch(localeControllerProvider);
+    final numero = ref.watch(monNumeroVersementProvider);
+    final email = session?.utilisateur.email ?? '';
+    final groupe = session?.adhesions.where((a) => a.groupeId == profil?.tontineId).firstOrNull?.nomGroupe ?? '';
+    final nbGroupes = session?.adhesions.length ?? 1;
+    final bureau = style == StyleAppli.bureau;
 
-    return AppScaffold(
-      selectedNavIndex: 4,
-      appBar: AppBar(
-        flexibleSpace: const AuroraEnTete(),
-        title: Text(l10n.settingsTitle),
+    final VoidCallback? ouvrirProfil = isAdmin
+        ? (membreId == null ? null : () => context.go('${AppRouter.membresPath}/$membreId'))
+        : () => context.go(AppRouter.espaceMembrePath);
+
+    final profilCarte = _CarteProfil(
+      email: email,
+      detail: [
+        l10n.settingsMyGroupsSubtitle(nbGroupes).split(' · ').first,
+        if (profil != null) profil.type.label(l10n),
+      ].join(' · '),
+      sousTitre: isAdmin ? l10n.settingsMyProfileAdmin : l10n.settingsMyProfileMember,
+      onTap: ouvrirProfil,
+    );
+
+    final numeroValeur = numero.value;
+    final ligneNumero = _LigneReglage(
+      icone: Icons.phone_android_rounded,
+      couleur: AppColors.success,
+      titre: l10n.settingsPayoutNumber,
+      sousTitre: l10n.settingsPayoutNumberSubtitle,
+      valeur: numeroValeur == null ? null : NumeroCameroun.lire(numeroValeur.telephone)?.affiche ?? numeroValeur.telephone,
+      pastille: numero.hasValue && numeroValeur == null ? AppPill(label: l10n.settingsToAdd, tone: AppTone.warning) : null,
+      onTap: () => modifierNumeroVersement(context, ref, numeroValeur),
+    );
+
+    final groupeLignes = [
+      _LigneReglage(
+        icone: Icons.swap_horiz_rounded,
+        couleur: AppColors.indigo,
+        titre: l10n.settingsMyGroups,
+        sousTitre: l10n.settingsMyGroupsSubtitle(nbGroupes),
+        valeur: style == StyleAppli.ios ? '$nbGroupes' : null,
+        onTap: () => context.go(AppRouter.groupesPath),
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          children: [
-            _EnTeteSection(l10n.settingsSectionGroup),
-            _CarteMenu(
-              icon: Icons.swap_horiz,
-              title: l10n.settingsMyGroups,
-              subtitle: l10n.settingsMyGroupsSubtitle(session?.adhesions.length ?? 1),
-              onTap: () => context.go(AppRouter.groupesPath),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _CarteMenu(
-              icon: Icons.groups_outlined,
-              title: l10n.settingsTontineSettings,
-              subtitle: isAdmin
-                  ? l10n.settingsTontineSettingsAdmin
-                  : l10n.settingsTontineSettingsMember,
-              onTap: () => context.go('${AppRouter.reglagesPath}/tontine'),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _EnTeteSection(l10n.settingsSectionAccount),
-            _CarteMenu(
-              icon: Icons.person_outline,
-              title: l10n.settingsMyProfile,
-              subtitle: isAdmin
-                  ? l10n.settingsMyProfileAdmin
-                  : l10n.settingsMyProfileMember,
-              onTap: isAdmin
-                  ? (membreId == null ? null : () => context.go('${AppRouter.membresPath}/$membreId'))
-                  : () => context.go(AppRouter.espaceMembrePath),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _EnTeteSection(l10n.settingsSectionPreferences),
-            _CarteMenu(
-              icon: Icons.translate,
-              title: l10n.settingsLanguage,
-              subtitle: _nomLangue(l10n, langue),
-              onTap: () => _choisirLangue(context, ref, langue),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            _CarteMenu(
-              icon: Icons.logout,
-              title: l10n.commonSignOut,
-              iconColor: AppColors.danger,
-              titleColor: AppColors.danger,
-              onTap: () => _confirmerDeconnexion(context, ref),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _CarteMenu(
-              icon: Icons.delete_forever_outlined,
-              title: l10n.settingsDeleteAccount,
-              subtitle: l10n.settingsDeleteAccountSubtitle,
-              iconColor: AppColors.danger,
-              titleColor: AppColors.danger,
-              onTap: () => _confirmerSuppression(context, ref),
-            ),
-          ],
+      _LigneReglage(
+        icone: Icons.tune_rounded,
+        couleur: AppColors.ink,
+        titre: l10n.settingsTontineSettings,
+        sousTitre: isAdmin ? l10n.settingsTontineSettingsAdmin : l10n.settingsTontineSettingsMember,
+        onTap: () => context.go('${AppRouter.reglagesPath}/tontine'),
+      ),
+    ];
+
+    final langueLigne = _LigneReglage(
+      icone: Icons.translate_rounded,
+      couleur: AppColors.warningInk,
+      titre: l10n.settingsLanguage,
+      sousTitre: bureau ? l10n.settingsLanguageSystem : null,
+      valeur: bureau ? null : _nomLangue(l10n, langue),
+      controle: bureau
+          ? SegmentCarnet<String?>(
+              valeurs: const [null, 'fr', 'en'],
+              choisie: langue?.languageCode,
+              libelle: (c) => c == null ? l10n.settingsLanguageAuto : c.toUpperCase(),
+              onChanged: (c) => ref.read(localeControllerProvider.notifier).setLocale(c == null ? null : Locale(c)),
+            )
+          : null,
+      onTap: bureau ? null : () => _choisirLangue(context, ref, langue),
+    );
+
+    final deconnexion = _LigneReglage(
+      icone: Icons.logout_rounded,
+      couleur: AppColors.danger,
+      titre: l10n.commonSignOut,
+      sousTitre: bureau && email.isNotEmpty ? l10n.settingsSignOutSubtitle(email) : null,
+      danger: true,
+      onTap: () => _confirmerDeconnexion(context, ref),
+    );
+    final suppression = _LigneReglage(
+      icone: Icons.delete_forever_outlined,
+      couleur: AppColors.danger,
+      titre: l10n.settingsDeleteAccount,
+      sousTitre: l10n.settingsDeleteAccountSubtitle,
+      danger: true,
+      onTap: () => _confirmerSuppression(context, ref),
+    );
+
+    if (bureau) {
+      return PageCarnet(
+        titre: l10n.settingsTitle,
+        enfants: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+            child: Text(l10n.settingsIntro, style: AppTypography.secondary.copyWith(fontSize: 16)),
+          ),
+          profilCarte,
+          const SizedBox(height: AppSpacing.lg),
+          GrilleCarnet(
+            enfants: [
+              ListeGroupee(
+                marge: false,
+                titre: l10n.settingsSectionGroup,
+                sousTitre: groupe.isEmpty ? null : l10n.settingsAppliesTo(groupe),
+                enfants: groupeLignes,
+              ),
+              ListeGroupee(
+                marge: false,
+                titre: l10n.settingsAccountPayments,
+                sousTitre: l10n.settingsAccountPaymentsSubtitle,
+                enfants: [
+                  _LigneReglage(
+                    icone: Icons.person_outline_rounded,
+                    couleur: AppColors.indigo,
+                    titre: l10n.settingsMyProfile,
+                    sousTitre: isAdmin ? l10n.settingsMyProfileAdmin : l10n.settingsMyProfileMember,
+                    onTap: ouvrirProfil,
+                  ),
+                  ligneNumero,
+                ],
+              ),
+              ListeGroupee(
+                marge: false,
+                titre: l10n.settingsSectionPreferences,
+                sousTitre: l10n.settingsPreferencesSubtitle,
+                enfants: [langueLigne],
+              ),
+              ListeGroupee(marge: false, titre: l10n.settingsSession, enfants: [deconnexion, suppression]),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return PageCarnet(
+      titre: l10n.settingsTitle,
+      enfants: [
+        profilCarte,
+        ListeGroupee(titre: l10n.settingsSectionGroup, retrait: style == StyleAppli.ios ? 60 : 0, enfants: [...groupeLignes, ligneNumero]),
+        ListeGroupee(titre: l10n.settingsSectionPreferences, retrait: 60, enfants: [langueLigne]),
+        ListeGroupee(enfants: [deconnexion]),
+        ListeGroupee(retrait: 60, enfants: [suppression]),
+      ],
+    );
+  }
+}
+
+/// Le compte connecté : initiale, adresse, ce que l'on trouve derrière.
+class _CarteProfil extends StatelessWidget {
+  const _CarteProfil({required this.email, required this.detail, required this.sousTitre, required this.onTap});
+
+  final String email;
+  final String detail;
+  final String sousTitre;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.styleAppli;
+    final bureau = style == StyleAppli.bureau;
+    final initiale = email.isEmpty ? '?' : email.characters.first.toUpperCase();
+    final rayon = BorderRadius.circular(bureau ? AppSpacing.cardRadius : 20);
+    return Material(
+      color: AppColors.surface,
+      borderRadius: rayon,
+      child: InkWell(
+        borderRadius: rayon,
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.all(bureau ? AppSpacing.lg : AppSpacing.md),
+          decoration: BoxDecoration(borderRadius: rayon, border: bureau ? Border.all(color: AppColors.line) : null),
+          child: Row(
+            children: [
+              Rond(texte: initiale, couleur: AppColors.ink, plein: true, taille: bureau ? 64 : 56),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong.copyWith(fontSize: bureau ? 20 : 18, fontWeight: FontWeight.w700)),
+                    if (bureau) Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.secondary),
+                    Text(sousTitre, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.secondary.copyWith(fontSize: 15)),
+                  ],
+                ),
+              ),
+              if (onTap != null && style != StyleAppli.android) const Icon(Icons.chevron_right_rounded, color: Color(0xFFB4B0A6)),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _EnTeteSection extends StatelessWidget {
-  const _EnTeteSection(this.titre);
-
-  final String titre;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm, left: AppSpacing.xs),
-      child: Text(titre.toUpperCase(), style: AppTypography.micro),
-    );
-  }
-}
-
-class _CarteMenu extends StatelessWidget {
-  const _CarteMenu({
-    required this.icon,
-    required this.title,
-    this.subtitle,
-    this.iconColor = AppColors.indigo,
-    this.titleColor,
-    required this.onTap,
+/// Une ligne de réglage. iOS : tuile d'icône pleine, valeur grise à droite,
+/// pas de sous-titre. Android et bureau : icône simple, sous-titre explicite.
+class _LigneReglage extends StatelessWidget {
+  const _LigneReglage({
+    required this.icone,
+    required this.couleur,
+    required this.titre,
+    this.sousTitre,
+    this.valeur,
+    this.pastille,
+    this.controle,
+    this.danger = false,
+    this.onTap,
   });
 
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final Color iconColor;
-  final Color? titleColor;
+  final IconData icone;
+  final Color couleur;
+  final String titre;
+  final String? sousTitre;
+  final String? valeur;
+  final Widget? pastille;
+
+  /// Contrôle posé à droite (segmenté de la langue au bureau).
+  final Widget? controle;
+  final bool danger;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: AppCard(
-        onTap: onTap,
-        child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
-                ),
-                child: Icon(icon, color: iconColor, size: 20),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTypography.body.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: titleColor,
-                      ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(subtitle!, style: AppTypography.secondary),
-                    ],
-                  ],
-                ),
-              ),
-              if (onTap != null) const Icon(Icons.chevron_right, color: AppColors.slate),
-            ],
-          ),
-      ),
+    final style = context.styleAppli;
+    final ios = style == StyleAppli.ios;
+    final tete = ios
+        ? Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(AppSpacing.xs)),
+            child: Icon(icone, color: AppColors.surface, size: 18),
+          )
+        : Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: couleur.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppSpacing.sm)),
+            child: Icon(icone, color: couleur, size: 20),
+          );
+    final fin = controle ??
+        pastille ??
+        (valeur == null
+            ? null
+            : ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 160),
+                child: Text(valeur!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.body.copyWith(color: AppColors.slate, fontSize: 16)),
+              ));
+    return LigneCarnet(
+      tete: tete,
+      titre: titre,
+      sousTitre: ios && !danger ? null : sousTitre,
+      fin: fin,
+      chevron: controle == null && onTap != null && !danger,
+      couleurTitre: danger ? AppColors.danger : null,
+      onTap: onTap,
     );
   }
 }

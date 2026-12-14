@@ -85,38 +85,71 @@ export function issueDe(t: Transaction | undefined, repli: string | null): Issue
   return { statut: 'enAttente', reference: t?.pk ?? repli };
 }
 
+async function requeteMeSomb(
+  cle: CleMeSomb,
+  appel: typeof fetch,
+  methode: 'GET' | 'POST',
+  chemin: string,
+  corps: Record<string, unknown> | null,
+  options: { trxId?: string; mode?: string } = {},
+): Promise<{ statut: number; json: unknown }> {
+  const url = `${HOTE}/api/${VERSION}/${chemin}`;
+  const date = new Date();
+  const n = nonce();
+  const texte = corps ? JSON.stringify(corps) : null;
+  const entetes: Record<string, string> = {
+    'x-mesomb-date': String(date.getTime()),
+    'x-mesomb-nonce': n,
+    'Content-Type': 'application/json',
+    'X-MeSomb-Application': cle.applicationKey,
+    'X-MeSomb-OperationMode': options.mode ?? 'asynchronous',
+    'X-MeSomb-Source': 'DjanguiBook/1',
+    'Accept-Language': 'fr',
+    Authorization: await signer({ methode, url, corps: texte, nonce: n, date, cle }),
+  };
+  if (options.trxId) entetes['X-MeSomb-TrxID'] = options.trxId;
+  const reponse = await appel(url, { method: methode, headers: entetes, body: methode === 'POST' ? texte ?? '{}' : undefined });
+  const brut = await reponse.text();
+  let json: unknown = null;
+  try {
+    json = brut ? JSON.parse(brut) : null;
+  } catch {
+    json = null;
+  }
+  return { statut: reponse.status, json };
+}
+
+/** Mode de paiement réellement actif, pour l'afficher hors production. */
+export type EtatFournisseur = {
+  mode: 'simule' | 'mesomb' | 'indisponible';
+  /** MeSomb a répondu avec ces clés (sans faire bouger d'argent). */
+  joignable: boolean;
+  /** Application MeSomb en production (`is_live`) plutôt qu'en sandbox. */
+  enDirect?: boolean;
+  code?: string;
+};
+
+/** Vérifie les clés MeSomb sans aucun mouvement d'argent :
+ * `GET payment/status/` renvoie la fiche de l'application. */
+export async function verifierMeSomb(cle: CleMeSomb, appel: typeof fetch = fetch): Promise<EtatFournisseur> {
+  try {
+    const r = await requeteMeSomb(cle, appel, 'GET', 'payment/status/', null);
+    if (r.statut === 401 || r.statut === 403) return { mode: 'mesomb', joignable: false, code: 'provider_misconfigured' };
+    if (r.statut >= 400) return { mode: 'mesomb', joignable: false, code: 'provider_unavailable' };
+    // deno-lint-ignore no-explicit-any
+    return { mode: 'mesomb', joignable: true, enDirect: (r.json as any)?.is_live === true };
+  } catch {
+    return { mode: 'mesomb', joignable: false, code: 'provider_unavailable' };
+  }
+}
+
 export function fournisseurMeSomb(cle: CleMeSomb, appel: typeof fetch = fetch): FournisseurPaiement {
-  async function requete(
+  const requete = (
     methode: 'GET' | 'POST',
     chemin: string,
     corps: Record<string, unknown> | null,
     options: { trxId?: string; mode?: string } = {},
-  ): Promise<{ statut: number; json: unknown }> {
-    const url = `${HOTE}/api/${VERSION}/${chemin}`;
-    const date = new Date();
-    const n = nonce();
-    const texte = corps ? JSON.stringify(corps) : null;
-    const entetes: Record<string, string> = {
-      'x-mesomb-date': String(date.getTime()),
-      'x-mesomb-nonce': n,
-      'Content-Type': 'application/json',
-      'X-MeSomb-Application': cle.applicationKey,
-      'X-MeSomb-OperationMode': options.mode ?? 'asynchronous',
-      'X-MeSomb-Source': 'DjanguiBook/1',
-      'Accept-Language': 'fr',
-      Authorization: await signer({ methode, url, corps: texte, nonce: n, date, cle }),
-    };
-    if (options.trxId) entetes['X-MeSomb-TrxID'] = options.trxId;
-    const reponse = await appel(url, { method: methode, headers: entetes, body: methode === 'POST' ? texte ?? '{}' : undefined });
-    const brut = await reponse.text();
-    let json: unknown = null;
-    try {
-      json = brut ? JSON.parse(brut) : null;
-    } catch {
-      json = null;
-    }
-    return { statut: reponse.status, json };
-  }
+  ) => requeteMeSomb(cle, appel, methode, chemin, corps, options);
 
   function erreurHttp(statut: number, json: unknown): ErreurSequestre {
     // deno-lint-ignore no-explicit-any

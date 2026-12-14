@@ -10,6 +10,7 @@ import '../data/supabase/supabase_config.dart';
 import '../l10n/l10n.dart';
 import '../shared/widgets/aurora.dart';
 import '../features/auth/application/auth_providers.dart';
+import 'liens_entrants.dart';
 import 'locale_controller.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -26,40 +27,43 @@ class DjanguiBookApp extends ConsumerWidget {
     ref.listen(passwordRecoveryProvider, (_, suivant) {
       if (suivant.hasValue) router.go(AppRouter.nouveauMotDePassePath);
     });
-    return MaterialApp.router(
-      title: AppConstants.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      // `null` : suivre la langue du téléphone (français, anglais, sinon
-      // repli sur le français). Les composants système (sélecteur de date,
-      // « Coller »…) suivent la même langue.
-      locale: choix,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      localeListResolutionCallback: (preferences, _) =>
-          choix ?? resolveAppLocale(preferences),
-      builder: (context, child) {
-        final locale = Localizations.localeOf(context);
-        L10n.setLocale(locale);
-        Intl.defaultLocale = locale.languageCode;
-        // Hors production, un bandeau rappelle qu'on manipule des données
-        // de test (projet Supabase de développement).
-        // Une seule horloge pour le fond animé de toutes les pages, des
-        // en-têtes et des boutons : rien ne saute d'un écran à l'autre.
-        final app = AuroraHorloge(child: child!);
-        if (SupabaseConfig.estProduction) return app;
-        return Banner(
-          message: SupabaseConfig.environnement.toUpperCase(),
-          location: BannerLocation.topEnd,
-          color: AppColors.danger,
-          child: app,
-        );
-      },
-      scrollBehavior: const _DefilementToutesEntrees(),
-      routerConfig: router,
+    return EcouteLiensEntrants(
+      router: router,
+      child: MaterialApp.router(
+        title: AppConstants.appName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        // `null` : suivre la langue du téléphone (français, anglais, sinon
+        // repli sur le français). Les composants système (sélecteur de date,
+        // « Coller »…) suivent la même langue.
+        locale: choix,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        localeListResolutionCallback: (preferences, _) =>
+            choix ?? resolveAppLocale(preferences),
+        builder: (context, child) {
+          final locale = Localizations.localeOf(context);
+          L10n.setLocale(locale);
+          Intl.defaultLocale = locale.languageCode;
+          // Hors production, un bandeau rappelle qu'on manipule des données
+          // de test (projet Supabase de développement).
+          // Une seule horloge pour le fond animé de toutes les pages, des
+          // en-têtes et des boutons : rien ne saute d'un écran à l'autre.
+          final app = AuroraHorloge(child: child!);
+          if (SupabaseConfig.estProduction) return app;
+          return Banner(
+            message: SupabaseConfig.environnement.toUpperCase(),
+            location: BannerLocation.topEnd,
+            color: AppColors.danger,
+            child: app,
+          );
+        },
+        scrollBehavior: const _DefilementToutesEntrees(),
+        routerConfig: router,
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tontinefacile/core/utils/amount_formatter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tontinefacile/domain/entities/tontine.dart';
 import 'package:tontinefacile/domain/entities/tour.dart';
@@ -84,10 +85,10 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Figés — échéancier déjà généré'), findsNothing);
       expect(find.text('Nombre de jours entre deux échéances'), findsOneWidget);
-      expect(find.text('Parts égales'), findsOneWidget);
-
       await tester.enterText(find.byType(TextFormField).first, 'Cercle rénové');
-      await tester.ensureVisible(find.text('Parts égales'));
+      // La répartition est en bas d'une liste construite à la demande.
+      await tester.scrollUntilVisible(find.text('Parts égales'), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Parts égales'), findsOneWidget);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Parts égales'));
       await tester.pumpAndSettle();
@@ -136,4 +137,19 @@ void main() {
       expect(tontines.saved['t-1']!.modeParts, ModeParts.montantFixe);
     },
   );
+
+  testWidgets('bureau : formulaire et aperçu en direct côte à côte', (tester) async {
+    tester.view.physicalSize = const Size(1440, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpPage(tester, tontines);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Cagnotte par tour'), findsOneWidget);
+    expect(find.text('${formatNumber(25000)} × 10 noms'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Un nom de plus'));
+    await tester.pumpAndSettle();
+    expect(find.text('${formatNumber(25000)} × 11 noms'), findsOneWidget);
+  });
 }

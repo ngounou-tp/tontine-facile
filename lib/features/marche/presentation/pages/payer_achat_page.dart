@@ -21,6 +21,7 @@ import '../../../../shared/widgets/labeled_field.dart';
 import '../../../../shared/widgets/loading_view.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
 import '../../../boutique/presentation/widgets/numero_field.dart';
+import '../../../boutique/presentation/widgets/bandeau_mode_paiement.dart';
 import '../../../boutique/presentation/widgets/operateur_selector.dart';
 import '../../../cotisations/presentation/widgets/preuve_picker.dart';
 import '../../application/marche_providers.dart';
@@ -296,6 +297,7 @@ class _PayerAchatPageState extends ConsumerState<PayerAchatPage> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+          const BandeauModePaiement(),
           OperateurSelector(valeur: _operateur, onChanged: (valeur) => setState(() => _operateur = valeur)),
         ],
       );

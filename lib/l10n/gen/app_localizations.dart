@@ -1094,12 +1094,6 @@ abstract class AppLocalizations {
   /// **'Seule l\'administratrice de la tontine peut modifier ces informations.'**
   String get editAdminOnlyExplanation;
 
-  /// No description provided for @homeAddMember.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter un membre'**
-  String get homeAddMember;
-
   /// No description provided for @homeLoading.
   ///
   /// In fr, this message translates to:
@@ -1112,53 +1106,11 @@ abstract class AppLocalizations {
   /// **'Impossible de charger votre tontine.'**
   String get homeLoadError;
 
-  /// No description provided for @homeHello.
-  ///
-  /// In fr, this message translates to:
-  /// **'Bonjour'**
-  String get homeHello;
-
   /// No description provided for @homeHelloName.
   ///
   /// In fr, this message translates to:
   /// **'Bonjour, {name}'**
   String homeHelloName(String name);
-
-  /// No description provided for @homeSubtitlePending.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =0{Voici le résumé de votre tontine.} =1{Un paiement attend votre validation.} other{{count} paiements attendent votre validation.}}'**
-  String homeSubtitlePending(int count);
-
-  /// No description provided for @homeSubtitleMember.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voici le résumé de votre tontine.'**
-  String get homeSubtitleMember;
-
-  /// No description provided for @homeAtAGlance.
-  ///
-  /// In fr, this message translates to:
-  /// **'En un coup d\'œil'**
-  String get homeAtAGlance;
-
-  /// No description provided for @commonSeeAll.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voir tout'**
-  String get commonSeeAll;
-
-  /// No description provided for @homeNoActiveMembers.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun membre actif pour le moment'**
-  String get homeNoActiveMembers;
-
-  /// No description provided for @homeActiveMembers.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =1{1 membre actif} other{{count} membres actifs}}'**
-  String homeActiveMembers(int count);
 
   /// No description provided for @unknownName.
   ///
@@ -1310,12 +1262,6 @@ abstract class AppLocalizations {
   /// **'Consulter (lecture seule)'**
   String get settingsTontineSettingsMember;
 
-  /// No description provided for @settingsSectionAccount.
-  ///
-  /// In fr, this message translates to:
-  /// **'Compte'**
-  String get settingsSectionAccount;
-
   /// No description provided for @settingsMyProfile.
   ///
   /// In fr, this message translates to:
@@ -1399,24 +1345,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Membres'**
   String get membersTitle;
-
-  /// No description provided for @membersTabNames.
-  ///
-  /// In fr, this message translates to:
-  /// **'Noms ({count})'**
-  String membersTabNames(int count);
-
-  /// No description provided for @membersTabMembers.
-  ///
-  /// In fr, this message translates to:
-  /// **'Membres ({count})'**
-  String membersTabMembers(int count);
-
-  /// No description provided for @commonAdd.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter'**
-  String get commonAdd;
 
   /// No description provided for @membersLoadError.
   ///
@@ -1897,12 +1825,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pas encore de calendrier'**
   String get scheduleNoCalendarYet;
-
-  /// No description provided for @scheduleDragHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Maintenez et faites glisser pour changer l\'ordre.'**
-  String get scheduleDragHint;
 
   /// No description provided for @scheduleNoTurnPaid.
   ///
@@ -2858,12 +2780,6 @@ abstract class AppLocalizations {
   /// **'Boutique'**
   String get groupTypeShop;
 
-  /// No description provided for @groupsCreateSection.
-  ///
-  /// In fr, this message translates to:
-  /// **'Créer ou rejoindre'**
-  String get groupsCreateSection;
-
   /// No description provided for @groupsOpenShop.
   ///
   /// In fr, this message translates to:
@@ -3350,12 +3266,6 @@ abstract class AppLocalizations {
   /// **'Projet de développement : crée des tontines, des boutiques, des produits, des achats et des paiements fictifs autour de votre compte pour essayer chaque écran.'**
   String get demoDescription;
 
-  /// No description provided for @demoMenu.
-  ///
-  /// In fr, this message translates to:
-  /// **'Démonstration'**
-  String get demoMenu;
-
   /// No description provided for @demoLoad.
   ///
   /// In fr, this message translates to:
@@ -3415,12 +3325,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Achetez maintenant, payez petit à petit'**
   String get marketHeadline;
-
-  /// No description provided for @marketSubtitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Des boutiques qui vendent à crédit, avec un plan de paiement clair.'**
-  String get marketSubtitle;
 
   /// No description provided for @marketSearchHint.
   ///
@@ -3596,12 +3500,6 @@ abstract class AppLocalizations {
   /// **'Remboursé'**
   String get paymentStatusRefunded;
 
-  /// No description provided for @purchaseRequestTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Demande d’achat'**
-  String get purchaseRequestTitle;
-
   /// No description provided for @purchaseSchedulePreview.
   ///
   /// In fr, this message translates to:
@@ -3631,30 +3529,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{+ 1 autre échéance} other{+ {count} autres échéances}}'**
   String purchaseMoreInstallments(int count);
-
-  /// No description provided for @purchaseHowItWorks.
-  ///
-  /// In fr, this message translates to:
-  /// **'Comment ça marche'**
-  String get purchaseHowItWorks;
-
-  /// No description provided for @purchaseStepAccept.
-  ///
-  /// In fr, this message translates to:
-  /// **'La boutique accepte votre demande.'**
-  String get purchaseStepAccept;
-
-  /// No description provided for @purchaseStepPay.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous payez les échéances, dans l’application ou à la boutique.'**
-  String get purchaseStepPay;
-
-  /// No description provided for @purchaseStepReceive.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une fois tout payé, vous récupérez le produit et confirmez la réception.'**
-  String get purchaseStepReceive;
 
   /// No description provided for @purchaseYourDetails.
   ///
@@ -3703,12 +3577,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Envoyer la demande'**
   String get purchaseSendRequest;
-
-  /// No description provided for @purchaseNoChargeYet.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rien n’est débité maintenant : vous payez après l’acceptation.'**
-  String get purchaseNoChargeYet;
 
   /// No description provided for @purchaseRequestSent.
   ///
@@ -6394,12 +6262,6 @@ abstract class AppLocalizations {
   /// **'Cotisé : {montant}'**
   String potCollected(String montant);
 
-  /// No description provided for @potPaidOut.
-  ///
-  /// In fr, this message translates to:
-  /// **'Versé : {montant}'**
-  String potPaidOut(String montant);
-
   /// No description provided for @potPending.
   ///
   /// In fr, this message translates to:
@@ -6519,12 +6381,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{nombre, plural, =1{1 versement à valider} other{{nombre} versements à valider}}'**
   String potToApprove(int nombre);
-
-  /// No description provided for @potAvailableShort.
-  ///
-  /// In fr, this message translates to:
-  /// **'Disponible pour ce tour : {montant}'**
-  String potAvailableShort(String montant);
 
   /// No description provided for @shopStatementButton.
   ///
@@ -6885,6 +6741,1698 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Plan accepté'**
   String get landingMockAccepted;
+
+  /// No description provided for @paymentModeSimulatedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiements simulés'**
+  String get paymentModeSimulatedTitle;
+
+  /// No description provided for @paymentModeSimulatedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun argent ne bouge. Un numéro finissant par 0000 est refusé ; par 1111, il reste en attente puis réussit.'**
+  String get paymentModeSimulatedBody;
+
+  /// No description provided for @paymentModeLiveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mobile Money réel'**
+  String get paymentModeLiveTitle;
+
+  /// No description provided for @paymentModeLiveBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'MeSomb en production : le compte payeur est vraiment débité. Testez avec un petit montant.'**
+  String get paymentModeLiveBody;
+
+  /// No description provided for @paymentModeTestAppTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'MeSomb, application en test'**
+  String get paymentModeTestAppTitle;
+
+  /// No description provided for @paymentModeTestAppBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les paiements passent par MeSomb, dont l\'application n\'est pas encore en production.'**
+  String get paymentModeTestAppBody;
+
+  /// No description provided for @paymentModeMisconfiguredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clés MeSomb refusées'**
+  String get paymentModeMisconfiguredTitle;
+
+  /// No description provided for @paymentModeMisconfiguredBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez les secrets MESOMB_* de l\'Edge Function.'**
+  String get paymentModeMisconfiguredBody;
+
+  /// No description provided for @paymentModeUnreachableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'MeSomb ne répond pas'**
+  String get paymentModeUnreachableTitle;
+
+  /// No description provided for @paymentModeUnreachableBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les paiements risquent d\'échouer pour l\'instant.'**
+  String get paymentModeUnreachableBody;
+
+  /// No description provided for @paymentModeNoneTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun fournisseur de paiement'**
+  String get paymentModeNoneTitle;
+
+  /// No description provided for @paymentModeNoneBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ni PAIEMENTS_SIMULES ni les clés MeSomb ne sont configurés : le paiement sera refusé.'**
+  String get paymentModeNoneBody;
+
+  /// No description provided for @homeQuickDeclare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer'**
+  String get homeQuickDeclare;
+
+  /// No description provided for @homeQuickInvite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inviter'**
+  String get homeQuickInvite;
+
+  /// No description provided for @homeToValidate.
+  ///
+  /// In fr, this message translates to:
+  /// **'À valider'**
+  String get homeToValidate;
+
+  /// No description provided for @homeUpcomingTours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochains tours'**
+  String get homeUpcomingTours;
+
+  /// No description provided for @homeDueOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise le {date}'**
+  String homeDueOn(String date);
+
+  /// No description provided for @homePotLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cagnotte : {montant}'**
+  String homePotLine(String montant);
+
+  /// No description provided for @homeNextTour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour suivant'**
+  String get homeNextTour;
+
+  /// No description provided for @homePendingCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} en attente'**
+  String homePendingCount(int count);
+
+  /// No description provided for @homeTourLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour {numero} · {date}'**
+  String homeTourLine(int numero, String date);
+
+  /// No description provided for @homePlannedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévu le {date}'**
+  String homePlannedOn(String date);
+
+  /// No description provided for @homeToursDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'tours remis'**
+  String get homeToursDone;
+
+  /// No description provided for @homeTourOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'TOUR {numero} SUR {total}'**
+  String homeTourOf(int numero, int total);
+
+  /// No description provided for @homeBeneficiaryDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bénéficiaire · remise prévue le {date}'**
+  String homeBeneficiaryDue(String date);
+
+  /// No description provided for @homeAvailablePot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cagnotte disponible'**
+  String get homeAvailablePot;
+
+  /// No description provided for @homeDeclarationsStat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarations'**
+  String get homeDeclarationsStat;
+
+  /// No description provided for @homeDeclareMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer ma cotisation'**
+  String get homeDeclareMine;
+
+  /// No description provided for @homeInviteMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inviter un membre'**
+  String get homeInviteMember;
+
+  /// No description provided for @statusInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get statusInProgress;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get statusPending;
+
+  /// No description provided for @statusUpcoming.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get statusUpcoming;
+
+  /// No description provided for @commonValidate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get commonValidate;
+
+  /// No description provided for @commonRefuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get commonRefuse;
+
+  /// No description provided for @scheduleEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get scheduleEdit;
+
+  /// No description provided for @scheduleEditDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'OK'**
+  String get scheduleEditDone;
+
+  /// No description provided for @scheduleNextPayout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine remise : {date} à {nom}'**
+  String scheduleNextPayout(String date, String nom);
+
+  /// No description provided for @scheduleHintIos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez « Modifier » puis faites glisser un tour pour changer l\'ordre. Chaque membre est prévenu du changement.'**
+  String get scheduleHintIos;
+
+  /// No description provided for @scheduleHintAndroid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appui long puis glisser pour changer l\'ordre des tours à venir.'**
+  String get scheduleHintAndroid;
+
+  /// No description provided for @scheduleHintDesktop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glissez la poignée d\'un tour à venir pour changer l\'ordre. Les tours déjà remis sont verrouillés et chaque membre est prévenu.'**
+  String get scheduleHintDesktop;
+
+  /// No description provided for @scheduleReorder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réorganiser l\'ordre'**
+  String get scheduleReorder;
+
+  /// No description provided for @scheduleExportPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter PDF'**
+  String get scheduleExportPdf;
+
+  /// No description provided for @scheduleSurtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{groupe} · {count, plural, =1{1 tour} other{{count} tours}}'**
+  String scheduleSurtitle(String groupe, int count);
+
+  /// No description provided for @scheduleProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Progression'**
+  String get scheduleProgress;
+
+  /// No description provided for @scheduleProgressLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{remis} / {total} tours remis · {pourcent} %'**
+  String scheduleProgressLine(int remis, int total, int pourcent);
+
+  /// No description provided for @scheduleTurnShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'T{numero}'**
+  String scheduleTurnShort(int numero);
+
+  /// No description provided for @scheduleTurnShortCurrent.
+  ///
+  /// In fr, this message translates to:
+  /// **'T{numero} · en cours'**
+  String scheduleTurnShortCurrent(int numero);
+
+  /// No description provided for @scheduleColTurn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour'**
+  String get scheduleColTurn;
+
+  /// No description provided for @scheduleColBeneficiary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bénéficiaire'**
+  String get scheduleColBeneficiary;
+
+  /// No description provided for @scheduleColDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de remise'**
+  String get scheduleColDate;
+
+  /// No description provided for @scheduleColContributions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisations'**
+  String get scheduleColContributions;
+
+  /// No description provided for @scheduleColStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get scheduleColStatus;
+
+  /// No description provided for @scheduleColOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordre'**
+  String get scheduleColOrder;
+
+  /// No description provided for @scheduleClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturées'**
+  String get scheduleClosed;
+
+  /// No description provided for @scheduleDeclaredOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune déclarée sur {total}} =1{1 déclarée sur {total}} other{{count} déclarées sur {total}}}'**
+  String scheduleDeclaredOf(int count, int total);
+
+  /// No description provided for @docSchedule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéancier'**
+  String get docSchedule;
+
+  /// No description provided for @potCollectedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisé'**
+  String get potCollectedLabel;
+
+  /// No description provided for @potDeclaredLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaré, en attente'**
+  String get potDeclaredLabel;
+
+  /// No description provided for @potPaidOutLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versé'**
+  String get potPaidOutLabel;
+
+  /// No description provided for @potAvailableOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'disponible à verser · {date}'**
+  String potAvailableOn(String date);
+
+  /// No description provided for @potSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent collecté et versements aux bénéficiaires'**
+  String get potSubtitle;
+
+  /// No description provided for @potMyNumberWhere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où recevoir votre cagnotte'**
+  String get potMyNumberWhere;
+
+  /// No description provided for @potSaveNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le numéro'**
+  String get potSaveNumber;
+
+  /// No description provided for @potHowTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment l\'argent est versé'**
+  String get potHowTitle;
+
+  /// No description provided for @potDoubleValidation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Double validation'**
+  String get potDoubleValidation;
+
+  /// No description provided for @potStep1Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisations validées'**
+  String get potStep1Title;
+
+  /// No description provided for @potStep1Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les déclarations validées remplissent la cagnotte'**
+  String get potStep1Text;
+
+  /// No description provided for @potStep2Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparé par le bureau'**
+  String get potStep2Title;
+
+  /// No description provided for @potStep2Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un membre du bureau prépare le versement'**
+  String get potStep2Text;
+
+  /// No description provided for @potStep3Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validé par un second'**
+  String get potStep3Title;
+
+  /// No description provided for @potStep3Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un second membre du bureau, ou le bénéficiaire, le valide'**
+  String get potStep3Text;
+
+  /// No description provided for @potStep4Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé'**
+  String get potStep4Title;
+
+  /// No description provided for @potStep4Text.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'argent part sur le numéro Mobile Money du bénéficiaire'**
+  String get potStep4Text;
+
+  /// No description provided for @potOtherTurns.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres tours à verser'**
+  String get potOtherTurns;
+
+  /// No description provided for @marketTabProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipements ({count})'**
+  String marketTabProducts(int count);
+
+  /// No description provided for @marketTabShops.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutiques ({count})'**
+  String marketTabShops(int count);
+
+  /// No description provided for @marketProductsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun équipement} =1{1 équipement} other{{count} équipements}} · paiement protégé'**
+  String marketProductsCount(int count);
+
+  /// No description provided for @marketSortPriceUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix ↑'**
+  String get marketSortPriceUp;
+
+  /// No description provided for @marketSortPriceDown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix ↓'**
+  String get marketSortPriceDown;
+
+  /// No description provided for @marketSortBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trier par'**
+  String get marketSortBy;
+
+  /// No description provided for @marketCreditMonthly.
+  ///
+  /// In fr, this message translates to:
+  /// **'ou {count} × {amount}/mois'**
+  String marketCreditMonthly(int count, String amount);
+
+  /// No description provided for @marketCreditWeekly.
+  ///
+  /// In fr, this message translates to:
+  /// **'ou {count} × {amount}/sem.'**
+  String marketCreditWeekly(int count, String amount);
+
+  /// No description provided for @marketPerMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'par mois'**
+  String get marketPerMonth;
+
+  /// No description provided for @marketPerWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'par semaine'**
+  String get marketPerWeek;
+
+  /// No description provided for @marketSearchProductsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipement, boutique, ville…'**
+  String get marketSearchProductsHint;
+
+  /// No description provided for @marketCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories'**
+  String get marketCategories;
+
+  /// No description provided for @marketMaxPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix maximum'**
+  String get marketMaxPrice;
+
+  /// No description provided for @marketColProduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipement'**
+  String get marketColProduct;
+
+  /// No description provided for @marketColShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique'**
+  String get marketColShop;
+
+  /// No description provided for @marketColCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptant'**
+  String get marketColCash;
+
+  /// No description provided for @marketColCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'À crédit'**
+  String get marketColCredit;
+
+  /// No description provided for @marketView.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir'**
+  String get marketView;
+
+  /// No description provided for @marketTry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essayez :'**
+  String get marketTry;
+
+  /// No description provided for @marketProtected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement protégé'**
+  String get marketProtected;
+
+  /// No description provided for @marketNoProductResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun équipement ne correspond à votre recherche.'**
+  String get marketNoProductResult;
+
+  /// No description provided for @marketBannerText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout l\'équipement des boutiques partenaires, avec un plan de paiement clair.'**
+  String get marketBannerText;
+
+  /// No description provided for @settingsIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre groupe, votre compte et la façon dont DjanguiBook travaille pour vous.'**
+  String get settingsIntro;
+
+  /// No description provided for @settingsAppliesTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'S\'applique à « {groupe} »'**
+  String settingsAppliesTo(String groupe);
+
+  /// No description provided for @settingsAccountPayments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte et paiements'**
+  String get settingsAccountPayments;
+
+  /// No description provided for @settingsAccountPaymentsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos coordonnées et où recevoir l\'argent'**
+  String get settingsAccountPaymentsSubtitle;
+
+  /// No description provided for @settingsPayoutNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de versement'**
+  String get settingsPayoutNumber;
+
+  /// No description provided for @settingsPayoutNumberSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mobile Money où recevoir votre cagnotte'**
+  String get settingsPayoutNumberSubtitle;
+
+  /// No description provided for @settingsToAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'À ajouter'**
+  String get settingsToAdd;
+
+  /// No description provided for @settingsSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session et compte'**
+  String get settingsSession;
+
+  /// No description provided for @settingsSignOutSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez vous reconnecter avec {email}'**
+  String settingsSignOutSubtitle(String email);
+
+  /// No description provided for @settingsPreferencesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appliquées sur cet appareil'**
+  String get settingsPreferencesSubtitle;
+
+  /// No description provided for @settingsLanguageAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto'**
+  String get settingsLanguageAuto;
+
+  /// No description provided for @membersStatCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{membre actif} other{membres actifs}}'**
+  String membersStatCount(int count);
+
+  /// No description provided for @membersStatDeclared.
+  ///
+  /// In fr, this message translates to:
+  /// **'ont déclaré'**
+  String get membersStatDeclared;
+
+  /// No description provided for @membersStatReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'ont reçu'**
+  String get membersStatReceived;
+
+  /// No description provided for @membersFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous · {count}'**
+  String membersFilterAll(int count);
+
+  /// No description provided for @membersFilterToRemind.
+  ///
+  /// In fr, this message translates to:
+  /// **'À relancer · {count}'**
+  String membersFilterToRemind(int count);
+
+  /// No description provided for @membersCurrentTurnSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour en cours'**
+  String get membersCurrentTurnSection;
+
+  /// No description provided for @membersNextSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochains bénéficiaires'**
+  String get membersNextSection;
+
+  /// No description provided for @membersUpcomingSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get membersUpcomingSection;
+
+  /// No description provided for @membersPastSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà bénéficiaires'**
+  String get membersPastSection;
+
+  /// No description provided for @membersWithoutTurn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans tour'**
+  String get membersWithoutTurn;
+
+  /// No description provided for @membersTurnLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour {numero} · {date}'**
+  String membersTurnLine(int numero, String date);
+
+  /// No description provided for @membersHasDeclared.
+  ///
+  /// In fr, this message translates to:
+  /// **'a déclaré'**
+  String get membersHasDeclared;
+
+  /// No description provided for @membersBeneficiaryWord.
+  ///
+  /// In fr, this message translates to:
+  /// **'bénéficiaire'**
+  String get membersBeneficiaryWord;
+
+  /// No description provided for @membersReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get membersReceived;
+
+  /// No description provided for @membersTurnReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour {numero} · reçu'**
+  String membersTurnReceived(int numero);
+
+  /// No description provided for @membersRemind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancer'**
+  String get membersRemind;
+
+  /// No description provided for @membersRemindMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour {nom}, petit rappel : votre cotisation du tour {tour} de « {groupe} » est attendue. Vous pouvez la déclarer dans DjanguiBook. Merci !'**
+  String membersRemindMessage(String nom, int tour, String groupe);
+
+  /// No description provided for @membersRemindNoWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce membre n\'a pas de numéro WhatsApp.'**
+  String get membersRemindNoWhatsapp;
+
+  /// No description provided for @membersRemindHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'« Relancer » ouvre WhatsApp avec un rappel prêt à envoyer.'**
+  String get membersRemindHint;
+
+  /// No description provided for @membersStatActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membres actifs'**
+  String get membersStatActive;
+
+  /// No description provided for @membersStatContributions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisations tour {numero}'**
+  String membersStatContributions(int numero);
+
+  /// No description provided for @membersStatDeclaredWord.
+  ///
+  /// In fr, this message translates to:
+  /// **'déclarées'**
+  String get membersStatDeclaredWord;
+
+  /// No description provided for @membersStatToursPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucun tour remis} =1{1 tour remis} other{{count} tours remis}}'**
+  String membersStatToursPaid(int count);
+
+  /// No description provided for @membersNamesPerMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 nom au total} other{{count} noms au total}}'**
+  String membersNamesPerMember(int count);
+
+  /// No description provided for @membersColTurn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour'**
+  String get membersColTurn;
+
+  /// No description provided for @membersColMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre'**
+  String get membersColMember;
+
+  /// No description provided for @membersColBenefit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bénéfice'**
+  String get membersColBenefit;
+
+  /// No description provided for @membersColContribution.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisation tour {numero}'**
+  String membersColContribution(int numero);
+
+  /// No description provided for @membersColActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actions'**
+  String get membersColActions;
+
+  /// No description provided for @membersDeclaredPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} · en attente'**
+  String membersDeclaredPending(String montant);
+
+  /// No description provided for @membersNotDeclared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non déclarée'**
+  String get membersNotDeclared;
+
+  /// No description provided for @membersContributionPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payée'**
+  String get membersContributionPaid;
+
+  /// No description provided for @membersContributionPartial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partielle'**
+  String get membersContributionPartial;
+
+  /// No description provided for @membersNobodyToRemind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le monde a cotisé pour ce tour.'**
+  String get membersNobodyToRemind;
+
+  /// No description provided for @declSurtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les versements que les membres déclarent avoir faits'**
+  String get declSurtitle;
+
+  /// No description provided for @declTabPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente · {count}'**
+  String declTabPending(int count);
+
+  /// No description provided for @declTabApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validées'**
+  String get declTabApproved;
+
+  /// No description provided for @declTabRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusées'**
+  String get declTabRejected;
+
+  /// No description provided for @declDeclaredOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaré le {date}'**
+  String declDeclaredOn(String date);
+
+  /// No description provided for @declStepDeclared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarée'**
+  String get declStepDeclared;
+
+  /// No description provided for @declStepReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validation'**
+  String get declStepReview;
+
+  /// No description provided for @declStepPot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cagnotte'**
+  String get declStepPot;
+
+  /// No description provided for @declNotYetDeclared.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 membre n\'a pas encore déclaré pour le tour {numero}.} other{{count} membres n\'ont pas encore déclaré pour le tour {numero}.}}'**
+  String declNotYetDeclared(int count, int numero);
+
+  /// No description provided for @declRemindMembers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancer les membres'**
+  String get declRemindMembers;
+
+  /// No description provided for @declNoneInTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien ici pour le moment.'**
+  String get declNoneInTab;
+
+  /// No description provided for @declPanelTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaration · Tour {numero}'**
+  String declPanelTitle(int numero);
+
+  /// No description provided for @declAwaitingReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de validation'**
+  String get declAwaitingReview;
+
+  /// No description provided for @declDeclaredBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarée par'**
+  String get declDeclaredBy;
+
+  /// No description provided for @declDateLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date du paiement'**
+  String get declDateLabel;
+
+  /// No description provided for @declNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get declNameLabel;
+
+  /// No description provided for @declTimelineDeclared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarée par {nom}'**
+  String declTimelineDeclared(String nom);
+
+  /// No description provided for @declTimelineReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validation par un membre du bureau'**
+  String get declTimelineReview;
+
+  /// No description provided for @declTimelinePot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutée à la cagnotte du tour {numero}'**
+  String declTimelinePot(int numero);
+
+  /// No description provided for @declRejectNoteLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif, si vous refusez'**
+  String get declRejectNoteLabel;
+
+  /// No description provided for @declRejectNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nom} verra ce message'**
+  String declRejectNoteHint(String nom);
+
+  /// No description provided for @declApprovePayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider le versement'**
+  String get declApprovePayment;
+
+  /// No description provided for @declRejectEllipsis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser…'**
+  String get declRejectEllipsis;
+
+  /// No description provided for @declPickOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une déclaration pour la voir ici.'**
+  String get declPickOne;
+
+  /// No description provided for @notifSectionNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau'**
+  String get notifSectionNew;
+
+  /// No description provided for @notifSectionEarlier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tôt'**
+  String get notifSectionEarlier;
+
+  /// No description provided for @notifSectionToHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À traiter'**
+  String get notifSectionToHandle;
+
+  /// No description provided for @notifSectionOlder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus anciennes'**
+  String get notifSectionOlder;
+
+  /// No description provided for @notifSurtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous vos groupes et achats'**
+  String get notifSurtitle;
+
+  /// No description provided for @notifFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get notifFilterAll;
+
+  /// No description provided for @notifFilterUnread.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non lues · {count}'**
+  String notifFilterUnread(int count);
+
+  /// No description provided for @notifFilterTontine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tontine'**
+  String get notifFilterTontine;
+
+  /// No description provided for @notifFilterPurchases.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achats'**
+  String get notifFilterPurchases;
+
+  /// No description provided for @notifMarkAllReadLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout marquer comme lu'**
+  String get notifMarkAllReadLong;
+
+  /// No description provided for @notifNoneInFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien dans ce filtre.'**
+  String get notifNoneInFilter;
+
+  /// No description provided for @notifDaysAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} j'**
+  String notifDaysAgo(int count);
+
+  /// No description provided for @purchasesSurtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partout · achats à crédit'**
+  String get purchasesSurtitle;
+
+  /// No description provided for @purchasesGoToMarket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aller au marché'**
+  String get purchasesGoToMarket;
+
+  /// No description provided for @purchasesExportPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter PDF'**
+  String get purchasesExportPdf;
+
+  /// No description provided for @purchasesLateTag.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get purchasesLateTag;
+
+  /// No description provided for @purchasesLateBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} en retard de {count, plural, =1{1 jour} other{{count} jours}}'**
+  String purchasesLateBy(String amount, int count);
+
+  /// No description provided for @purchasesPaidAcross.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Sur 1 achat} other{Sur {count} achats}}'**
+  String purchasesPaidAcross(int count);
+
+  /// No description provided for @purchasesEscrowHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couvert par le paiement protégé'**
+  String get purchasesEscrowHint;
+
+  /// No description provided for @purchasesFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous · {count}'**
+  String purchasesFilterAll(int count);
+
+  /// No description provided for @purchasesFilterToPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'À payer · {count}'**
+  String purchasesFilterToPay(int count);
+
+  /// No description provided for @purchasesFilterWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente · {count}'**
+  String purchasesFilterWaiting(int count);
+
+  /// No description provided for @purchasesFilterDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminés · {count}'**
+  String purchasesFilterDone(int count);
+
+  /// No description provided for @purchasesColItem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article'**
+  String get purchasesColItem;
+
+  /// No description provided for @purchasesColShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique'**
+  String get purchasesColShop;
+
+  /// No description provided for @purchasesColPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé'**
+  String get purchasesColPaid;
+
+  /// No description provided for @purchasesColLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste'**
+  String get purchasesColLeft;
+
+  /// No description provided for @purchasesColStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get purchasesColStatus;
+
+  /// No description provided for @purchasesColAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action'**
+  String get purchasesColAction;
+
+  /// No description provided for @purchasesPayAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer {amount}'**
+  String purchasesPayAmount(String amount);
+
+  /// No description provided for @purchasesView.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir'**
+  String get purchasesView;
+
+  /// No description provided for @purchasesShopPaidOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'{shop} · {paid} sur {total}'**
+  String purchasesShopPaidOf(String shop, String paid, String total);
+
+  /// No description provided for @purchasesTableHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cliquez sur un article pour voir son plan de paiement. Les paiements passent par Mobile Money et restent protégés jusqu\'à la confirmation de la boutique.'**
+  String get purchasesTableHint;
+
+  /// No description provided for @docPurchases.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevé de mes achats'**
+  String get docPurchases;
+
+  /// No description provided for @purchaseInstallmentsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéances · {count} × {amount}'**
+  String purchaseInstallmentsTitle(int count, String amount);
+
+  /// No description provided for @purchaseStatusPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payée'**
+  String get purchaseStatusPaid;
+
+  /// No description provided for @purchaseStatusLateDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retard · {count} j'**
+  String purchaseStatusLateDays(int count);
+
+  /// No description provided for @purchaseStatusUpcoming.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get purchaseStatusUpcoming;
+
+  /// No description provided for @purchaseStatusPartial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partielle'**
+  String get purchaseStatusPartial;
+
+  /// No description provided for @purchasePaidOfShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'{paid} payés sur {total}'**
+  String purchasePaidOfShort(String paid, String total);
+
+  /// No description provided for @purchaseColNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°'**
+  String get purchaseColNumber;
+
+  /// No description provided for @purchaseColDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance'**
+  String get purchaseColDue;
+
+  /// No description provided for @purchaseColAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get purchaseColAmount;
+
+  /// No description provided for @purchaseTotalPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix total'**
+  String get purchaseTotalPrice;
+
+  /// No description provided for @purchaseTotalRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get purchaseTotalRow;
+
+  /// No description provided for @purchaseLateSince.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {count, plural, =1{1 jour} other{{count} jours}}'**
+  String purchaseLateSince(int count);
+
+  /// No description provided for @groupsSurtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer, créer ou rejoindre'**
+  String get groupsSurtitle;
+
+  /// No description provided for @groupsActiveSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Groupe actif'**
+  String get groupsActiveSection;
+
+  /// No description provided for @groupsOthersSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres groupes'**
+  String get groupsOthersSection;
+
+  /// No description provided for @groupsCodeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code d\'invitation'**
+  String get groupsCodeLabel;
+
+  /// No description provided for @groupsJoin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre'**
+  String get groupsJoin;
+
+  /// No description provided for @groupsCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez le code au propriétaire du groupe.'**
+  String get groupsCodeHint;
+
+  /// No description provided for @groupsCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get groupsCreate;
+
+  /// No description provided for @groupsCreateGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un groupe'**
+  String get groupsCreateGroup;
+
+  /// No description provided for @groupsToursProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'{done}/{total} tours'**
+  String groupsToursProgress(int done, int total);
+
+  /// No description provided for @groupsCurrentTurn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour {numero} · {nom}'**
+  String groupsCurrentTurn(int numero, String nom);
+
+  /// No description provided for @groupsToValidate.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 déclaration à valider} other{{count} déclarations à valider}}'**
+  String groupsToValidate(int count);
+
+  /// No description provided for @groupsOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le groupe'**
+  String get groupsOpen;
+
+  /// No description provided for @tontineSettingsIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom, montant, pénalité, nombre de noms.'**
+  String get tontineSettingsIntro;
+
+  /// No description provided for @tontineSectionIdentity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité'**
+  String get tontineSectionIdentity;
+
+  /// No description provided for @tontineSectionContribution.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisation'**
+  String get tontineSectionContribution;
+
+  /// No description provided for @tontineSectionFrequency.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fréquence'**
+  String get tontineSectionFrequency;
+
+  /// No description provided for @tontineSectionPenalty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pénalité de retard'**
+  String get tontineSectionPenalty;
+
+  /// No description provided for @tontineAmountHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par tour, pour chaque nom'**
+  String get tontineAmountHelp;
+
+  /// No description provided for @tontineNamesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un membre peut avoir plusieurs noms'**
+  String get tontineNamesHelp;
+
+  /// No description provided for @tontinePreviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu en direct'**
+  String get tontinePreviewTitle;
+
+  /// No description provided for @tontinePotPerTurn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cagnotte par tour'**
+  String get tontinePotPerTurn;
+
+  /// No description provided for @tontinePotFormula.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} × {count, plural, =1{1 nom} other{{count} noms}}'**
+  String tontinePotFormula(String montant, int count);
+
+  /// No description provided for @tontineCycleLength.
+  ///
+  /// In fr, this message translates to:
+  /// **'Durée du cycle'**
+  String get tontineCycleLength;
+
+  /// No description provided for @tontineCycleValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 tour} other{{count} tours}} · {frequence}'**
+  String tontineCycleValue(int count, String frequence);
+
+  /// No description provided for @tontineTotalPerName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total versé par nom'**
+  String get tontineTotalPerName;
+
+  /// No description provided for @tontineFewerName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un nom de moins'**
+  String get tontineFewerName;
+
+  /// No description provided for @tontineMoreName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un nom de plus'**
+  String get tontineMoreName;
+
+  /// No description provided for @productAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander'**
+  String get productAsk;
+
+  /// No description provided for @productPlanMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 mois} other{{count} mois}}'**
+  String productPlanMonths(int count);
+
+  /// No description provided for @productPlanWeeks.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 semaine} other{{count} semaines}}'**
+  String productPlanWeeks(int count);
+
+  /// No description provided for @productPerMonthShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} / mois'**
+  String productPerMonthShort(String amount);
+
+  /// No description provided for @productPerWeekShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} / semaine'**
+  String productPerWeekShort(String amount);
+
+  /// No description provided for @productPlanSetByShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan fixé par la boutique, sans intérêts : le total reste {total}.'**
+  String productPlanSetByShop(String total);
+
+  /// No description provided for @productDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get productDescription;
+
+  /// No description provided for @productShopProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 produit} other{{count} produits}}'**
+  String productShopProducts(int count);
+
+  /// No description provided for @productQuestionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poser une question'**
+  String get productQuestionTitle;
+
+  /// No description provided for @productQuestionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'La question s\'ouvre dans WhatsApp, déjà écrite, adressée à la boutique.'**
+  String get productQuestionHint;
+
+  /// No description provided for @productQuestionAvailability.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibilité'**
+  String get productQuestionAvailability;
+
+  /// No description provided for @productQuestionDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison'**
+  String get productQuestionDelivery;
+
+  /// No description provided for @productQuestionPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix'**
+  String get productQuestionPrice;
+
+  /// No description provided for @productQuestionMessageAvailability.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, « {produit} » est-il disponible en ce moment ?'**
+  String productQuestionMessageAvailability(String produit);
+
+  /// No description provided for @productQuestionMessageDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, livrez-vous « {produit} » ? Dans quel délai ?'**
+  String productQuestionMessageDelivery(String produit);
+
+  /// No description provided for @productQuestionMessagePrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, une question sur le prix de « {produit} » :'**
+  String productQuestionMessagePrice(String produit);
+
+  /// No description provided for @productQuestionNoWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp n\'a pas pu s\'ouvrir. Appelez la boutique au {telephone}.'**
+  String productQuestionNoWhatsapp(String telephone);
+
+  /// No description provided for @productRequestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande d\'achat à crédit'**
+  String get productRequestTitle;
+
+  /// No description provided for @productCreditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat à crédit'**
+  String get productCreditTitle;
+
+  /// No description provided for @productStepPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan'**
+  String get productStepPlan;
+
+  /// No description provided for @productStepInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Infos'**
+  String get productStepInfo;
+
+  /// No description provided for @productStepSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi'**
+  String get productStepSend;
+
+  /// No description provided for @productPlanLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{plan} · total {total}'**
+  String productPlanLine(String plan, String total);
+
+  /// No description provided for @productTotalToPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total à payer'**
+  String get productTotalToPay;
+
+  /// No description provided for @productSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get productSend;
+
+  /// No description provided for @productNoChargeWithdraw.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'est débité avant l\'accord de la boutique. Vous pouvez retirer la demande tant qu\'elle est en examen.'**
+  String get productNoChargeWithdraw;
+
+  /// No description provided for @requestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma demande'**
+  String get requestTitle;
+
+  /// No description provided for @requestStepsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étapes'**
+  String get requestStepsTitle;
+
+  /// No description provided for @requestStepSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée'**
+  String get requestStepSent;
+
+  /// No description provided for @requestStepReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Examinée par la boutique'**
+  String get requestStepReview;
+
+  /// No description provided for @requestStepReviewing.
+  ///
+  /// In fr, this message translates to:
+  /// **'En examen'**
+  String get requestStepReviewing;
+
+  /// No description provided for @requestStepDecision.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décision de la boutique'**
+  String get requestStepDecision;
+
+  /// No description provided for @requestStepRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée'**
+  String get requestStepRefused;
+
+  /// No description provided for @requestStepFirstPayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Premier paiement'**
+  String get requestStepFirstPayment;
+
+  /// No description provided for @requestStepDepositPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Apport payé'**
+  String get requestStepDepositPaid;
+
+  /// No description provided for @requestStepInstallments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéances payées, puis soldée'**
+  String get requestStepInstallments;
+
+  /// No description provided for @requestStepHandover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise, réception confirmée'**
+  String get requestStepHandover;
+
+  /// No description provided for @declarePaymentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer un versement'**
+  String get declarePaymentTitle;
+
+  /// No description provided for @declareGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Groupe'**
+  String get declareGroup;
+
+  /// No description provided for @declareTurn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour'**
+  String get declareTurn;
+
+  /// No description provided for @declareTurnValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} · {beneficiaire}'**
+  String declareTurnValue(int numero, String beneficiaire);
+
+  /// No description provided for @declareNameRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom déclaré'**
+  String get declareNameRow;
+
+  /// No description provided for @declareSendShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get declareSendShort;
+
+  /// No description provided for @declareValidationNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un membre du bureau validera votre déclaration. Vous serez prévenu dès qu\'elle est ajoutée à la cagnotte.'**
+  String get declareValidationNote;
 }
 
 class _AppLocalizationsDelegate

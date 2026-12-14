@@ -43,7 +43,7 @@ Tontine _tontine() => Tontine(
 void main() {
   late FakeTontineRepository tontines;
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  Future<void> pumpPage(WidgetTester tester, {bool admin = false}) async {
     final router = GoRouter(
       initialLocation: '/echeancier',
       routes: [
@@ -59,6 +59,7 @@ void main() {
         overrides: [
           tontineRepositoryProvider.overrideWithValue(tontines),
           currentTontineIdProvider.overrideWithValue('t-1'),
+          if (admin) isAdminProvider.overrideWithValue(true),
           sessionProvider.overrideWith(
             (ref) => Stream.value(const Session(utilisateur: AppUser(uid: 'admin-uid'))),
           ),
@@ -137,7 +138,63 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('Rose Domche'), findsOneWidget);
-      expect(find.text('25 000 FCFA'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'25\s000\sFCFA')), findsOneWidget);
     },
   );
+
+  void troisTours() {
+    tontines.membres['m-1'] = const Membre(id: 'm-1', nomComplet: 'Rose Domche');
+    tontines.membres['m-2'] = const Membre(id: 'm-2', nomComplet: 'Alice Pouth');
+    tontines.membres['m-3'] = const Membre(id: 'm-3', nomComplet: 'Fatou Diallo');
+    for (final (i, statut) in [StatutTour.remis, StatutTour.enCours, StatutTour.aVenir].indexed) {
+      tontines.noms['n-${i + 1}'] = Nom(id: 'n-${i + 1}', position: i + 1, libelle: 'Nom ${i + 1}', parts: [Part(membreId: 'm-${i + 1}', fraction: 1)]);
+      tontines.tours['tour-${i + 1}'] = Tour(
+        id: 'tour-${i + 1}',
+        nomId: 'n-${i + 1}',
+        position: i + 1,
+        datePrevue: DateTime(2026, 1, 3 + 7 * i),
+        statut: statut,
+      );
+    }
+  }
+
+  testWidgets(
+    'iOS : « Modifier » fait apparaître les poignées de réorganisation',
+    (tester) async {
+      _tailleTelephone(tester);
+      troisTours();
+
+      await pumpPage(tester, admin: true);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Prochaine remise : 10 janv. 2026 à Alice Pouth'), findsOneWidget);
+      expect(find.byIcon(Icons.drag_handle_rounded), findsNothing);
+      await tester.tap(find.text('Modifier'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.drag_handle_rounded), findsNWidgets(2));
+      expect(find.text('OK'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('bureau : tableau de tous les tours, progression étiquetée, export', (tester) async {
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    troisTours();
+
+    await pumpPage(tester, admin: true);
+
+    expect(tester.takeException(), isNull);
+    // Le tableau montre les trois tours d'un coup, sans onglets.
+    expect(find.text('Rose Domche'), findsOneWidget);
+    expect(find.text('Alice Pouth'), findsOneWidget);
+    expect(find.text('Fatou Diallo'), findsOneWidget);
+    expect(find.text('T2 · en cours'), findsOneWidget);
+    expect(find.text('Clôturées'), findsOneWidget);
+    expect(find.text('Aucune déclarée sur 3'), findsOneWidget);
+    expect(find.text('Exporter PDF'), findsOneWidget);
+    expect(find.text("Réorganiser l'ordre"), findsOneWidget);
+  });
 }

@@ -577,55 +577,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only the tontine\'s administrator can change this information.';
 
   @override
-  String get homeAddMember => 'Add a member';
-
-  @override
   String get homeLoading => 'Loading your tontine…';
 
   @override
   String get homeLoadError => 'Couldn\'t load your tontine.';
 
   @override
-  String get homeHello => 'Hello';
-
-  @override
   String homeHelloName(String name) {
     return 'Hello, $name';
-  }
-
-  @override
-  String homeSubtitlePending(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count payments are waiting for your approval.',
-      one: 'One payment is waiting for your approval.',
-      zero: 'Here\'s your tontine at a glance.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get homeSubtitleMember => 'Here\'s your tontine at a glance.';
-
-  @override
-  String get homeAtAGlance => 'At a glance';
-
-  @override
-  String get commonSeeAll => 'See all';
-
-  @override
-  String get homeNoActiveMembers => 'No active members yet';
-
-  @override
-  String homeActiveMembers(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count active members',
-      one: '1 active member',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -733,9 +692,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTontineSettingsMember => 'View (read-only)';
 
   @override
-  String get settingsSectionAccount => 'Account';
-
-  @override
   String get settingsMyProfile => 'My profile';
 
   @override
@@ -789,19 +745,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get membersTitle => 'Members';
-
-  @override
-  String membersTabNames(int count) {
-    return 'Names ($count)';
-  }
-
-  @override
-  String membersTabMembers(int count) {
-    return 'Members ($count)';
-  }
-
-  @override
-  String get commonAdd => 'Add';
 
   @override
   String get membersLoadError => 'Couldn\'t load the members.';
@@ -1104,10 +1047,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleNoCalendarYet => 'No calendar yet';
-
-  @override
-  String get scheduleDragHint =>
-      'Press and hold, then drag to change the order.';
 
   @override
   String get scheduleNoTurnPaid =>
@@ -1689,9 +1628,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupTypeShop => 'Shop';
 
   @override
-  String get groupsCreateSection => 'Create or join';
-
-  @override
   String get groupsOpenShop => 'Open a shop';
 
   @override
@@ -1956,9 +1892,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Development project: creates sample savings groups, shops, products, purchases and payments around your account so you can try every screen.';
 
   @override
-  String get demoMenu => 'Demo';
-
-  @override
   String get demoLoad => 'Load demo data';
 
   @override
@@ -1989,10 +1922,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketHeadline => 'Buy now, pay bit by bit';
-
-  @override
-  String get marketSubtitle =>
-      'Shops that sell on credit, with a clear payment plan.';
 
   @override
   String get marketSearchHint => 'Shop, city…';
@@ -2115,9 +2044,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentStatusRefunded => 'Refunded';
 
   @override
-  String get purchaseRequestTitle => 'Purchase request';
-
-  @override
   String get purchaseSchedulePreview => 'Your payment plan';
 
   @override
@@ -2145,20 +2071,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get purchaseHowItWorks => 'How it works';
-
-  @override
-  String get purchaseStepAccept => 'The shop accepts your request.';
-
-  @override
-  String get purchaseStepPay =>
-      'You pay the installments, in the app or at the shop.';
-
-  @override
-  String get purchaseStepReceive =>
-      'Once everything is paid, you collect the product and confirm you received it.';
-
-  @override
   String get purchaseYourDetails => 'Your details';
 
   @override
@@ -2181,10 +2093,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get purchaseSendRequest => 'Send request';
-
-  @override
-  String get purchaseNoChargeYet =>
-      'Nothing is charged now: you pay after the shop accepts.';
 
   @override
   String get purchaseRequestSent => 'Request sent to the shop.';
@@ -3786,11 +3694,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String potPaidOut(String montant) {
-    return 'Paid out: $montant';
-  }
-
-  @override
   String potPending(String montant) {
     return 'To approve: $montant';
   }
@@ -3865,11 +3768,6 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 payout to approve',
     );
     return '$_temp0';
-  }
-
-  @override
-  String potAvailableShort(String montant) {
-    return 'Available this round: $montant';
   }
 
   @override
@@ -4075,4 +3973,1108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landingMockAccepted => 'Plan accepted';
+
+  @override
+  String get paymentModeSimulatedTitle => 'Simulated payments';
+
+  @override
+  String get paymentModeSimulatedBody =>
+      'No money moves. A number ending in 0000 is declined; one ending in 1111 stays pending, then succeeds.';
+
+  @override
+  String get paymentModeLiveTitle => 'Real Mobile Money';
+
+  @override
+  String get paymentModeLiveBody =>
+      'MeSomb in production: the paying account is really charged. Test with a small amount.';
+
+  @override
+  String get paymentModeTestAppTitle => 'MeSomb, test application';
+
+  @override
+  String get paymentModeTestAppBody =>
+      'Payments go through MeSomb, whose application is not in production yet.';
+
+  @override
+  String get paymentModeMisconfiguredTitle => 'MeSomb keys rejected';
+
+  @override
+  String get paymentModeMisconfiguredBody =>
+      'Check the Edge Function\'s MESOMB_* secrets.';
+
+  @override
+  String get paymentModeUnreachableTitle => 'MeSomb is not responding';
+
+  @override
+  String get paymentModeUnreachableBody => 'Payments may fail for now.';
+
+  @override
+  String get paymentModeNoneTitle => 'No payment provider';
+
+  @override
+  String get paymentModeNoneBody =>
+      'Neither PAIEMENTS_SIMULES nor the MeSomb keys are set: payment will be refused.';
+
+  @override
+  String get homeQuickDeclare => 'Declare';
+
+  @override
+  String get homeQuickInvite => 'Invite';
+
+  @override
+  String get homeToValidate => 'To approve';
+
+  @override
+  String get homeUpcomingTours => 'Upcoming rounds';
+
+  @override
+  String homeDueOn(String date) {
+    return 'Payout on $date';
+  }
+
+  @override
+  String homePotLine(String montant) {
+    return 'Pot: $montant';
+  }
+
+  @override
+  String get homeNextTour => 'Next round';
+
+  @override
+  String homePendingCount(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String homeTourLine(int numero, String date) {
+    return 'Round $numero · $date';
+  }
+
+  @override
+  String homePlannedOn(String date) {
+    return 'Planned for $date';
+  }
+
+  @override
+  String get homeToursDone => 'rounds paid out';
+
+  @override
+  String homeTourOf(int numero, int total) {
+    return 'ROUND $numero OF $total';
+  }
+
+  @override
+  String homeBeneficiaryDue(String date) {
+    return 'Beneficiary · payout planned on $date';
+  }
+
+  @override
+  String get homeAvailablePot => 'Available pot';
+
+  @override
+  String get homeDeclarationsStat => 'Declarations';
+
+  @override
+  String get homeDeclareMine => 'Declare my contribution';
+
+  @override
+  String get homeInviteMember => 'Invite a member';
+
+  @override
+  String get statusInProgress => 'In progress';
+
+  @override
+  String get statusPending => 'Pending';
+
+  @override
+  String get statusUpcoming => 'Upcoming';
+
+  @override
+  String get commonValidate => 'Approve';
+
+  @override
+  String get commonRefuse => 'Decline';
+
+  @override
+  String get scheduleEdit => 'Edit';
+
+  @override
+  String get scheduleEditDone => 'Done';
+
+  @override
+  String scheduleNextPayout(String date, String nom) {
+    return 'Next payout: $date to $nom';
+  }
+
+  @override
+  String get scheduleHintIos =>
+      'Tap “Edit”, then drag a round to change the order. Every member is notified of the change.';
+
+  @override
+  String get scheduleHintAndroid =>
+      'Long-press, then drag to reorder the upcoming rounds.';
+
+  @override
+  String get scheduleHintDesktop =>
+      'Drag an upcoming round\'s handle to change the order. Rounds already paid out are locked and every member is notified.';
+
+  @override
+  String get scheduleReorder => 'Reorder';
+
+  @override
+  String get scheduleExportPdf => 'Export PDF';
+
+  @override
+  String scheduleSurtitle(String groupe, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return '$groupe · $_temp0';
+  }
+
+  @override
+  String get scheduleProgress => 'Progress';
+
+  @override
+  String scheduleProgressLine(int remis, int total, int pourcent) {
+    return '$remis / $total rounds paid out · $pourcent%';
+  }
+
+  @override
+  String scheduleTurnShort(int numero) {
+    return 'R$numero';
+  }
+
+  @override
+  String scheduleTurnShortCurrent(int numero) {
+    return 'R$numero · current';
+  }
+
+  @override
+  String get scheduleColTurn => 'Round';
+
+  @override
+  String get scheduleColBeneficiary => 'Beneficiary';
+
+  @override
+  String get scheduleColDate => 'Payout date';
+
+  @override
+  String get scheduleColContributions => 'Contributions';
+
+  @override
+  String get scheduleColStatus => 'Status';
+
+  @override
+  String get scheduleColOrder => 'Order';
+
+  @override
+  String get scheduleClosed => 'Closed';
+
+  @override
+  String scheduleDeclaredOf(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count declared of $total',
+      one: '1 declared of $total',
+      zero: 'None declared of $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docSchedule => 'Schedule';
+
+  @override
+  String get potCollectedLabel => 'Collected';
+
+  @override
+  String get potDeclaredLabel => 'Declared, pending';
+
+  @override
+  String get potPaidOutLabel => 'Paid out';
+
+  @override
+  String potAvailableOn(String date) {
+    return 'available to pay out · $date';
+  }
+
+  @override
+  String get potSubtitle => 'Money collected and payouts to beneficiaries';
+
+  @override
+  String get potMyNumberWhere => 'Where to receive your pot';
+
+  @override
+  String get potSaveNumber => 'Save number';
+
+  @override
+  String get potHowTitle => 'How the money is paid out';
+
+  @override
+  String get potDoubleValidation => 'Two-step approval';
+
+  @override
+  String get potStep1Title => 'Approved contributions';
+
+  @override
+  String get potStep1Text => 'Approved declarations fill the pot';
+
+  @override
+  String get potStep2Title => 'Prepared by the committee';
+
+  @override
+  String get potStep2Text => 'A committee member prepares the payout';
+
+  @override
+  String get potStep3Title => 'Approved by a second person';
+
+  @override
+  String get potStep3Text =>
+      'A second committee member, or the beneficiary, approves it';
+
+  @override
+  String get potStep4Title => 'Sent';
+
+  @override
+  String get potStep4Text =>
+      'The money goes to the beneficiary\'s Mobile Money number';
+
+  @override
+  String get potOtherTurns => 'Other rounds to pay out';
+
+  @override
+  String marketTabProducts(int count) {
+    return 'Equipment ($count)';
+  }
+
+  @override
+  String marketTabShops(int count) {
+    return 'Shops ($count)';
+  }
+
+  @override
+  String marketProductsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'No equipment',
+    );
+    return '$_temp0 · protected payment';
+  }
+
+  @override
+  String get marketSortPriceUp => 'Price ↑';
+
+  @override
+  String get marketSortPriceDown => 'Price ↓';
+
+  @override
+  String get marketSortBy => 'Sort by';
+
+  @override
+  String marketCreditMonthly(int count, String amount) {
+    return 'or $count × $amount/month';
+  }
+
+  @override
+  String marketCreditWeekly(int count, String amount) {
+    return 'or $count × $amount/wk';
+  }
+
+  @override
+  String get marketPerMonth => 'per month';
+
+  @override
+  String get marketPerWeek => 'per week';
+
+  @override
+  String get marketSearchProductsHint => 'Equipment, shop, town…';
+
+  @override
+  String get marketCategories => 'Categories';
+
+  @override
+  String get marketMaxPrice => 'Maximum price';
+
+  @override
+  String get marketColProduct => 'Equipment';
+
+  @override
+  String get marketColShop => 'Shop';
+
+  @override
+  String get marketColCash => 'Cash';
+
+  @override
+  String get marketColCredit => 'On credit';
+
+  @override
+  String get marketView => 'View';
+
+  @override
+  String get marketTry => 'Try:';
+
+  @override
+  String get marketProtected => 'Protected payment';
+
+  @override
+  String get marketNoProductResult => 'No equipment matches your search.';
+
+  @override
+  String get marketBannerText =>
+      'All the equipment from partner shops, with a clear payment plan.';
+
+  @override
+  String get settingsIntro =>
+      'Your group, your account and how DjanguiBook works for you.';
+
+  @override
+  String settingsAppliesTo(String groupe) {
+    return 'Applies to “$groupe”';
+  }
+
+  @override
+  String get settingsAccountPayments => 'Account and payments';
+
+  @override
+  String get settingsAccountPaymentsSubtitle =>
+      'Your details and where to receive money';
+
+  @override
+  String get settingsPayoutNumber => 'Payout number';
+
+  @override
+  String get settingsPayoutNumberSubtitle =>
+      'Mobile Money number to receive your pot';
+
+  @override
+  String get settingsToAdd => 'To add';
+
+  @override
+  String get settingsSession => 'Session and account';
+
+  @override
+  String settingsSignOutSubtitle(String email) {
+    return 'You can sign back in with $email';
+  }
+
+  @override
+  String get settingsPreferencesSubtitle => 'Applied on this device';
+
+  @override
+  String get settingsLanguageAuto => 'Auto';
+
+  @override
+  String membersStatCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'active members',
+      one: 'active member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get membersStatDeclared => 'have declared';
+
+  @override
+  String get membersStatReceived => 'have received';
+
+  @override
+  String membersFilterAll(int count) {
+    return 'All · $count';
+  }
+
+  @override
+  String membersFilterToRemind(int count) {
+    return 'To remind · $count';
+  }
+
+  @override
+  String get membersCurrentTurnSection => 'Current round';
+
+  @override
+  String get membersNextSection => 'Next beneficiaries';
+
+  @override
+  String get membersUpcomingSection => 'Upcoming';
+
+  @override
+  String get membersPastSection => 'Already paid out';
+
+  @override
+  String get membersWithoutTurn => 'No round';
+
+  @override
+  String membersTurnLine(int numero, String date) {
+    return 'Round $numero · $date';
+  }
+
+  @override
+  String get membersHasDeclared => 'has declared';
+
+  @override
+  String get membersBeneficiaryWord => 'beneficiary';
+
+  @override
+  String get membersReceived => 'Received';
+
+  @override
+  String membersTurnReceived(int numero) {
+    return 'Round $numero · received';
+  }
+
+  @override
+  String get membersRemind => 'Remind';
+
+  @override
+  String membersRemindMessage(String nom, int tour, String groupe) {
+    return 'Hello $nom, a quick reminder: your contribution for round $tour of “$groupe” is due. You can declare it in DjanguiBook. Thank you!';
+  }
+
+  @override
+  String get membersRemindNoWhatsapp => 'This member has no WhatsApp number.';
+
+  @override
+  String get membersRemindHint =>
+      '“Remind” opens WhatsApp with a reminder ready to send.';
+
+  @override
+  String get membersStatActive => 'Active members';
+
+  @override
+  String membersStatContributions(int numero) {
+    return 'Round $numero contributions';
+  }
+
+  @override
+  String get membersStatDeclaredWord => 'declared';
+
+  @override
+  String membersStatToursPaid(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds paid out',
+      one: '1 round paid out',
+      zero: 'no round paid out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String membersNamesPerMember(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count names in total',
+      one: '1 name in total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get membersColTurn => 'Round';
+
+  @override
+  String get membersColMember => 'Member';
+
+  @override
+  String get membersColBenefit => 'Payout';
+
+  @override
+  String membersColContribution(int numero) {
+    return 'Round $numero contribution';
+  }
+
+  @override
+  String get membersColActions => 'Actions';
+
+  @override
+  String membersDeclaredPending(String montant) {
+    return '$montant · pending';
+  }
+
+  @override
+  String get membersNotDeclared => 'Not declared';
+
+  @override
+  String get membersContributionPaid => 'Paid';
+
+  @override
+  String get membersContributionPartial => 'Partial';
+
+  @override
+  String get membersNobodyToRemind => 'Everyone has paid for this turn.';
+
+  @override
+  String get declSurtitle => 'Payments members say they have made';
+
+  @override
+  String declTabPending(int count) {
+    return 'Pending · $count';
+  }
+
+  @override
+  String get declTabApproved => 'Approved';
+
+  @override
+  String get declTabRejected => 'Rejected';
+
+  @override
+  String declDeclaredOn(String date) {
+    return 'Declared on $date';
+  }
+
+  @override
+  String get declStepDeclared => 'Declared';
+
+  @override
+  String get declStepReview => 'Review';
+
+  @override
+  String get declStepPot => 'Pot';
+
+  @override
+  String declNotYetDeclared(int count, int numero) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members have not declared for round $numero yet.',
+      one: '1 member has not declared for round $numero yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get declRemindMembers => 'Remind members';
+
+  @override
+  String get declNoneInTab => 'Nothing here for now.';
+
+  @override
+  String declPanelTitle(int numero) {
+    return 'Declaration · Round $numero';
+  }
+
+  @override
+  String get declAwaitingReview => 'Awaiting review';
+
+  @override
+  String get declDeclaredBy => 'Declared by';
+
+  @override
+  String get declDateLabel => 'Payment date';
+
+  @override
+  String get declNameLabel => 'Name';
+
+  @override
+  String declTimelineDeclared(String nom) {
+    return 'Declared by $nom';
+  }
+
+  @override
+  String get declTimelineReview => 'Review by an office member';
+
+  @override
+  String declTimelinePot(int numero) {
+    return 'Added to the round $numero pot';
+  }
+
+  @override
+  String get declRejectNoteLabel => 'Reason, if you reject';
+
+  @override
+  String declRejectNoteHint(String nom) {
+    return '$nom will see this message';
+  }
+
+  @override
+  String get declApprovePayment => 'Approve the payment';
+
+  @override
+  String get declRejectEllipsis => 'Reject…';
+
+  @override
+  String get declPickOne => 'Pick a declaration to see it here.';
+
+  @override
+  String get notifSectionNew => 'New';
+
+  @override
+  String get notifSectionEarlier => 'Earlier';
+
+  @override
+  String get notifSectionToHandle => 'To handle';
+
+  @override
+  String get notifSectionOlder => 'Older';
+
+  @override
+  String get notifSurtitle => 'All your groups and purchases';
+
+  @override
+  String get notifFilterAll => 'All';
+
+  @override
+  String notifFilterUnread(int count) {
+    return 'Unread · $count';
+  }
+
+  @override
+  String get notifFilterTontine => 'Savings group';
+
+  @override
+  String get notifFilterPurchases => 'Purchases';
+
+  @override
+  String get notifMarkAllReadLong => 'Mark all as read';
+
+  @override
+  String get notifNoneInFilter => 'Nothing in this filter.';
+
+  @override
+  String notifDaysAgo(int count) {
+    return '$count d';
+  }
+
+  @override
+  String get purchasesSurtitle => 'Everywhere · credit purchases';
+
+  @override
+  String get purchasesGoToMarket => 'Go to the market';
+
+  @override
+  String get purchasesExportPdf => 'Export PDF';
+
+  @override
+  String get purchasesLateTag => 'Late';
+
+  @override
+  String purchasesLateBy(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$amount late by $_temp0';
+  }
+
+  @override
+  String purchasesPaidAcross(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Across $count purchases',
+      one: 'Across 1 purchase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purchasesEscrowHint => 'Covered by protected payment';
+
+  @override
+  String purchasesFilterAll(int count) {
+    return 'All · $count';
+  }
+
+  @override
+  String purchasesFilterToPay(int count) {
+    return 'To pay · $count';
+  }
+
+  @override
+  String purchasesFilterWaiting(int count) {
+    return 'Pending · $count';
+  }
+
+  @override
+  String purchasesFilterDone(int count) {
+    return 'Done · $count';
+  }
+
+  @override
+  String get purchasesColItem => 'Item';
+
+  @override
+  String get purchasesColShop => 'Shop';
+
+  @override
+  String get purchasesColPaid => 'Paid';
+
+  @override
+  String get purchasesColLeft => 'Left';
+
+  @override
+  String get purchasesColStatus => 'Status';
+
+  @override
+  String get purchasesColAction => 'Action';
+
+  @override
+  String purchasesPayAmount(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get purchasesView => 'View';
+
+  @override
+  String purchasesShopPaidOf(String shop, String paid, String total) {
+    return '$shop · $paid of $total';
+  }
+
+  @override
+  String get purchasesTableHint =>
+      'Click an item to see its payment plan. Payments go through Mobile Money and stay protected until the shop confirms.';
+
+  @override
+  String get docPurchases => 'My purchases statement';
+
+  @override
+  String purchaseInstallmentsTitle(int count, String amount) {
+    return 'Installments · $count × $amount';
+  }
+
+  @override
+  String get purchaseStatusPaid => 'Paid';
+
+  @override
+  String purchaseStatusLateDays(int count) {
+    return 'Late · $count d';
+  }
+
+  @override
+  String get purchaseStatusUpcoming => 'Upcoming';
+
+  @override
+  String get purchaseStatusPartial => 'Partial';
+
+  @override
+  String purchasePaidOfShort(String paid, String total) {
+    return '$paid paid of $total';
+  }
+
+  @override
+  String get purchaseColNumber => 'No.';
+
+  @override
+  String get purchaseColDue => 'Due date';
+
+  @override
+  String get purchaseColAmount => 'Amount';
+
+  @override
+  String get purchaseTotalPrice => 'Total price';
+
+  @override
+  String get purchaseTotalRow => 'Total';
+
+  @override
+  String purchaseLateSince(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupsSurtitle => 'Switch, create or join';
+
+  @override
+  String get groupsActiveSection => 'Active group';
+
+  @override
+  String get groupsOthersSection => 'Other groups';
+
+  @override
+  String get groupsCodeLabel => 'Invitation code';
+
+  @override
+  String get groupsJoin => 'Join';
+
+  @override
+  String get groupsCodeHint => 'Ask the group owner for the code.';
+
+  @override
+  String get groupsCreate => 'Create';
+
+  @override
+  String get groupsCreateGroup => 'Create a group';
+
+  @override
+  String groupsToursProgress(int done, int total) {
+    return '$done/$total rounds';
+  }
+
+  @override
+  String groupsCurrentTurn(int numero, String nom) {
+    return 'Round $numero · $nom';
+  }
+
+  @override
+  String groupsToValidate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count declarations to review',
+      one: '1 declaration to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupsOpen => 'Open the group';
+
+  @override
+  String get tontineSettingsIntro => 'Name, amount, penalty, number of names.';
+
+  @override
+  String get tontineSectionIdentity => 'Identity';
+
+  @override
+  String get tontineSectionContribution => 'Contribution';
+
+  @override
+  String get tontineSectionFrequency => 'Frequency';
+
+  @override
+  String get tontineSectionPenalty => 'Late penalty';
+
+  @override
+  String get tontineAmountHelp => 'Per round, for each name';
+
+  @override
+  String get tontineNamesHelp => 'A member can hold several names';
+
+  @override
+  String get tontinePreviewTitle => 'Live preview';
+
+  @override
+  String get tontinePotPerTurn => 'Pot per round';
+
+  @override
+  String tontinePotFormula(String montant, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count names',
+      one: '1 name',
+    );
+    return '$montant × $_temp0';
+  }
+
+  @override
+  String get tontineCycleLength => 'Cycle length';
+
+  @override
+  String tontineCycleValue(int count, String frequence) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return '$_temp0 · $frequence';
+  }
+
+  @override
+  String get tontineTotalPerName => 'Total paid per name';
+
+  @override
+  String get tontineFewerName => 'One name fewer';
+
+  @override
+  String get tontineMoreName => 'One name more';
+
+  @override
+  String get productAsk => 'Request';
+
+  @override
+  String productPlanMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productPlanWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productPerMonthShort(String amount) {
+    return '$amount / month';
+  }
+
+  @override
+  String productPerWeekShort(String amount) {
+    return '$amount / week';
+  }
+
+  @override
+  String productPlanSetByShop(String total) {
+    return 'Plan set by the shop, interest-free: the total stays $total.';
+  }
+
+  @override
+  String get productDescription => 'Description';
+
+  @override
+  String productShopProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productQuestionTitle => 'Ask a question';
+
+  @override
+  String get productQuestionHint =>
+      'The question opens in WhatsApp, already written, addressed to the shop.';
+
+  @override
+  String get productQuestionAvailability => 'Availability';
+
+  @override
+  String get productQuestionDelivery => 'Delivery';
+
+  @override
+  String get productQuestionPrice => 'Price';
+
+  @override
+  String productQuestionMessageAvailability(String produit) {
+    return 'Hello, is “$produit” available at the moment?';
+  }
+
+  @override
+  String productQuestionMessageDelivery(String produit) {
+    return 'Hello, do you deliver “$produit”? How soon?';
+  }
+
+  @override
+  String productQuestionMessagePrice(String produit) {
+    return 'Hello, a question about the price of “$produit”:';
+  }
+
+  @override
+  String productQuestionNoWhatsapp(String telephone) {
+    return 'WhatsApp couldn\'t open. Call the shop on $telephone.';
+  }
+
+  @override
+  String get productRequestTitle => 'Credit purchase request';
+
+  @override
+  String get productCreditTitle => 'Credit purchase';
+
+  @override
+  String get productStepPlan => 'Plan';
+
+  @override
+  String get productStepInfo => 'Details';
+
+  @override
+  String get productStepSend => 'Send';
+
+  @override
+  String productPlanLine(String plan, String total) {
+    return '$plan · total $total';
+  }
+
+  @override
+  String get productTotalToPay => 'Total to pay';
+
+  @override
+  String get productSend => 'Send';
+
+  @override
+  String get productNoChargeWithdraw =>
+      'Nothing is charged before the shop agrees. You can withdraw the request while it is under review.';
+
+  @override
+  String get requestTitle => 'My request';
+
+  @override
+  String get requestStepsTitle => 'Steps';
+
+  @override
+  String get requestStepSent => 'Request sent';
+
+  @override
+  String get requestStepReview => 'Reviewed by the shop';
+
+  @override
+  String get requestStepReviewing => 'Under review';
+
+  @override
+  String get requestStepDecision => 'Shop\'s decision';
+
+  @override
+  String get requestStepRefused => 'Refused';
+
+  @override
+  String get requestStepFirstPayment => 'First payment';
+
+  @override
+  String get requestStepDepositPaid => 'Deposit paid';
+
+  @override
+  String get requestStepInstallments => 'Installments paid, then settled';
+
+  @override
+  String get requestStepHandover => 'Handover, receipt confirmed';
+
+  @override
+  String get declarePaymentTitle => 'Declare a payment';
+
+  @override
+  String get declareGroup => 'Group';
+
+  @override
+  String get declareTurn => 'Round';
+
+  @override
+  String declareTurnValue(int numero, String beneficiaire) {
+    return '$numero · $beneficiaire';
+  }
+
+  @override
+  String get declareNameRow => 'Declared name';
+
+  @override
+  String get declareSendShort => 'Send';
+
+  @override
+  String get declareValidationNote =>
+      'A committee member will validate your declaration. You\'ll be told as soon as it\'s added to the pot.';
 }

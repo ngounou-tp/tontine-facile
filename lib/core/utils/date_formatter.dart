@@ -34,6 +34,13 @@ String formatDateCourte(DateTime date) {
   return _anglais ? '$jour, $mois ${date.day}' : '$jour ${date.day} $mois';
 }
 
+/// `5 déc.` / `Dec 5` : une date de l'année en cours, dans une liste serrée
+/// (prochains tours, notifications).
+String formatJourMois(DateTime date) {
+  final mois = _moisCourants[date.month - 1];
+  return _anglais ? '$mois ${date.day}' : '${date.day} $mois';
+}
+
 /// `janv.` / `Jan` : axe des mois d'un graphique.
 String formatMoisCourt(DateTime date) => _moisCourants[date.month - 1];
 

@@ -48,7 +48,10 @@ void main() {
     preferences = FakePreferencesSession();
   });
 
-  Future<GoRouter> pump(WidgetTester tester, String initialLocation) async {
+  Future<GoRouter> pump(WidgetTester tester, String initialLocation, {Size taille = const Size(390, 844), double dpr = 3}) async {
+    tester.view.physicalSize = taille * dpr;
+    tester.view.devicePixelRatio = dpr;
+    addTearDown(tester.view.reset);
     final container = ProviderContainer(
       overrides: [
         authServiceProvider.overrideWithValue(auth),
@@ -56,6 +59,8 @@ void main() {
         caisseTontineRepositoryProvider.overrideWithValue(FakeCaisseTontineRepository()),
         groupesRepositoryProvider.overrideWithValue(groupes),
         preferencesSessionProvider.overrideWithValue(preferences),
+        // La carte du groupe affiché montre son avancement (tours, déclarations).
+        tontineRepositoryProvider.overrideWithValue(FakeTontineRepository()),
       ],
     );
     addTearDown(container.dispose);
@@ -98,12 +103,34 @@ void main() {
     expect(find.text('ACCUEIL'), findsOneWidget);
   });
 
-  testWidgets('on peut créer ou rejoindre un autre groupe', (tester) async {
+  testWidgets('on peut rejoindre avec un code sur place, ou créer un groupe', (tester) async {
     await pump(tester, AppRouter.groupesPath);
 
-    await tester.tap(find.text('Rejoindre avec un code'));
+    expect(find.text('Rejoindre avec un code'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'ab1');
+    await tester.ensureVisible(find.text('Rejoindre'));
+    await tester.tap(find.text('Rejoindre'));
     await tester.pumpAndSettle();
-    expect(find.text('REJOINDRE'), findsOneWidget);
+    expect(find.text('Saisissez les 6 caractères du code d’invitation.'), findsOneWidget);
+
+    await tester.tap(find.text('Créer un groupe'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Créer une tontine'));
+    await tester.pumpAndSettle();
+    expect(find.text('CREER'), findsOneWidget);
+  });
+
+  testWidgets('bureau : cartes des groupes, rejoindre et créer côte à côte', (tester) async {
+    await pump(tester, AppRouter.groupesPath, taille: const Size(1440, 1000), dpr: 1);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Changer, créer ou rejoindre'), findsOneWidget);
+    expect(find.text('Ouvrir le groupe'), findsNWidgets(2));
+    expect(find.text('Créer une tontine'), findsOneWidget);
+
+    await tester.tap(find.text('Ouvrir le groupe').last);
+    await tester.pumpAndSettle();
+    expect(preferences.groupeCourant(_uid), 'g2');
   });
 
   testWidgets('nouveau mot de passe : confirmation obligatoire, puis enregistrement', (tester) async {
@@ -140,7 +167,8 @@ void main() {
 
     expect(find.text('Boutique · Propriétaire'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('Ouvrir une boutique'), 200);
+    await tester.tap(find.text('Créer un groupe'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Ouvrir une boutique'));
     await tester.pumpAndSettle();
 

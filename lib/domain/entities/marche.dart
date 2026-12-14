@@ -866,6 +866,40 @@ class CommandeLien {
   Echeance? get prochaineEcheance => plan.where((e) => !e.payee).firstOrNull;
 }
 
+/// Fournisseur de paiement actif côté serveur (Edge Functions).
+enum FournisseurPaiements { simule, mesomb, indisponible }
+
+/// Ce que l'application montre hors production avant de payer : argent
+/// simulé ou réel, et si MeSomb accepte les clés (vérifié sans paiement).
+class EtatPaiements {
+  final FournisseurPaiements fournisseur;
+
+  /// Le fournisseur répond (MeSomb a accepté les clés).
+  final bool joignable;
+
+  /// Application MeSomb passée en production : argent réel.
+  final bool enDirect;
+
+  /// `provider_misconfigured`, `provider_unavailable`, `provider_not_configured`.
+  final String? code;
+
+  const EtatPaiements({required this.fournisseur, this.joignable = true, this.enDirect = false, this.code});
+
+  factory EtatPaiements.depuisJson(Object? json) {
+    final m = json is Map ? json : const {};
+    return EtatPaiements(
+      fournisseur: switch (m['mode']) {
+        'simule' => FournisseurPaiements.simule,
+        'mesomb' => FournisseurPaiements.mesomb,
+        _ => FournisseurPaiements.indisponible,
+      },
+      joignable: m['joignable'] == true,
+      enDirect: m['enDirect'] == true,
+      code: m['code'] as String?,
+    );
+  }
+}
+
 /// Issue d'un paiement dans l'application.
 class ResultatPaiement {
   /// Le fournisseur n'a pas encore tranché : le client valide sur son

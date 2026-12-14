@@ -6,8 +6,8 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import '../shared/widgets/aurora.dart';
 
 /// Palette : un bleu nuit profond pour la confiance, un indigo royal pour
-/// l'action, un safran chaud pour l'argent qui circule. Tous les gris sont
-/// teintés de bleu (une seule famille froide).
+/// l'action, un safran chaud pour l'argent qui circule, posés sur un papier
+/// crème (le carnet de tontine) : des surfaces chaudes, un texte froid.
 abstract final class AppColors {
   /// Texte principal et fonds sombres.
   static const ink = Color(0xFF101B45);
@@ -15,7 +15,21 @@ abstract final class AppColors {
   /// Le plus profond du dégradé des écrans de marque (accueil, connexion).
   static const inkDeep = Color(0xFF070E2B);
   static const slate = Color(0xFF586079);
-  static const canvas = Color(0xFFF4F5FA);
+  /// Fond de toutes les pages : crème chaud, comme le papier d'un carnet.
+  static const canvas = Color(0xFFF5F2EA);
+
+  /// Champ de recherche, contrôle segmenté, piste d'une jauge : un cran
+  /// plus soutenu que [canvas].
+  static const sand = Color(0xFFEAE5D9);
+
+  /// Fond d'un champ de saisie posé sur une carte blanche.
+  static const field = Color(0xFFFBF9F4);
+
+  /// Barre d'onglets Android (Material 3) : un gris chaud sous le contenu.
+  static const navBar = Color(0xFFEFEBE1);
+
+  /// Pilule de l'onglet actif (Android) et fond d'un filtre choisi.
+  static const accentPale = Color(0xFFFCE3B9);
   static const surface = Color(0xFFFFFFFF);
 
   /// Action principale.
@@ -34,7 +48,7 @@ abstract final class AppColors {
   static const accent = Color(0xFFF2B13E);
   static const accentSoft = Color(0xFFFDF3DE);
   static const danger = Color(0xFFC2412D);
-  static const line = Color(0xFFE2E6F0);
+  static const line = Color(0xFFE8E2D5);
 
   /// Texte posé sur un fond teinté `warning` : l'ambre de [warning] seul
   /// tombe sous 3:1 de contraste en 12 px, illisible au soleil.
@@ -149,18 +163,10 @@ class AuroraPalette {
 abstract final class AppAurora {
   static const cycle = Duration(seconds: 30);
 
-  /// Fond de toutes les pages : nacre froide, pervenche, lilas et champagne
-  /// — assez pâle pour que les cartes blanches et le texte restent nets.
-  static const clair = AuroraPalette(
-    base: [Color(0xFFF7F6FB), Color(0xFFEEF0F8)],
-    nappes: [
-      AuroraNappe(couleur: Color(0x8CB9C6FF), ancre: Alignment(-0.9, -0.9), rayon: 0.75, amplitude: 0.35),
-      AuroraNappe(couleur: Color(0x73DCCFF8), ancre: Alignment(0.9, -0.2), rayon: 0.7, frequenceY: 2, phase: 1.7),
-      AuroraNappe(couleur: Color(0x66FFE2B3), ancre: Alignment(0.3, 1.0), rayon: 0.7, amplitude: 0.35, frequenceX: 2, phase: 3.1),
-      AuroraNappe(couleur: Color(0x4DC8ECF0), ancre: Alignment(-0.9, 0.5), rayon: 0.55, amplitude: 0.25, phase: 4.2),
-    ],
-    grainSombre: 0.022,
-  );
+  /// Fond de toutes les pages de l'app connectée : le crème uni du carnet.
+  /// Rien ne bouge derrière l'argent : le calme inspire la confiance ; la
+  /// matière vient des cartes nuit quadrillées ([CarteNuit]).
+  static const clair = AuroraPalette(base: [AppColors.canvas, AppColors.canvas], nappes: [], grainSombre: 0);
 
   /// Écrans de marque et en-têtes : nuit profonde, lueurs indigo, safran
   /// et bleu canard qui passent lentement.
@@ -259,9 +265,6 @@ abstract final class AppLayout {
 
   /// Panneau latéral (détail à droite d'une liste, récapitulatif de paiement).
   static const panelWidth = 420.0;
-
-  /// Barre de navigation flottante du téléphone.
-  static const floatingNavHeight = 68.0;
 }
 
 abstract final class AppSpacing {
@@ -365,33 +368,34 @@ abstract final class AppTheme {
         secondary: AppColors.accent,
         onSurface: AppColors.ink,
       ),
-      // En-tête : la nuit animée ([AuroraEnTete], posée par chaque AppBar
-      // dans `flexibleSpace`) ; ce bleu nuit n'est qu'un repli.
+      // En-tête : le crème de la page, texte nuit (iOS : haut de feuille ;
+      // Material 3 : barre d'application claire). Les liens d'en-tête
+      // (« ‹ Accueil », « Inviter ») sont indigo.
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.ink,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        foregroundColor: AppColors.surface,
+        backgroundColor: AppColors.canvas,
+        surfaceTintColor: Colors.transparent,
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        foregroundColor: AppColors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
-        iconTheme: IconThemeData(color: AppColors.surface),
-        actionsIconTheme: IconThemeData(color: AppColors.surface),
+        iconTheme: IconThemeData(color: AppColors.ink),
+        actionsIconTheme: IconThemeData(color: AppColors.ink),
         titleTextStyle: TextStyle(
-          color: AppColors.surface,
+          color: AppColors.ink,
           fontFamily: AppTypography.famille,
           fontSize: 20,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
         ),
       ),
-      // Chaque TabBar de l'app est logée dans l'AppBar (son paramètre
-      // `bottom`) : sans ce thème, les libellés/indicateur reprennent les
-      // couleurs par défaut prévues pour un fond clair et deviennent
-      // quasi invisibles sur le nouveau fond bleu indigo.
+      // Onglets sous l'en-tête clair : indigo souligné (Material 3).
       tabBarTheme: const TabBarThemeData(
-        labelColor: AppColors.surface,
-        unselectedLabelColor: Color(0xB3FFFFFF),
-        indicatorColor: AppColors.accent,
-        labelStyle: TextStyle(fontFamily: AppTypography.famille, fontSize: 14, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: TextStyle(fontFamily: AppTypography.famille, fontSize: 14, fontWeight: FontWeight.w400),
+        labelColor: AppColors.indigo,
+        unselectedLabelColor: AppColors.slate,
+        indicatorColor: AppColors.indigo,
+        dividerColor: AppColors.line,
+        labelStyle: TextStyle(fontFamily: AppTypography.famille, fontSize: 15, fontWeight: FontWeight.w700),
+        unselectedLabelStyle: TextStyle(fontFamily: AppTypography.famille, fontSize: 15, fontWeight: FontWeight.w500),
       ),
       textTheme: base.textTheme.apply(fontFamily: AppTypography.famille).copyWith(
         headlineMedium: const TextStyle(color: AppColors.ink, fontFamily: AppTypography.famille, fontSize: 28, fontWeight: FontWeight.w600, height: 1.1),
@@ -399,13 +403,25 @@ abstract final class AppTheme {
         bodyLarge: const TextStyle(color: AppColors.ink, fontSize: 16, height: 1.4),
         bodyMedium: const TextStyle(color: AppColors.slate, fontSize: 14, height: 1.35),
       ),
+      // Barre d'onglets Material 3 (Android) : gris chaud, pilule safran
+      // pâle sous l'onglet actif, libellés toujours visibles.
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.navBar,
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
-        indicatorColor: AppColors.canvas,
-        labelTextStyle: WidgetStatePropertyAll(
-          const TextStyle(fontFamily: AppTypography.famille, fontSize: 12, fontWeight: FontWeight.w500),
+        indicatorColor: AppColors.accentPale,
+        height: 72,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (etats) => IconThemeData(color: etats.contains(WidgetState.selected) ? AppColors.ink : AppColors.slate, size: 24),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (etats) => TextStyle(
+            fontFamily: AppTypography.famille,
+            fontSize: 12,
+            color: etats.contains(WidgetState.selected) ? AppColors.ink : AppColors.slate,
+            fontWeight: etats.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
+          ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -462,7 +478,7 @@ abstract final class AppTheme {
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.indigo,
-        linearTrackColor: AppColors.canvas,
+        linearTrackColor: AppColors.sand,
       ),
       dividerTheme: const DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
       // Transition « iOS » sur iOS, transition Android moderne (glissement +
@@ -507,7 +523,7 @@ abstract final class AppTheme {
       // bordure indigo nette au focus — l'œil voit tout de suite où il écrit.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.canvas,
+        fillColor: AppColors.field,
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 16),
         prefixIconColor: AppColors.slate,
         suffixIconColor: AppColors.slate,

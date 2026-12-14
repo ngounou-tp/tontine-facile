@@ -6,6 +6,8 @@ import 'package:tontinefacile/domain/entities/membre.dart';
 import 'package:tontinefacile/domain/entities/nom.dart';
 import 'package:tontinefacile/domain/entities/part.dart';
 import 'package:tontinefacile/domain/entities/tontine.dart';
+import 'package:tontinefacile/domain/entities/tour.dart';
+import 'package:tontinefacile/domain/enums/statut_tour.dart';
 import 'package:tontinefacile/domain/enums/mode_parts.dart';
 import 'package:tontinefacile/domain/enums/regle_penalite.dart';
 import 'package:tontinefacile/domain/value_objects/regle_periodicite.dart';
@@ -227,12 +229,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      // Onglet « Noms » actif par défaut.
+      // Pas encore d'échéancier : la préparation — noms, puis membres.
       expect(find.text('Nom 1'), findsOneWidget);
+      expect(find.text('1'), findsWidgets);
 
-      await tester.tap(find.text('Membres (2)'));
+      await tester.ensureVisible(find.text('Rose Domche Ateba'));
       await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
       expect(find.text('Rose Domche Ateba'), findsOneWidget);
       expect(find.text('Alice Pouth', skipOffstage: false), findsOneWidget);
       expect(find.text('Membres désactivés (1)', skipOffstage: false), findsOneWidget);
@@ -243,4 +245,109 @@ void main() {
       expect(find.text('ABCDEF'), findsOneWidget);
     },
   );
+
+  testWidgets('MembresPage (Android) range les membres par tour et filtre « À relancer »', (tester) async {
+    _tailleGrande(tester, const Size(1080, 4000), 3);
+    _troisToursParMembre(tontines);
+    await _pumpMembres(tester, tontines);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Tour en cours'), findsOneWidget);
+    expect(find.text('À venir'), findsOneWidget);
+    expect(find.text('Déjà bénéficiaires'), findsOneWidget);
+    expect(find.text('Tour 1 · reçu'), findsOneWidget);
+    // Personne n'a payé le tour 2 : même l'ancienne bénéficiaire est à relancer.
+    expect(find.text('Relancer'), findsNWidgets(3));
+
+    // Un membre payé sort de la liste « À relancer ».
+    await tester.tap(find.text('À relancer · 3'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Rose Domche Ateba'), findsOneWidget);
+    expect(find.text('Tour en cours'), findsNothing);
+    expect(find.text('Relancer'), findsNWidgets(3));
+  });
+
+  testWidgets(
+    'MembresPage (iOS) montre les chiffres du tour et les prochains bénéficiaires',
+    (tester) async {
+      _tailleGrande(tester, const Size(1179, 4000), 3);
+      _troisToursParMembre(tontines);
+      await _pumpMembres(tester, tontines);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('ont déclaré'), findsOneWidget);
+      expect(find.text('0/3'), findsOneWidget);
+      expect(find.text('PROCHAINS BÉNÉFICIAIRES'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('MembresPage (bureau) affiche le tableau des cotisations du tour', (tester) async {
+    _tailleGrande(tester, const Size(1440, 1400), 1);
+    _troisToursParMembre(tontines);
+    await _pumpMembres(tester, tontines);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Cotisations tour 2'), findsOneWidget);
+    expect(find.text('COTISATION TOUR 2'), findsOneWidget);
+    expect(find.text('Non déclarée'), findsNWidgets(3));
+    expect(find.text('Ajouter un membre'), findsOneWidget);
+
+    await tester.tap(find.text('Alice Pouth'));
+    await tester.pumpAndSettle();
+    expect(find.text('FICHE_PAGE'), findsOneWidget);
+  });
+}
+
+/// Trois membres, trois noms, trois tours : remis, en cours, à venir.
+void _troisToursParMembre(FakeTontineRepository tontines) {
+  const noms = ['Rose Domche Ateba', 'Alice Pouth', 'Brigitte Nkoulou'];
+  const statuts = [StatutTour.remis, StatutTour.enCours, StatutTour.aVenir];
+  for (var i = 0; i < 3; i++) {
+    tontines.membres['m-${i + 1}'] = Membre(id: 'm-${i + 1}', nomComplet: noms[i], whatsapp: '+23760000000$i', uid: 'uid-$i');
+    tontines.noms['n-${i + 1}'] = Nom(
+      id: 'n-${i + 1}',
+      position: i + 1,
+      libelle: 'Nom ${i + 1}',
+      parts: [Part(membreId: 'm-${i + 1}', fraction: 1)],
+    );
+    tontines.tours['tour-${i + 1}'] = Tour(
+      id: 'tour-${i + 1}',
+      nomId: 'n-${i + 1}',
+      position: i + 1,
+      datePrevue: DateTime(2026, 1, 3 + 7 * i),
+      statut: statuts[i],
+      montantRemis: i == 0 ? 75000 : null,
+    );
+  }
+}
+
+Future<void> _pumpMembres(WidgetTester tester, FakeTontineRepository tontines) async {
+  final router = GoRouter(
+    initialLocation: '/membres',
+    routes: [
+      GoRoute(path: '/membres', builder: (_, _) => const MembresPage()),
+      GoRoute(path: '/membres/ajouter', builder: (_, _) => const Text('AJOUTER_MEMBRE_PAGE')),
+      GoRoute(path: '/membres/:membreId', builder: (_, _) => const Text('FICHE_PAGE')),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        tontineRepositoryProvider.overrideWithValue(tontines),
+        currentTontineIdProvider.overrideWithValue('t-1'),
+        isAdminProvider.overrideWithValue(true),
+      ],
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void _tailleGrande(WidgetTester tester, Size taille, double dpr) {
+  tester.view.physicalSize = taille;
+  tester.view.devicePixelRatio = dpr;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
 }

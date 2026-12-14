@@ -216,7 +216,7 @@ async function inscrireOuRembourser(
 }
 
 /** Échéance d'un achat, payée par son client (compte connecté). */
-export function payer(depot: DepotSequestre, fournisseur: FournisseurPaiement, acteur: string, corps: Record<string, unknown>) {
+export async function payer(depot: DepotSequestre, fournisseur: FournisseurPaiement, acteur: string, corps: Record<string, unknown>) {
   const commandeId = exigerUuid(corps.commandeId);
   const d = lireEncaissement(corps);
   return encaisser(depot.commande({ commandeId, acteur, jeton: null }), depot, fournisseur, d);

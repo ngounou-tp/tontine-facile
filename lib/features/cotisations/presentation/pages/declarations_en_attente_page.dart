@@ -4,170 +4,474 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
+import '../../../../core/utils/amount_formatter.dart';
+import '../../../../core/utils/date_formatter.dart';
 import '../../../../domain/entities/declaration.dart';
 import '../../../../domain/entities/membre.dart';
 import '../../../../domain/entities/nom.dart';
 import '../../../../domain/entities/tour.dart';
+import '../../../../domain/enums/statut_declaration.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../shared/state/flash_message.dart';
 import '../../../../shared/widgets/app_pill.dart';
-import '../../../../shared/widgets/app_scaffold.dart';
+import '../../../../shared/widgets/carnet.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/loading_view.dart';
+import '../../../../shared/widgets/monogram.dart';
+import '../../../auth/application/auth_providers.dart';
 import '../../../echeancier/application/echeancier_providers.dart';
 import '../../../membres/application/membres_providers.dart';
+import '../../../tontine/presentation/widgets/accueil_carnet.dart' show beneficiaireDuTour;
 import '../../application/cotisations_providers.dart';
-import '../widgets/declaration_card.dart';
-import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/aurora.dart';
+import '../../application/declaration_controller.dart';
+import '../widgets/actions_declaration.dart';
+import 'detail_declaration_page.dart' show CartePreuve;
 
-/// Onglet Déclarations : toutes les déclarations de paiement (en attente,
-/// validées, contestées), groupées par tour — le tour le plus récent en
-/// tête, chaque groupe listant ses déclarations en attente d'abord. Ouvert
-/// en lecture seule aux membres ; seule l'administratrice peut, en ouvrant
-/// une déclaration en attente, la valider ou la refuser (voir
-/// `DetailDeclarationPage`).
-class DeclarationsEnAttentePage extends ConsumerWidget {
+enum _Onglet { enAttente, validees, refusees }
+
+extension on _Onglet {
+  StatutDeclaration get statut => switch (this) {
+        _Onglet.enAttente => StatutDeclaration.enAttente,
+        _Onglet.validees => StatutDeclaration.validee,
+        _Onglet.refusees => StatutDeclaration.contestee,
+      };
+}
+
+/// Déclarations de paiement : « qui dit avoir payé, et qu'est-ce que je
+/// valide ? ».
+///
+/// Mobile : onglets En attente / Validées / Refusées, groupés par tour, avec
+/// Valider / Refuser directement sur la carte pour le bureau. Bureau (web
+/// large) : la liste à gauche, la déclaration choisie à droite — preuve,
+/// étapes, motif de refus — pour traiter sans changer de page.
+class DeclarationsEnAttentePage extends ConsumerStatefulWidget {
   const DeclarationsEnAttentePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DeclarationsEnAttentePage> createState() => _DeclarationsEnAttentePageState();
+}
+
+class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttentePage> {
+  _Onglet _onglet = _Onglet.enAttente;
+  String? _choisie;
+
+  @override
+  Widget build(BuildContext context) {
+    FlashMessageListener.attach(ref, context);
+    final l10n = context.l10n;
+    final style = context.styleAppli;
     final declarationsAsync = ref.watch(declarationsProvider);
     final nomsAsync = ref.watch(nomsProvider);
     final membresAsync = ref.watch(membresProvider);
     final toursAsync = ref.watch(toursProvider);
+    final sources = [declarationsAsync, nomsAsync, membresAsync, toursAsync];
 
-    final chargement = [declarationsAsync, nomsAsync, membresAsync, toursAsync]
-        .any((a) => a.isLoading && !a.hasValue);
-    final enErreur =
-        [declarationsAsync, nomsAsync, membresAsync, toursAsync].any((a) => a.hasError);
+    if (sources.any((a) => a.hasError)) {
+      return PageCarnet(
+        titre: l10n.navDeclarations,
+        enfants: [
+          ErrorView(
+            message: l10n.declListLoadError,
+            onRetry: () {
+              ref.invalidate(declarationsProvider);
+              ref.invalidate(nomsProvider);
+              ref.invalidate(membresProvider);
+              ref.invalidate(toursProvider);
+            },
+          ),
+        ],
+      );
+    }
+    if (sources.any((a) => !a.hasValue)) {
+      return PageCarnet(titre: l10n.navDeclarations, enfants: const [LoadingView()]);
+    }
 
-    return AppScaffold(
-      selectedNavIndex: 3,
-      appBar: AppBar(
-        flexibleSpace: const AuroraEnTete(),
-        title: Text(context.l10n.navDeclarations),
-      ),
-      body: enErreur
-          ? ErrorView(
-              message: context.l10n.declListLoadError,
-              onRetry: () {
-                ref.invalidate(declarationsProvider);
-                ref.invalidate(nomsProvider);
-                ref.invalidate(membresProvider);
-                ref.invalidate(toursProvider);
-              },
-            )
-          : chargement
-              ? const LoadingView()
-              : _Contenu(
-                  declarations: declarationsAsync.value ?? const [],
-                  noms: nomsAsync.value ?? const [],
-                  membres: membresAsync.value ?? const [],
-                  tours: toursAsync.value ?? const [],
-                ),
+    final declarations = declarationsAsync.value!;
+    final noms = nomsAsync.value!;
+    final membres = membresAsync.value!;
+    final tours = toursAsync.value!;
+    final isAdmin = ref.watch(isAdminProvider);
+    final occupe = ref.watch(declarationControllerProvider).isLoading;
+    final tourActuel = ref.watch(tourActuelProvider);
+    final monMembreId = ref.watch(sessionProvider).value?.profil?.membreId;
+
+    Membre? membre(String id) => membres.where((m) => m.id == id).firstOrNull;
+    Tour? tour(String id) => tours.where((t) => t.id == id).firstOrNull;
+    Nom? nom(String id) => noms.where((n) => n.id == id).firstOrNull;
+
+    // Qui n'a encore rien déclaré pour le tour en cours : un nom non soldé
+    // dont aucun titulaire n'a de déclaration en attente.
+    final enAttente = declarations.where((d) => d.statut == StatutDeclaration.enAttente).toList();
+    final nonDeclares = <String>{
+      for (final etat in ref.watch(nomsNonSoldesTourActuelProvider))
+        for (final part in etat.nom.parts)
+          if (!enAttente.any((d) => d.membreId == part.membreId && d.tourId == tourActuel?.id)) part.membreId,
+    };
+
+    // Déclarer : son propre nom, sinon l'espace membre s'il en a plusieurs.
+    final mesNoms = noms.where((n) => n.parts.any((p) => p.membreId == monMembreId)).toList();
+    final VoidCallback? declarer = tourActuel == null || mesNoms.isEmpty
+        ? null
+        : mesNoms.length == 1
+            ? () => context.push('${AppRouter.espaceMembrePath}/declarer/${mesNoms.first.id}')
+            : () => context.go(AppRouter.espaceMembrePath);
+
+    // Groupes par tour, le plus récent en tête ; les plus récentes d'abord.
+    final filtrees = declarations.where((d) => d.statut == _onglet.statut).toList()
+      ..sort((a, b) => b.datePaiement.compareTo(a.datePaiement));
+    final parTour = <String, List<Declaration>>{};
+    for (final d in filtrees) {
+      parTour.putIfAbsent(d.tourId, () => []).add(d);
+    }
+    final groupes = parTour.entries.toList()
+      ..sort((a, b) => (tour(b.key)?.position ?? -1).compareTo(tour(a.key)?.position ?? -1));
+
+    final bureau = style == StyleAppli.bureau;
+    final choisie = bureau ? (filtrees.where((d) => d.id == _choisie).firstOrNull ?? filtrees.firstOrNull) : null;
+
+    final segment = SegmentCarnet<_Onglet>(
+      valeurs: _Onglet.values,
+      choisie: _onglet,
+      libelle: (o) => switch (o) {
+        _Onglet.enAttente => l10n.declTabPending(enAttente.length),
+        _Onglet.validees => l10n.declTabApproved,
+        _Onglet.refusees => l10n.declTabRejected,
+      },
+      onChanged: (o) => setState(() => _onglet = o),
+    );
+
+    final liste = <Widget>[
+      if (declarations.isEmpty)
+        EmptyState(icon: Icons.receipt_long_outlined, title: l10n.declNone, message: l10n.declNoneMessage)
+      else if (filtrees.isEmpty)
+        EmptyState(compact: true, icon: Icons.inbox_outlined, message: l10n.declNoneInTab),
+      for (final groupe in groupes) ...[
+        _EnteteGroupe(
+          titre: tour(groupe.key) == null
+              ? l10n.unknownTurn
+              : l10n.declGroupTitle(tour(groupe.key)!.position, beneficiaireDuTour(tour(groupe.key)!, noms, membres, l10n)),
+          detail: () {
+            final tous = declarations.where((d) => d.tourId == groupe.key).toList();
+            final attente = tous.where((d) => d.statut == StatutDeclaration.enAttente).length;
+            return attente > 0 ? l10n.declPendingOf(attente, tous.length) : l10n.declCount(tous.length);
+          }(),
+        ),
+        for (final d in groupe.value)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _CarteDeclaration(
+              declaration: d,
+              membre: membre(d.membreId),
+              choisie: choisie?.id == d.id,
+              actions: isAdmin && !bureau && d.statut == StatutDeclaration.enAttente,
+              occupe: occupe,
+              onTap: bureau
+                  ? () => setState(() => _choisie = d.id)
+                  : () => context.go('${AppRouter.declarationsPath}/${d.id}'),
+              onValider: () => validerDeclaration(context, ref, d),
+              onRefuser: () => refuserDeclaration(context, ref, d),
+            ),
+          ),
+      ],
+      if (_onglet == _Onglet.enAttente && tourActuel != null && nonDeclares.isNotEmpty)
+        _ARelancer(
+          texte: l10n.declNotYetDeclared(nonDeclares.length, tourActuel.position),
+          onRelancer: isAdmin ? () => context.go(AppRouter.membresPath) : null,
+        ),
+    ];
+
+    if (bureau) {
+      return PageCarnet(
+        titre: l10n.navDeclarations,
+        surtitre: l10n.declSurtitle,
+        actions: [
+          if (declarer != null)
+            ActionCarnet(libelle: l10n.homeDeclareMine, icone: Icons.add_rounded, principale: true, onTap: declarer),
+        ],
+        enfants: [
+          Align(alignment: Alignment.centerLeft, child: segment),
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 5, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: liste)),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                flex: 4,
+                child: choisie == null
+                    ? _Cadre(child: Text(l10n.declPickOne, style: AppTypography.secondary))
+                    : _Panneau(
+                        key: ValueKey(choisie.id),
+                        declaration: choisie,
+                        membre: membre(choisie.membreId),
+                        nom: nom(choisie.nomId),
+                        tour: tour(choisie.tourId),
+                        isAdmin: isAdmin,
+                        occupe: occupe,
+                      ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return PageCarnet(
+      titre: l10n.navDeclarations,
+      retour: l10n.navHome,
+      retourVers: AppRouter.accueilPath,
+      basDePage: declarer == null ? null : BoutonCarnet(libelle: l10n.homeDeclareMine, icone: Icons.add_rounded, onPressed: declarer),
+      enfants: [
+        segment,
+        const SizedBox(height: AppSpacing.md),
+        ...liste,
+      ],
     );
   }
 }
 
-class _Contenu extends StatelessWidget {
-  const _Contenu({
-    required this.declarations,
-    required this.noms,
-    required this.membres,
-    required this.tours,
-  });
+class _EnteteGroupe extends StatelessWidget {
+  const _EnteteGroupe({required this.titre, required this.detail});
 
-  final List<Declaration> declarations;
-  final List<Nom> noms;
-  final List<Membre> membres;
-  final List<Tour> tours;
-
-  Nom? _nom(String nomId) {
-    for (final nom in noms) {
-      if (nom.id == nomId) return nom;
-    }
-    return null;
-  }
-
-  Membre? _membre(String membreId) {
-    for (final membre in membres) {
-      if (membre.id == membreId) return membre;
-    }
-    return null;
-  }
-
-  Tour? _tour(String tourId) {
-    for (final tour in tours) {
-      if (tour.id == tourId) return tour;
-    }
-    return null;
-  }
-
-  String _beneficiaires(Tour tour) {
-    final nom = _nom(tour.nomId);
-    if (nom == null) return L10n.current.unknownName;
-    final noms = <String>[];
-    for (final part in nom.parts) {
-      final membre = _membre(part.membreId);
-      if (membre != null) noms.add(membre.nomComplet);
-    }
-    return noms.isEmpty ? nom.libelle : noms.join(' & ');
-  }
-
-  int _comparerDeclarations(Declaration a, Declaration b) {
-    final aEnAttente = a.statut.name == 'enAttente';
-    final bEnAttente = b.statut.name == 'enAttente';
-    if (aEnAttente != bEnAttente) return aEnAttente ? -1 : 1;
-    return b.datePaiement.compareTo(a.datePaiement);
-  }
+  final String titre;
+  final String detail;
 
   @override
   Widget build(BuildContext context) {
-    if (declarations.isEmpty) {
-      return EmptyState(
-        icon: Icons.receipt_long_outlined,
-        title: context.l10n.declNone,
-        message: context.l10n.declNoneMessage,
-      );
-    }
-
-    // Groupées par tour, le tour le plus récent en tête ; au sein d'un
-    // groupe, les déclarations en attente d'abord (les plus actionnables
-    // pour l'administratrice), puis les autres par date décroissante. Les
-    // déclarations dont le tour n'existe plus atterrissent dans un groupe
-    // « Tour inconnu » en fin de liste plutôt que d'être perdues.
-    final parTour = <String, List<Declaration>>{};
-    for (final declaration in declarations) {
-      parTour.putIfAbsent(declaration.tourId, () => []).add(declaration);
-    }
-    final groupes = parTour.entries
-        .map((entree) => (
-              tour: _tour(entree.key),
-              declarations: entree.value..sort(_comparerDeclarations),
-            ))
-        .toList()
-      ..sort((a, b) {
-        if (a.tour == null || b.tour == null) {
-          return a.tour == null ? 1 : -1;
-        }
-        return b.tour!.position.compareTo(a.tour!.position);
-      });
-
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xl),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.xxs, AppSpacing.sm, AppSpacing.xxs, AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final groupe in groupes)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: _GroupeTour(
-                titre: groupe.tour == null
-                    ? context.l10n.unknownTurn
-                    : context.l10n.declGroupTitle(groupe.tour!.position, _beneficiaires(groupe.tour!)),
-                declarations: groupe.declarations,
-                membre: _membre,
-                nom: _nom,
+          Text(titre, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong.copyWith(fontSize: 17)),
+          Text(detail, style: AppTypography.secondary),
+        ],
+      ),
+    );
+  }
+}
+
+({String label, AppTone ton}) _statut(AppLocalizations l10n, StatutDeclaration s) => switch (s) {
+      StatutDeclaration.enAttente => (label: l10n.declStatusPending, ton: AppTone.warning),
+      StatutDeclaration.validee => (label: l10n.declStatusApproved, ton: AppTone.success),
+      StatutDeclaration.contestee => (label: l10n.declStatusDisputed, ton: AppTone.danger),
+    };
+
+/// Carte d'une déclaration : qui, quand, combien, où elle en est.
+class _CarteDeclaration extends StatelessWidget {
+  const _CarteDeclaration({
+    required this.declaration,
+    required this.membre,
+    required this.choisie,
+    required this.actions,
+    required this.occupe,
+    required this.onTap,
+    required this.onValider,
+    required this.onRefuser,
+  });
+
+  final Declaration declaration;
+  final Membre? membre;
+  final bool choisie;
+  final bool actions;
+  final bool occupe;
+  final VoidCallback onTap;
+  final VoidCallback onValider;
+  final VoidCallback onRefuser;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final style = context.styleAppli;
+    final statut = _statut(l10n, declaration.statut);
+    final nomMembre = membre?.nomComplet ?? l10n.unknownMember;
+    final rayon = switch (style) {
+      StyleAppli.android => 16.0,
+      StyleAppli.ios => 20.0,
+      StyleAppli.bureau => AppSpacing.cardRadius,
+    };
+
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(rayon),
+        side: style == StyleAppli.bureau
+            ? BorderSide(color: choisie ? AppColors.indigo : AppColors.line, width: choisie ? 1.5 : 1)
+            : BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Rond(texte: Monogram.initiales(nomMembre), taille: 40),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(nomMembre, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong),
+                        Text(
+                          l10n.declDeclaredOn(formatDate(declaration.datePaiement)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.secondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 140),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(formatAmount(declaration.montantDeclare), style: AppTypography.amountInline),
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        AppPill(label: statut.label, tone: statut.ton),
+                      ],
+                    ),
+                  ),
+                ],
               ),
+              if (style == StyleAppli.ios) ...[
+                const SizedBox(height: AppSpacing.md),
+                _Etapes(statut: declaration.statut),
+              ],
+              if (declaration.motifContestation != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.declRejectionReason(declaration.motifContestation!),
+                  style: AppTypography.secondary.copyWith(color: AppColors.danger),
+                ),
+              ],
+              if (actions) ...[
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: occupe ? null : onRefuser,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.danger,
+                          side: const BorderSide(color: AppColors.line),
+                          minimumSize: const Size(0, 44),
+                        ),
+                        child: Text(l10n.declReject),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: occupe ? null : onValider,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.success,
+                          foregroundColor: AppColors.surface,
+                          minimumSize: const Size(0, 44),
+                        ),
+                        child: Text(l10n.commonValidate),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Déclarée → Validation → Cagnotte : où en est l'argent, d'un coup d'œil.
+class _Etapes extends StatelessWidget {
+  const _Etapes({required this.statut});
+
+  final StatutDeclaration statut;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final refusee = statut == StatutDeclaration.contestee;
+    final faites = switch (statut) {
+      StatutDeclaration.enAttente => 1,
+      StatutDeclaration.validee => 3,
+      StatutDeclaration.contestee => 1,
+    };
+    final libelles = [l10n.declStepDeclared, l10n.declStepReview, l10n.declStepPot];
+    return Row(
+      children: [
+        for (var i = 0; i < 3; i++) ...[
+          if (i > 0)
+            Expanded(
+              child: Container(height: 2, color: i < faites ? AppColors.success : AppColors.line),
+            ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i < faites
+                      ? AppColors.success
+                      : i == 1
+                          ? (refusee ? AppColors.danger : AppColors.warning)
+                          : AppColors.line,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(libelles[i], style: AppTypography.micro),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ARelancer extends StatelessWidget {
+  const _ARelancer({required this.texte, required this.onRelancer});
+
+  final String texte;
+  final VoidCallback? onRelancer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.sand,
+        borderRadius: BorderRadius.circular(AppSpacing.md),
+      ),
+      // Le bouton passe sous la phrase : côte à côte, un libellé long ne
+      // tient pas sur un téléphone.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.notifications_none_rounded, color: AppColors.warningInk),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(texte, style: AppTypography.body)),
+            ],
+          ),
+          if (onRelancer != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 24 + AppSpacing.sm - AppSpacing.xs),
+              child: TextButton(onPressed: onRelancer, child: Text(context.l10n.declRemindMembers)),
             ),
         ],
       ),
@@ -175,60 +479,205 @@ class _Contenu extends StatelessWidget {
   }
 }
 
-/// Section accordéon d'un tour : repliée par défaut, sauf si elle contient
-/// au moins une déclaration en attente (les plus actionnables pour
-/// l'administratrice restent visibles sans manipulation).
-class _GroupeTour extends StatelessWidget {
-  const _GroupeTour({
-    required this.titre,
-    required this.declarations,
-    required this.membre,
-    required this.nom,
-  });
+class _Cadre extends StatelessWidget {
+  const _Cadre({required this.child});
 
-  final String titre;
-  final List<Declaration> declarations;
-  final Membre? Function(String membreId) membre;
-  final Nom? Function(String nomId) nom;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final enAttente = declarations.where((d) => d.statut.name == 'enAttente').length;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          initiallyExpanded: enAttente > 0,
-          title: Text(titre, style: AppTypography.bodyStrong),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xxs),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: enAttente > 0
-                  ? AppPill(label: context.l10n.declPendingOf(enAttente, declarations.length), tone: AppTone.warning)
-                  : Text(
-                      context.l10n.declCount(declarations.length),
-                      style: AppTypography.secondary,
-                    ),
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Bureau : la déclaration choisie, traitable sur place.
+class _Panneau extends ConsumerStatefulWidget {
+  const _Panneau({
+    required this.declaration,
+    required this.membre,
+    required this.nom,
+    required this.tour,
+    required this.isAdmin,
+    required this.occupe,
+    super.key,
+  });
+
+  final Declaration declaration;
+  final Membre? membre;
+  final Nom? nom;
+  final Tour? tour;
+  final bool isAdmin;
+  final bool occupe;
+
+  @override
+  ConsumerState<_Panneau> createState() => _PanneauState();
+}
+
+class _PanneauState extends ConsumerState<_Panneau> {
+  final _motif = TextEditingController();
+
+  @override
+  void dispose() {
+    _motif.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final d = widget.declaration;
+    final nomMembre = widget.membre?.nomComplet ?? l10n.unknownMember;
+    final prenom = nomMembre.split(' ').first;
+    final statut = _statut(l10n, d.statut);
+    final enAttente = d.statut == StatutDeclaration.enAttente;
+
+    Widget info(String libelle, String valeur) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Row(
+            children: [
+              Expanded(child: Text(libelle, style: AppTypography.secondary)),
+              Flexible(child: Text(valeur, textAlign: TextAlign.end, style: AppTypography.bodyStrong)),
+            ],
+          ),
+        );
+
+    return _Cadre(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            widget.tour == null ? l10n.declTitle : l10n.declPanelTitle(widget.tour!.position),
+            style: AppTypography.overline.copyWith(fontSize: 12, letterSpacing: 0.6, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              formatAmount(d.montantDeclare),
+              style: AppTypography.amountXl.copyWith(fontSize: 36, fontWeight: FontWeight.w800, letterSpacing: -1),
             ),
           ),
-          childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.sm, 0, AppSpacing.sm, AppSpacing.sm),
-          children: [
-            for (final declaration in declarations)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: DeclarationCard(
-                  declaration: declaration,
-                  membre: membre(declaration.membreId),
-                  nom: nom(declaration.nomId),
-                  onTap: () => context.go('${AppRouter.declarationsPath}/${declaration.id}'),
-                ),
+          const SizedBox(height: AppSpacing.xs),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AppPill(label: enAttente ? l10n.declAwaitingReview : statut.label, tone: statut.ton),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const Divider(height: 1, color: AppColors.line),
+          info(l10n.declDeclaredBy, nomMembre),
+          info(l10n.declDateLabel, formatDate(d.datePaiement)),
+          if (widget.nom != null) info(l10n.declNameLabel, widget.nom!.libelle),
+          const SizedBox(height: AppSpacing.sm),
+          ConstrainedBox(constraints: const BoxConstraints(maxHeight: 260), child: CartePreuve(preuveId: d.preuveId)),
+          const SizedBox(height: AppSpacing.lg),
+          _Chronologie(
+            etapes: [
+              (l10n.declTimelineDeclared(nomMembre), formatDate(d.datePaiement), true),
+              (l10n.declTimelineReview, '', d.statut != StatutDeclaration.enAttente),
+              (
+                widget.tour == null ? l10n.declStepPot : l10n.declTimelinePot(widget.tour!.position),
+                '',
+                d.statut == StatutDeclaration.validee,
               ),
+            ],
+            refusee: d.statut == StatutDeclaration.contestee,
+          ),
+          if (d.motifContestation != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(l10n.declRejectionReason(d.motifContestation!), style: AppTypography.secondary.copyWith(color: AppColors.danger)),
           ],
-        ),
+          if (widget.isAdmin && enAttente) ...[
+            const SizedBox(height: AppSpacing.lg),
+            TextField(
+              controller: _motif,
+              maxLines: 2,
+              decoration: InputDecoration(labelText: l10n.declRejectNoteLabel, hintText: l10n.declRejectNoteHint(prenom)),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: widget.occupe ? null : () => validerDeclaration(context, ref, d),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.success,
+                      foregroundColor: AppColors.surface,
+                      minimumSize: const Size(0, 48),
+                    ),
+                    child: Text(l10n.declApprovePayment),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                OutlinedButton(
+                  onPressed: widget.occupe ? null : () => refuserDeclaration(context, ref, d, motif: _motif.text),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.danger,
+                    side: const BorderSide(color: AppColors.line),
+                    minimumSize: const Size(0, 48),
+                  ),
+                  child: Text(l10n.declRejectEllipsis),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
+    );
+  }
+}
+
+/// Étapes verticales : faite (pastille verte), en cours (orange), refusée
+/// (rouge), à venir (contour).
+class _Chronologie extends StatelessWidget {
+  const _Chronologie({required this.etapes, required this.refusee});
+
+  final List<(String, String, bool)> etapes;
+  final bool refusee;
+
+  @override
+  Widget build(BuildContext context) {
+    final premiereAFaire = etapes.indexWhere((e) => !e.$3);
+    return Column(
+      children: [
+        for (final (i, (titre, date, faite)) in etapes.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Row(
+              children: [
+                Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: faite
+                        ? AppColors.success
+                        : i == premiereAFaire
+                            ? (refusee ? AppColors.danger : AppColors.warning)
+                            : null,
+                    border: faite || i == premiereAFaire ? null : Border.all(color: AppColors.line, width: 2),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    titre,
+                    style: faite ? AppTypography.body : AppTypography.secondary,
+                  ),
+                ),
+                if (date.isNotEmpty) Text(date, style: AppTypography.micro),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

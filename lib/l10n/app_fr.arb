@@ -263,35 +263,13 @@
   "editReadOnlyAdminOnly": "Lecture seule — réservé à l'administratrice",
   "editFrozenExplanation": "Toute modification invaliderait les montants dus et les tours déjà calculés. Ces informations ne peuvent plus changer une fois la collecte commencée.",
   "editAdminOnlyExplanation": "Seule l'administratrice de la tontine peut modifier ces informations.",
-  "homeAddMember": "Ajouter un membre",
   "homeLoading": "Chargement de votre tontine…",
   "homeLoadError": "Impossible de charger votre tontine.",
-  "homeHello": "Bonjour",
   "homeHelloName": "Bonjour, {name}",
   "@homeHelloName": {
     "placeholders": {
       "name": {
         "type": "String"
-      }
-    }
-  },
-  "homeSubtitlePending": "{count, plural, =0{Voici le résumé de votre tontine.} =1{Un paiement attend votre validation.} other{{count} paiements attendent votre validation.}}",
-  "@homeSubtitlePending": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeSubtitleMember": "Voici le résumé de votre tontine.",
-  "homeAtAGlance": "En un coup d'œil",
-  "commonSeeAll": "Voir tout",
-  "homeNoActiveMembers": "Aucun membre actif pour le moment",
-  "homeActiveMembers": "{count, plural, =1{1 membre actif} other{{count} membres actifs}}",
-  "@homeActiveMembers": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -368,7 +346,6 @@
   "settingsTontineSettings": "Réglages de la tontine",
   "settingsTontineSettingsAdmin": "Nom, montant, pénalité, nombre de noms",
   "settingsTontineSettingsMember": "Consulter (lecture seule)",
-  "settingsSectionAccount": "Compte",
   "settingsMyProfile": "Mon profil",
   "settingsMyProfileAdmin": "Vos coordonnées et votre code d'invitation",
   "settingsMyProfileMember": "Vos noms, vos cotisations et vos déclarations",
@@ -397,23 +374,6 @@
   "namesRemoveHalf": "Retirer une demie",
   "namesAddHalf": "Ajouter une demie",
   "membersTitle": "Membres",
-  "membersTabNames": "Noms ({count})",
-  "@membersTabNames": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "membersTabMembers": "Membres ({count})",
-  "@membersTabMembers": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "commonAdd": "Ajouter",
   "membersLoadError": "Impossible de charger les membres.",
   "membersSectionNames": "Noms",
   "membersAssign": "Attribuer",
@@ -637,7 +597,6 @@
   },
   "scheduleLoadError": "Impossible de charger l'échéancier.",
   "scheduleNoCalendarYet": "Pas encore de calendrier",
-  "scheduleDragHint": "Maintenez et faites glisser pour changer l'ordre.",
   "scheduleNoTurnPaid": "Aucun tour remis pour le moment. Les tours apparaîtront ici une fois la cagnotte remise.",
   "reorderReasonRequired": "Indiquez la raison de ce changement.",
   "reorderTitle": "Déplacer ce tour",
@@ -1001,7 +960,6 @@
   "groupTypeTontine": "Tontine",
   "groupTypeSavings": "Caisse",
   "groupTypeShop": "Boutique",
-  "groupsCreateSection": "Créer ou rejoindre",
   "groupsOpenShop": "Ouvrir une boutique",
   "welcomeShopTitle": "Ouvrir ma boutique",
   "welcomeShopDescription": "Vendez en paiements échelonnés, encaissez sur Mobile Money.",
@@ -1107,7 +1065,6 @@
   "reasonRequired": "Indiquez un motif.",
   "demoTitle": "Données de démonstration",
   "demoDescription": "Projet de développement : crée des tontines, des boutiques, des produits, des achats et des paiements fictifs autour de votre compte pour essayer chaque écran.",
-  "demoMenu": "Démonstration",
   "demoLoad": "Charger les données de démo",
   "demoLoadMessage": "Les données de démonstration existantes seront remplacées. Vos propres groupes ne sont pas touchés.",
   "demoLoadConfirm": "Charger",
@@ -1118,7 +1075,6 @@
   "groupsExploreMarket": "Explorer le marché",
   "marketTitle": "Marché",
   "marketHeadline": "Achetez maintenant, payez petit à petit",
-  "marketSubtitle": "Des boutiques qui vendent à crédit, avec un plan de paiement clair.",
   "marketSearchHint": "Boutique, ville…",
   "marketAllCategories": "Tout",
   "marketEmpty": "Aucune boutique ne vend encore à crédit.",
@@ -1185,7 +1141,6 @@
   "paymentStatusEscrow": "Protégé",
   "paymentStatusReleased": "Versé",
   "paymentStatusRefunded": "Remboursé",
-  "purchaseRequestTitle": "Demande d’achat",
   "purchaseSchedulePreview": "Votre plan de paiement",
   "purchaseInstallmentNumber": "Échéance {number}",
   "@purchaseInstallmentNumber": {
@@ -1212,10 +1167,6 @@
       }
     }
   },
-  "purchaseHowItWorks": "Comment ça marche",
-  "purchaseStepAccept": "La boutique accepte votre demande.",
-  "purchaseStepPay": "Vous payez les échéances, dans l’application ou à la boutique.",
-  "purchaseStepReceive": "Une fois tout payé, vous récupérez le produit et confirmez la réception.",
   "purchaseYourDetails": "Vos coordonnées",
   "purchaseFullName": "Nom complet",
   "purchaseNameRequired": "Indiquez votre nom (2 caractères au moins).",
@@ -1224,7 +1175,6 @@
   "purchaseMessage": "Message à la boutique (facultatif)",
   "purchaseMessageHint": "Couleur, taille, date de retrait souhaitée…",
   "purchaseSendRequest": "Envoyer la demande",
-  "purchaseNoChargeYet": "Rien n’est débité maintenant : vous payez après l’acceptation.",
   "purchaseRequestSent": "Demande envoyée à la boutique.",
   "purchasesTitle": "Mes achats",
   "purchasesEmptyTitle": "Aucun achat pour l’instant",
@@ -2291,14 +2241,6 @@
       }
     }
   },
-  "potPaidOut": "Versé : {montant}",
-  "@potPaidOut": {
-    "placeholders": {
-      "montant": {
-        "type": "String"
-      }
-    }
-  },
   "potPending": "À valider : {montant}",
   "@potPending": {
     "placeholders": {
@@ -2353,14 +2295,6 @@
     "placeholders": {
       "nombre": {
         "type": "int"
-      }
-    }
-  },
-  "potAvailableShort": "Disponible pour ce tour : {montant}",
-  "@potAvailableShort": {
-    "placeholders": {
-      "montant": {
-        "type": "String"
       }
     }
   },
@@ -2437,5 +2371,849 @@
     }
   },
   "landingMockLinkSent": "Lien envoyé sur WhatsApp",
-  "landingMockAccepted": "Plan accepté"
+  "landingMockAccepted": "Plan accepté",
+  "paymentModeSimulatedTitle": "Paiements simulés",
+  "paymentModeSimulatedBody": "Aucun argent ne bouge. Un numéro finissant par 0000 est refusé ; par 1111, il reste en attente puis réussit.",
+  "paymentModeLiveTitle": "Mobile Money réel",
+  "paymentModeLiveBody": "MeSomb en production : le compte payeur est vraiment débité. Testez avec un petit montant.",
+  "paymentModeTestAppTitle": "MeSomb, application en test",
+  "paymentModeTestAppBody": "Les paiements passent par MeSomb, dont l'application n'est pas encore en production.",
+  "paymentModeMisconfiguredTitle": "Clés MeSomb refusées",
+  "paymentModeMisconfiguredBody": "Vérifiez les secrets MESOMB_* de l'Edge Function.",
+  "paymentModeUnreachableTitle": "MeSomb ne répond pas",
+  "paymentModeUnreachableBody": "Les paiements risquent d'échouer pour l'instant.",
+  "paymentModeNoneTitle": "Aucun fournisseur de paiement",
+  "paymentModeNoneBody": "Ni PAIEMENTS_SIMULES ni les clés MeSomb ne sont configurés : le paiement sera refusé.",
+  "homeQuickDeclare": "Déclarer",
+  "homeQuickInvite": "Inviter",
+  "homeToValidate": "À valider",
+  "homeUpcomingTours": "Prochains tours",
+  "homeDueOn": "Remise le {date}",
+  "@homeDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homePotLine": "Cagnotte : {montant}",
+  "@homePotLine": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNextTour": "Tour suivant",
+  "homePendingCount": "{count} en attente",
+  "@homePendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTourLine": "Tour {numero} · {date}",
+  "@homeTourLine": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homePlannedOn": "Prévu le {date}",
+  "@homePlannedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeToursDone": "tours remis",
+  "homeTourOf": "TOUR {numero} SUR {total}",
+  "@homeTourOf": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBeneficiaryDue": "Bénéficiaire · remise prévue le {date}",
+  "@homeBeneficiaryDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAvailablePot": "Cagnotte disponible",
+  "homeDeclarationsStat": "Déclarations",
+  "homeDeclareMine": "Déclarer ma cotisation",
+  "homeInviteMember": "Inviter un membre",
+  "statusInProgress": "En cours",
+  "statusPending": "En attente",
+  "statusUpcoming": "À venir",
+  "commonValidate": "Valider",
+  "commonRefuse": "Refuser",
+  "scheduleEdit": "Modifier",
+  "scheduleEditDone": "OK",
+  "scheduleNextPayout": "Prochaine remise : {date} à {nom}",
+  "@scheduleNextPayout": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleHintIos": "Touchez « Modifier » puis faites glisser un tour pour changer l'ordre. Chaque membre est prévenu du changement.",
+  "scheduleHintAndroid": "Appui long puis glisser pour changer l'ordre des tours à venir.",
+  "scheduleHintDesktop": "Glissez la poignée d'un tour à venir pour changer l'ordre. Les tours déjà remis sont verrouillés et chaque membre est prévenu.",
+  "scheduleReorder": "Réorganiser l'ordre",
+  "scheduleExportPdf": "Exporter PDF",
+  "scheduleSurtitle": "{groupe} · {count, plural, =1{1 tour} other{{count} tours}}",
+  "@scheduleSurtitle": {
+    "placeholders": {
+      "groupe": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleProgress": "Progression",
+  "scheduleProgressLine": "{remis} / {total} tours remis · {pourcent} %",
+  "@scheduleProgressLine": {
+    "placeholders": {
+      "remis": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "pourcent": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleTurnShort": "T{numero}",
+  "@scheduleTurnShort": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleTurnShortCurrent": "T{numero} · en cours",
+  "@scheduleTurnShortCurrent": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleColTurn": "Tour",
+  "scheduleColBeneficiary": "Bénéficiaire",
+  "scheduleColDate": "Date de remise",
+  "scheduleColContributions": "Cotisations",
+  "scheduleColStatus": "Statut",
+  "scheduleColOrder": "Ordre",
+  "scheduleClosed": "Clôturées",
+  "scheduleDeclaredOf": "{count, plural, =0{Aucune déclarée sur {total}} =1{1 déclarée sur {total}} other{{count} déclarées sur {total}}}",
+  "@scheduleDeclaredOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "docSchedule": "Échéancier",
+  "potCollectedLabel": "Cotisé",
+  "potDeclaredLabel": "Déclaré, en attente",
+  "potPaidOutLabel": "Versé",
+  "potAvailableOn": "disponible à verser · {date}",
+  "@potAvailableOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "potSubtitle": "Argent collecté et versements aux bénéficiaires",
+  "potMyNumberWhere": "Où recevoir votre cagnotte",
+  "potSaveNumber": "Enregistrer le numéro",
+  "potHowTitle": "Comment l'argent est versé",
+  "potDoubleValidation": "Double validation",
+  "potStep1Title": "Cotisations validées",
+  "potStep1Text": "Les déclarations validées remplissent la cagnotte",
+  "potStep2Title": "Préparé par le bureau",
+  "potStep2Text": "Un membre du bureau prépare le versement",
+  "potStep3Title": "Validé par un second",
+  "potStep3Text": "Un second membre du bureau, ou le bénéficiaire, le valide",
+  "potStep4Title": "Envoyé",
+  "potStep4Text": "L'argent part sur le numéro Mobile Money du bénéficiaire",
+  "potOtherTurns": "Autres tours à verser",
+  "marketTabProducts": "Équipements ({count})",
+  "@marketTabProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marketTabShops": "Boutiques ({count})",
+  "@marketTabShops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marketProductsCount": "{count, plural, =0{Aucun équipement} =1{1 équipement} other{{count} équipements}} · paiement protégé",
+  "@marketProductsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marketSortPriceUp": "Prix ↑",
+  "marketSortPriceDown": "Prix ↓",
+  "marketSortBy": "Trier par",
+  "marketCreditMonthly": "ou {count} × {amount}/mois",
+  "@marketCreditMonthly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "marketCreditWeekly": "ou {count} × {amount}/sem.",
+  "@marketCreditWeekly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "marketPerMonth": "par mois",
+  "marketPerWeek": "par semaine",
+  "marketSearchProductsHint": "Équipement, boutique, ville…",
+  "marketCategories": "Catégories",
+  "marketMaxPrice": "Prix maximum",
+  "marketColProduct": "Équipement",
+  "marketColShop": "Boutique",
+  "marketColCash": "Comptant",
+  "marketColCredit": "À crédit",
+  "marketView": "Voir",
+  "marketTry": "Essayez :",
+  "marketProtected": "Paiement protégé",
+  "marketNoProductResult": "Aucun équipement ne correspond à votre recherche.",
+  "marketBannerText": "Tout l'équipement des boutiques partenaires, avec un plan de paiement clair.",
+  "settingsIntro": "Votre groupe, votre compte et la façon dont DjanguiBook travaille pour vous.",
+  "settingsAppliesTo": "S'applique à « {groupe} »",
+  "@settingsAppliesTo": {
+    "placeholders": {
+      "groupe": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAccountPayments": "Compte et paiements",
+  "settingsAccountPaymentsSubtitle": "Vos coordonnées et où recevoir l'argent",
+  "settingsPayoutNumber": "Numéro de versement",
+  "settingsPayoutNumberSubtitle": "Mobile Money où recevoir votre cagnotte",
+  "settingsToAdd": "À ajouter",
+  "settingsSession": "Session et compte",
+  "settingsSignOutSubtitle": "Vous pourrez vous reconnecter avec {email}",
+  "@settingsSignOutSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPreferencesSubtitle": "Appliquées sur cet appareil",
+  "settingsLanguageAuto": "Auto",
+  "membersStatCount": "{count, plural, =1{membre actif} other{membres actifs}}",
+  "@membersStatCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membersStatDeclared": "ont déclaré",
+  "membersStatReceived": "ont reçu",
+  "membersFilterAll": "Tous · {count}",
+  "@membersFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membersFilterToRemind": "À relancer · {count}",
+  "@membersFilterToRemind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membersCurrentTurnSection": "Tour en cours",
+  "membersNextSection": "Prochains bénéficiaires",
+  "membersUpcomingSection": "À venir",
+  "membersPastSection": "Déjà bénéficiaires",
+  "membersWithoutTurn": "Sans tour",
+  "membersTurnLine": "Tour {numero} · {date}",
+  "@membersTurnLine": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "membersHasDeclared": "a déclaré",
+  "membersBeneficiaryWord": "bénéficiaire",
+  "membersReceived": "Reçu",
+  "membersTurnReceived": "Tour {numero} · reçu",
+  "@membersTurnReceived": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "membersRemind": "Relancer",
+  "membersRemindMessage": "Bonjour {nom}, petit rappel : votre cotisation du tour {tour} de « {groupe} » est attendue. Vous pouvez la déclarer dans DjanguiBook. Merci !",
+  "@membersRemindMessage": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "tour": {
+        "type": "int"
+      },
+      "groupe": {
+        "type": "String"
+      }
+    }
+  },
+  "membersRemindNoWhatsapp": "Ce membre n'a pas de numéro WhatsApp.",
+  "membersRemindHint": "« Relancer » ouvre WhatsApp avec un rappel prêt à envoyer.",
+  "membersStatActive": "Membres actifs",
+  "membersStatContributions": "Cotisations tour {numero}",
+  "@membersStatContributions": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "membersStatDeclaredWord": "déclarées",
+  "membersStatToursPaid": "{count, plural, =0{aucun tour remis} =1{1 tour remis} other{{count} tours remis}}",
+  "@membersStatToursPaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membersNamesPerMember": "{count, plural, =1{1 nom au total} other{{count} noms au total}}",
+  "@membersNamesPerMember": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membersColTurn": "Tour",
+  "membersColMember": "Membre",
+  "membersColBenefit": "Bénéfice",
+  "membersColContribution": "Cotisation tour {numero}",
+  "@membersColContribution": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "membersColActions": "Actions",
+  "membersDeclaredPending": "{montant} · en attente",
+  "@membersDeclaredPending": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "membersNotDeclared": "Non déclarée",
+  "membersContributionPaid": "Payée",
+  "membersContributionPartial": "Partielle",
+  "membersNobodyToRemind": "Tout le monde a cotisé pour ce tour.",
+  "declSurtitle": "Les versements que les membres déclarent avoir faits",
+  "declTabPending": "En attente · {count}",
+  "@declTabPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "declTabApproved": "Validées",
+  "declTabRejected": "Refusées",
+  "declDeclaredOn": "Déclaré le {date}",
+  "@declDeclaredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "declStepDeclared": "Déclarée",
+  "declStepReview": "Validation",
+  "declStepPot": "Cagnotte",
+  "declNotYetDeclared": "{count, plural, =1{1 membre n'a pas encore déclaré pour le tour {numero}.} other{{count} membres n'ont pas encore déclaré pour le tour {numero}.}}",
+  "@declNotYetDeclared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "declRemindMembers": "Relancer les membres",
+  "declNoneInTab": "Rien ici pour le moment.",
+  "declPanelTitle": "Déclaration · Tour {numero}",
+  "@declPanelTitle": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "declAwaitingReview": "En attente de validation",
+  "declDeclaredBy": "Déclarée par",
+  "declDateLabel": "Date du paiement",
+  "declNameLabel": "Nom",
+  "declTimelineDeclared": "Déclarée par {nom}",
+  "@declTimelineDeclared": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "declTimelineReview": "Validation par un membre du bureau",
+  "declTimelinePot": "Ajoutée à la cagnotte du tour {numero}",
+  "@declTimelinePot": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "declRejectNoteLabel": "Motif, si vous refusez",
+  "declRejectNoteHint": "{nom} verra ce message",
+  "@declRejectNoteHint": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "declApprovePayment": "Valider le versement",
+  "declRejectEllipsis": "Refuser…",
+  "declPickOne": "Choisissez une déclaration pour la voir ici.",
+  "notifSectionNew": "Nouveau",
+  "notifSectionEarlier": "Plus tôt",
+  "notifSectionToHandle": "À traiter",
+  "notifSectionOlder": "Plus anciennes",
+  "notifSurtitle": "Tous vos groupes et achats",
+  "notifFilterAll": "Toutes",
+  "notifFilterUnread": "Non lues · {count}",
+  "@notifFilterUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifFilterTontine": "Tontine",
+  "notifFilterPurchases": "Achats",
+  "notifMarkAllReadLong": "Tout marquer comme lu",
+  "notifNoneInFilter": "Rien dans ce filtre.",
+  "notifDaysAgo": "{count} j",
+  "@notifDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesSurtitle": "Partout · achats à crédit",
+  "purchasesGoToMarket": "Aller au marché",
+  "purchasesExportPdf": "Exporter PDF",
+  "purchasesLateTag": "En retard",
+  "purchasesLateBy": "{amount} en retard de {count, plural, =1{1 jour} other{{count} jours}}",
+  "@purchasesLateBy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesPaidAcross": "{count, plural, =1{Sur 1 achat} other{Sur {count} achats}}",
+  "@purchasesPaidAcross": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesEscrowHint": "Couvert par le paiement protégé",
+  "purchasesFilterAll": "Tous · {count}",
+  "@purchasesFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesFilterToPay": "À payer · {count}",
+  "@purchasesFilterToPay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesFilterWaiting": "En attente · {count}",
+  "@purchasesFilterWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesFilterDone": "Terminés · {count}",
+  "@purchasesFilterDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesColItem": "Article",
+  "purchasesColShop": "Boutique",
+  "purchasesColPaid": "Payé",
+  "purchasesColLeft": "Reste",
+  "purchasesColStatus": "Statut",
+  "purchasesColAction": "Action",
+  "purchasesPayAmount": "Payer {amount}",
+  "@purchasesPayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasesView": "Voir",
+  "purchasesShopPaidOf": "{shop} · {paid} sur {total}",
+  "@purchasesShopPaidOf": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasesTableHint": "Cliquez sur un article pour voir son plan de paiement. Les paiements passent par Mobile Money et restent protégés jusqu'à la confirmation de la boutique.",
+  "docPurchases": "Relevé de mes achats",
+  "purchaseInstallmentsTitle": "Échéances · {count} × {amount}",
+  "@purchaseInstallmentsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseStatusPaid": "Payée",
+  "purchaseStatusLateDays": "Retard · {count} j",
+  "@purchaseStatusLateDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchaseStatusUpcoming": "À venir",
+  "purchaseStatusPartial": "Partielle",
+  "purchasePaidOfShort": "{paid} payés sur {total}",
+  "@purchasePaidOfShort": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseColNumber": "N°",
+  "purchaseColDue": "Échéance",
+  "purchaseColAmount": "Montant",
+  "purchaseTotalPrice": "Prix total",
+  "purchaseTotalRow": "Total",
+  "purchaseLateSince": "Il y a {count, plural, =1{1 jour} other{{count} jours}}",
+  "@purchaseLateSince": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsSurtitle": "Changer, créer ou rejoindre",
+  "groupsActiveSection": "Groupe actif",
+  "groupsOthersSection": "Autres groupes",
+  "groupsCodeLabel": "Code d'invitation",
+  "groupsJoin": "Rejoindre",
+  "groupsCodeHint": "Demandez le code au propriétaire du groupe.",
+  "groupsCreate": "Créer",
+  "groupsCreateGroup": "Créer un groupe",
+  "groupsToursProgress": "{done}/{total} tours",
+  "@groupsToursProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsCurrentTurn": "Tour {numero} · {nom}",
+  "@groupsCurrentTurn": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsToValidate": "{count, plural, =1{1 déclaration à valider} other{{count} déclarations à valider}}",
+  "@groupsToValidate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsOpen": "Ouvrir le groupe",
+  "tontineSettingsIntro": "Nom, montant, pénalité, nombre de noms.",
+  "tontineSectionIdentity": "Identité",
+  "tontineSectionContribution": "Cotisation",
+  "tontineSectionFrequency": "Fréquence",
+  "tontineSectionPenalty": "Pénalité de retard",
+  "tontineAmountHelp": "Par tour, pour chaque nom",
+  "tontineNamesHelp": "Un membre peut avoir plusieurs noms",
+  "tontinePreviewTitle": "Aperçu en direct",
+  "tontinePotPerTurn": "Cagnotte par tour",
+  "tontinePotFormula": "{montant} × {count, plural, =1{1 nom} other{{count} noms}}",
+  "@tontinePotFormula": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tontineCycleLength": "Durée du cycle",
+  "tontineCycleValue": "{count, plural, =1{1 tour} other{{count} tours}} · {frequence}",
+  "@tontineCycleValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "frequence": {
+        "type": "String"
+      }
+    }
+  },
+  "tontineTotalPerName": "Total versé par nom",
+  "tontineFewerName": "Un nom de moins",
+  "tontineMoreName": "Un nom de plus",
+  "productAsk": "Demander",
+  "productPlanMonths": "{count, plural, =1{1 mois} other{{count} mois}}",
+  "@productPlanMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productPlanWeeks": "{count, plural, =1{1 semaine} other{{count} semaines}}",
+  "@productPlanWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productPerMonthShort": "{amount} / mois",
+  "@productPerMonthShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "productPerWeekShort": "{amount} / semaine",
+  "@productPerWeekShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "productPlanSetByShop": "Plan fixé par la boutique, sans intérêts : le total reste {total}.",
+  "@productPlanSetByShop": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "productDescription": "Description",
+  "productShopProducts": "{count, plural, =1{1 produit} other{{count} produits}}",
+  "@productShopProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productQuestionTitle": "Poser une question",
+  "productQuestionHint": "La question s'ouvre dans WhatsApp, déjà écrite, adressée à la boutique.",
+  "productQuestionAvailability": "Disponibilité",
+  "productQuestionDelivery": "Livraison",
+  "productQuestionPrice": "Prix",
+  "productQuestionMessageAvailability": "Bonjour, « {produit} » est-il disponible en ce moment ?",
+  "@productQuestionMessageAvailability": {
+    "placeholders": {
+      "produit": {
+        "type": "String"
+      }
+    }
+  },
+  "productQuestionMessageDelivery": "Bonjour, livrez-vous « {produit} » ? Dans quel délai ?",
+  "@productQuestionMessageDelivery": {
+    "placeholders": {
+      "produit": {
+        "type": "String"
+      }
+    }
+  },
+  "productQuestionMessagePrice": "Bonjour, une question sur le prix de « {produit} » :",
+  "@productQuestionMessagePrice": {
+    "placeholders": {
+      "produit": {
+        "type": "String"
+      }
+    }
+  },
+  "productQuestionNoWhatsapp": "WhatsApp n'a pas pu s'ouvrir. Appelez la boutique au {telephone}.",
+  "@productQuestionNoWhatsapp": {
+    "placeholders": {
+      "telephone": {
+        "type": "String"
+      }
+    }
+  },
+  "productRequestTitle": "Demande d'achat à crédit",
+  "productCreditTitle": "Achat à crédit",
+  "productStepPlan": "Plan",
+  "productStepInfo": "Infos",
+  "productStepSend": "Envoi",
+  "productPlanLine": "{plan} · total {total}",
+  "@productPlanLine": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "productTotalToPay": "Total à payer",
+  "productSend": "Envoyer",
+  "productNoChargeWithdraw": "Rien n'est débité avant l'accord de la boutique. Vous pouvez retirer la demande tant qu'elle est en examen.",
+  "requestTitle": "Ma demande",
+  "requestStepsTitle": "Étapes",
+  "requestStepSent": "Demande envoyée",
+  "requestStepReview": "Examinée par la boutique",
+  "requestStepReviewing": "En examen",
+  "requestStepDecision": "Décision de la boutique",
+  "requestStepRefused": "Refusée",
+  "requestStepFirstPayment": "Premier paiement",
+  "requestStepDepositPaid": "Apport payé",
+  "requestStepInstallments": "Échéances payées, puis soldée",
+  "requestStepHandover": "Remise, réception confirmée",
+  "declarePaymentTitle": "Déclarer un versement",
+  "declareGroup": "Groupe",
+  "declareTurn": "Tour",
+  "declareTurnValue": "{numero} · {beneficiaire}",
+  "@declareTurnValue": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "beneficiaire": {
+        "type": "String"
+      }
+    }
+  },
+  "declareNameRow": "Nom déclaré",
+  "declareSendShort": "Envoyer",
+  "declareValidationNote": "Un membre du bureau validera votre déclaration. Vous serez prévenu dès qu'elle est ajoutée à la cagnotte."
 }

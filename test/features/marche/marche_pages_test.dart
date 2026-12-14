@@ -115,39 +115,96 @@ void main() {
   }
 
   group('client', () {
+    testWidgets('bureau : bannière, catégories à gauche, tableau des équipements', (tester) async {
+      await pump(tester, AppRouter.marchePath, taille: const Size(1440, 1000));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Achetez maintenant, payez petit à petit'), findsOneWidget);
+      expect(find.text('CATÉGORIES'), findsOneWidget);
+      expect(find.text('PRIX MAXIMUM'), findsOneWidget);
+      expect(find.text('Téléviseur 43 pouces'), findsOneWidget);
+      expect(find.text('6 × ${formatNumber(40000)}'), findsOneWidget);
+      await toucher(tester, find.text('Voir'));
+      expect(find.text('Téléviseur 43 pouces'), findsWidgets);
+    });
+
     testWidgets('du marché à la demande : le plan est clair avant d’envoyer', (tester) async {
       await pump(tester, AppRouter.marchePath);
 
+      // Le marché s'ouvre sur les équipements de toutes les boutiques, avec
+      // leur plan à crédit en une ligne.
+      expect(find.text('Téléviseur 43 pouces'), findsOneWidget);
+      expect(find.textContaining('ou 6 × ${formatNumber(40000)}/mois'), findsOneWidget);
+      expect(find.textContaining('paiement protégé'), findsOneWidget);
+      await toucher(tester, find.text('Boutiques (1)'));
       expect(find.text('Électro Akwa'), findsOneWidget);
-      expect(find.text('Paiement protégé'), findsOneWidget);
       await toucher(tester, find.text('Électro Akwa'));
 
       expect(find.text('Téléviseur 43 pouces'), findsOneWidget);
       expect(find.text('6 mois × ${formatAmount(40000)}'), findsOneWidget);
       await toucher(tester, bouton('Acheter à crédit'));
 
+      // La fiche : le plan avant tout engagement, « Demander » collé en bas.
       expect(find.text('Votre plan de paiement'), findsOneWidget);
       expect(find.textContaining('À l’acceptation'), findsOneWidget);
       expect(find.text('+ 3 autres échéances'), findsOneWidget);
+      await voir(tester, find.text('Poser une question'));
+      expect(find.text('Poser une question'), findsOneWidget);
+      await toucher(tester, find.text('Demander'));
 
-      // Rien n'est envoyé tant que les coordonnées manquent.
-      await toucher(tester, bouton('Envoyer la demande'));
-      expect(marche.commandes, isEmpty);
-      // Les conditions du plan doivent être acceptées, de façon horodatée.
-      expect(find.text('Acceptez les conditions du plan pour continuer.'), findsOneWidget);
-      await voir(tester, find.text('Indiquez votre nom (2 caractères au moins).'), pas: -200);
+      // Android : trois étapes. Le plan, puis les coordonnées — on ne passe
+      // pas sans elles.
+      await toucher(tester, bouton('Suivant'));
+      await toucher(tester, bouton('Suivant'));
       expect(find.text('Indiquez votre nom (2 caractères au moins).'), findsOneWidget);
-
       await tester.enterText(find.byType(TextField).at(0), 'Awa Ndiaye');
       await tester.enterText(find.byType(TextField).at(1), '699000111');
+      await toucher(tester, bouton('Suivant'));
+
+      // Rien n'est envoyé tant que les conditions du plan ne sont pas
+      // acceptées (de façon horodatée).
+      await toucher(tester, bouton('Envoyer la demande'));
+      expect(marche.commandes, isEmpty);
+      expect(find.text('Acceptez les conditions du plan pour continuer.'), findsOneWidget);
       await toucher(tester, find.byType(CheckboxListTile));
       await toucher(tester, bouton('Envoyer la demande'));
 
       final commande = marche.commandes.values.single;
       expect(commande.statut, StatutCommande.enAttente);
       expect(commande.telephoneClient, '699000111');
-      expect(find.text('Demande envoyée'), findsOneWidget);
+      // « Ma demande » : les étapes, la boutique examine.
+      expect(find.text('Demande envoyée'), findsWidgets);
+      expect(find.text('En examen'), findsOneWidget);
       expect(bouton('Retirer ma demande'), findsOneWidget);
+    });
+
+    testWidgets('iOS : la demande s’ouvre en feuille, « Envoyer » dans la barre', (tester) async {
+      await pump(tester, AppRouter.demandeAchatPath(_boutique, 'tv'));
+      await toucher(tester, find.text('Demander'));
+      expect(find.text('Achat à crédit'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).at(0), 'Awa Ndiaye');
+      await tester.enterText(find.byType(TextField).at(1), '699000111');
+      await toucher(tester, find.byType(CheckboxListTile));
+      await toucher(tester, find.text('Envoyer'));
+
+      expect(marche.commandes.values.single.statut, StatutCommande.enAttente);
+      expect(find.text('ÉTAPES'), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('bureau : fiche à gauche, demande et questions à droite', (tester) async {
+      await pump(tester, AppRouter.demandeAchatPath(_boutique, 'tv'), taille: const Size(1440, 1100));
+      expect(tester.takeException(), isNull);
+      expect(find.text("Demande d'achat à crédit"), findsOneWidget);
+      expect(find.text('Disponibilité'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).at(0), 'Awa Ndiaye');
+      await tester.enterText(find.byType(TextField).at(1), '699000111');
+      await toucher(tester, find.byType(CheckboxListTile));
+      await toucher(tester, bouton('Envoyer la demande'));
+
+      expect(marche.commandes.values.single.statut, StatutCommande.enAttente);
+      expect(find.text('Mes achats / Ma demande'), findsOneWidget);
     });
 
     testWidgets('payer une échéance dans l’application : l’argent est protégé', (tester) async {
@@ -161,7 +218,8 @@ void main() {
       await pump(tester, AppRouter.achatPath(id));
 
       expect(find.textContaining('Prochaine échéance : ${formatAmount(40000)}'), findsOneWidget);
-      await toucher(tester, bouton('Payer une échéance'));
+      // Mobile : « Payer » reste collé en bas d'écran, avec le montant du moment.
+      await toucher(tester, find.widgetWithText(FilledButton, 'Payer ${formatAmount(40000)}'));
 
       expect(find.text('Recommandé'), findsOneWidget);
       // Montant pré-rempli : l'échéance du moment.
@@ -177,7 +235,27 @@ void main() {
       expect(marche.appels.where((a) => a.startsWith('payer:')), hasLength(1));
       await voir(tester, find.text('${formatAmount(40000)} protégés'), pas: -200);
       expect(find.text('${formatAmount(40000)} protégés'), findsOneWidget);
-      expect(find.text('${formatAmount(40000)} sur ${formatAmount(240000)}'), findsOneWidget);
+      expect(find.text('${formatNumber(40000)} payés sur ${formatNumber(240000)}'), findsOneWidget);
+    });
+
+    testWidgets('détail d’un achat (bureau) : plan en tableau, action à droite', (tester) async {
+      final id = await marche.demanderAchat(
+        produitId: 'tv',
+        nomComplet: 'Awa Ndiaye',
+        telephone: NumeroCameroun.lire('699000111')!,
+        accepterConditions: true,
+      );
+      await marche.repondreDemande(id, accepter: true);
+      await pump(tester, AppRouter.achatPath(id), taille: const Size(1440, 1200));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Prix total'), findsOneWidget);
+      expect(find.text('N°'), findsOneWidget);
+      expect(find.text('Total'), findsOneWidget);
+      expect(find.text('À venir'), findsWidgets);
+
+      await toucher(tester, bouton('Payer ${formatAmount(40000)}'));
+      expect(find.text('Recommandé'), findsOneWidget);
     });
 
     testWidgets('payer hors application exige une preuve', (tester) async {
@@ -260,13 +338,46 @@ void main() {
       expect(find.text('Téléviseur 43 pouces'), findsOneWidget);
     });
 
+    testWidgets('mes achats (bureau) : trois chiffres, tableau filtrable, relevé PDF', (tester) async {
+      final id = await marche.demanderAchat(
+        produitId: 'tv',
+        nomComplet: 'Awa Ndiaye',
+        telephone: NumeroCameroun.lire('699000111')!,
+        accepterConditions: true,
+      );
+      await marche.repondreDemande(id, accepter: true);
+      await pump(tester, AppRouter.achatsPath, taille: const Size(1440, 1000));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Partout · achats à crédit'), findsOneWidget);
+      expect(find.text('Sur 1 achat'), findsOneWidget);
+      expect(find.text('ARTICLE'), findsOneWidget);
+      expect(find.text('Exporter PDF'), findsOneWidget);
+      expect(find.textContaining('Payer '), findsOneWidget);
+
+      await tester.tap(find.text('En attente · 0'));
+      await tester.pumpAndSettle();
+      expect(find.text('Téléviseur 43 pouces'), findsNothing);
+
+      await tester.tap(find.text('À payer · 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Téléviseur 43 pouces'));
+      await tester.pumpAndSettle();
+      // Le détail de l'achat s'ouvre, titré par le produit, avec son plan.
+      expect(find.text('Plan de paiement'), findsOneWidget);
+    });
+
     testWidgets('petit écran, texte agrandi : la demande d’achat reste lisible', (tester) async {
       await pump(tester, AppRouter.demandeAchatPath(_boutique, 'tv'), taille: const Size(320, 568));
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
 
-      await voir(tester, bouton('Envoyer la demande'));
+      expect(find.text('Demander'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await toucher(tester, find.text('Demander'));
+      await toucher(tester, bouton('Suivant'));
+      expect(find.byType(TextField), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   });

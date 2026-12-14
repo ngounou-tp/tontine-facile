@@ -41,7 +41,41 @@ class SectionNavigation {
 /// Destinations de l'espace affiché : le groupe (tontine ou boutique) d'abord,
 /// puis ce qui vaut partout (marché, achats, cagnotte…).
 class NavigationEspace {
-  const NavigationEspace({required this.principales, required this.generales, this.nomGroupe});
+  const NavigationEspace({required this.principales, required this.generales, this.nomGroupe, this.ongletsMobiles});
+
+  /// Onglets propres au téléphone ; à défaut, les sections principales.
+  final List<SectionNavigation>? ongletsMobiles;
+
+  /// Onglets du téléphone (5 au plus) : pour une tontine, Accueil,
+  /// Échéancier, Cagnotte, Marché, Réglages — les écrans qu'on ouvre chaque
+  /// semaine. Membres, déclarations et notifications partent de l'accueil.
+  List<SectionNavigation> get mobiles => ongletsMobiles ?? principales;
+
+  /// Onglet allumé au téléphone pour [emplacement] (préfixes compris).
+  SectionNavigation? ongletMobile(String emplacement) {
+    SectionNavigation? retenue;
+    var meilleur = 0;
+    for (final s in mobiles) {
+      final score = s.correspondance(emplacement);
+      if (score > meilleur) {
+        meilleur = score;
+        retenue = s;
+      }
+    }
+    return retenue;
+  }
+
+  /// Barre d'onglets visible au téléphone : sur tout écran d'un onglet, sauf
+  /// les formulaires, qui prennent tout l'écran (on les quitte par
+  /// « Annuler » ou « Enregistrer », pas en changeant d'onglet).
+  bool afficheBarreMobile(String emplacement) => ongletMobile(emplacement) != null && !estFormulaire(emplacement);
+
+  static bool estFormulaire(String emplacement) {
+    const formulaires = {'nouveau', 'nouvelle', 'ajouter', 'payer', 'declarer', 'versement'};
+    final segments = Uri.parse(emplacement).pathSegments;
+    if (segments.any(formulaires.contains)) return true;
+    return emplacement.startsWith('/cotiser/') || emplacement == '${AppRouter.reglagesPath}/tontine';
+  }
 
   /// Sections du groupe affiché : barre du bas au téléphone (5 au plus).
   final List<SectionNavigation> principales;
@@ -68,9 +102,6 @@ class NavigationEspace {
     return retenue;
   }
 
-  /// Écran de premier niveau (une des sections principales) : la barre du
-  /// bas y est visible au téléphone ; ailleurs, la flèche de retour suffit.
-  bool estRacine(String emplacement) => principales.any((s) => s.chemin == emplacement);
 
   static NavigationEspace pour(Session? session) {
     final profil = session?.profil;
@@ -152,6 +183,24 @@ class NavigationEspace {
 
     // Tontine : le bureau administre, un membre suit son espace. Les deux
     // consultent membres, échéancier et déclarations.
+    final echeancier = SectionNavigation(
+      chemin: AppRouter.echeancierPath,
+      icone: Icons.calendar_month_outlined,
+      iconeActive: Icons.calendar_month_rounded,
+      libelle: (l10n) => l10n.navSchedule,
+    );
+    final cagnotte = SectionNavigation(
+      chemin: AppRouter.cagnottePath,
+      icone: Icons.account_balance_wallet_outlined,
+      iconeActive: Icons.account_balance_wallet_rounded,
+      libelle: (l10n) => l10n.potTitle,
+    );
+    final reglages = SectionNavigation(
+      chemin: AppRouter.reglagesPath,
+      icone: Icons.tune_outlined,
+      iconeActive: Icons.tune_rounded,
+      libelle: (l10n) => l10n.navSettings,
+    );
     final accueil = profil.estGestionnaire
         ? SectionNavigation(
             chemin: AppRouter.accueilPath,
@@ -169,6 +218,38 @@ class NavigationEspace {
           );
     return NavigationEspace(
       nomGroupe: nomGroupe,
+      ongletsMobiles: [
+        SectionNavigation(
+          chemin: accueil.chemin,
+          icone: Icons.home_outlined,
+          iconeActive: Icons.home_rounded,
+          libelle: accueil.libelle,
+          prefixes: [
+            ...accueil.prefixes,
+            AppRouter.membresPath,
+            AppRouter.declarationsPath,
+            AppRouter.notificationsPath,
+            AppRouter.espaceMembrePath,
+            AppRouter.accueilPath,
+          ],
+        ),
+        echeancier,
+        cagnotte,
+        SectionNavigation(
+          chemin: marche.chemin,
+          icone: marche.icone,
+          iconeActive: marche.iconeActive,
+          libelle: marche.libelle,
+          prefixes: const [AppRouter.achatsPath],
+        ),
+        SectionNavigation(
+          chemin: reglages.chemin,
+          icone: reglages.icone,
+          iconeActive: reglages.iconeActive,
+          libelle: reglages.libelle,
+          prefixes: const [AppRouter.groupesPath],
+        ),
+      ],
       principales: [
         accueil,
         SectionNavigation(
@@ -177,32 +258,17 @@ class NavigationEspace {
           iconeActive: Icons.groups_rounded,
           libelle: (l10n) => l10n.navMembers,
         ),
-        SectionNavigation(
-          chemin: AppRouter.echeancierPath,
-          icone: Icons.calendar_month_outlined,
-          iconeActive: Icons.calendar_month_rounded,
-          libelle: (l10n) => l10n.navSchedule,
-        ),
+        echeancier,
         SectionNavigation(
           chemin: AppRouter.declarationsPath,
           icone: Icons.fact_check_outlined,
           iconeActive: Icons.fact_check_rounded,
           libelle: (l10n) => l10n.navDeclarations,
         ),
-        SectionNavigation(
-          chemin: AppRouter.reglagesPath,
-          icone: Icons.tune_outlined,
-          iconeActive: Icons.tune_rounded,
-          libelle: (l10n) => l10n.navSettings,
-        ),
+        reglages,
       ],
       generales: [
-        SectionNavigation(
-          chemin: AppRouter.cagnottePath,
-          icone: Icons.savings_outlined,
-          iconeActive: Icons.savings_rounded,
-          libelle: (l10n) => l10n.potTitle,
-        ),
+        cagnotte,
         marche,
         achats,
         notifications,

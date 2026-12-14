@@ -11,14 +11,11 @@ import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../shared/state/flash_message.dart';
 import '../../../../shared/layout/disposition.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_pill.dart';
-import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/loading_view.dart';
-import '../../../auth/application/auth_controller.dart';
 import '../../../cotisations/application/cotisations_providers.dart';
 import '../../../echeancier/application/echeancier_providers.dart';
 import '../../../tontine/application/tontine_providers.dart';
@@ -26,7 +23,7 @@ import '../../application/espace_membre_providers.dart';
 import '../widgets/mes_noms_list.dart';
 import '../widgets/situation_membre_card.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/aurora.dart';
+import '../../../../shared/widgets/carnet.dart';
 import '../../../notifications/presentation/widgets/bouton_notifications.dart';
 import '../../../caisse_tontine/presentation/pages/cagnotte_page.dart' show EntreeCagnotte;
 
@@ -42,58 +39,36 @@ import '../../../caisse_tontine/presentation/pages/cagnotte_page.dart' show Entr
 class EspaceMembrePage extends ConsumerWidget {
   const EspaceMembrePage({super.key});
 
-  Future<void> _confirmerDeconnexion(BuildContext context, WidgetRef ref) async {
-    final confirme = await confirmer(
-      context,
-      titre: context.l10n.settingsSignOutTitle,
-      message: context.l10n.settingsSignOutMessage,
-      libelleConfirmation: context.l10n.commonSignOut,
-    );
-    if (confirme) {
-      await ref.read(authControllerProvider.notifier).deconnecter();
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     FlashMessageListener.attach(ref, context);
+    final l10n = context.l10n;
     final tontineAsync = ref.watch(tontineProvider);
     final membre = ref.watch(membreCourantProvider);
-    // Barre latérale visible : changer de groupe et se déconnecter y sont
-    // déjà, l'en-tête ne les répète pas.
+    final tontine = tontineAsync.value;
+    // Barre latérale visible : changer de groupe y est déjà, l'en-tête ne le
+    // répète pas. Se déconnecter est dans Réglages.
     final lateral = context.disposition.aNavigationLaterale;
 
-    return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: const AuroraEnTete(),
-        title: Text(tontineAsync.value?.nom ?? context.l10n.memberSpaceTitle),
-        actions: [
-          if (!lateral) ...[
-          const BoutonNotifications(),
-          IconButton(
-            onPressed: () => context.go(AppRouter.groupesPath),
-            tooltip: context.l10n.groupsSwitch,
-            icon: const Icon(Icons.swap_horiz),
-          ),
-          IconButton(
-            onPressed: () => _confirmerDeconnexion(context, ref),
-            tooltip: context.l10n.commonSignOut,
-            icon: const Icon(Icons.logout),
-          ),
-          ],
-          const SizedBox(width: AppSpacing.xs),
-        ],
-      ),
-      body: tontineAsync.when(
-        loading: () => const LoadingView(),
-        error: (_, _) => ErrorView(
-          message: context.l10n.memberSpaceLoadError,
-          onRetry: () => ref.invalidate(tontineProvider),
-        ),
-        data: (tontine) => tontine == null || membre == null
-            ? ErrorView(message: context.l10n.memberSpaceNoMember)
-            : _Contenu(tontine: tontine, membre: membre),
-      ),
+    final List<Widget> enfants;
+    if (tontineAsync.hasError) {
+      enfants = [ErrorView(message: l10n.memberSpaceLoadError, onRetry: () => ref.invalidate(tontineProvider))];
+    } else if (!tontineAsync.hasValue) {
+      enfants = const [LoadingView()];
+    } else if (tontine == null || membre == null) {
+      enfants = [ErrorView(message: l10n.memberSpaceNoMember)];
+    } else {
+      enfants = [_Contenu(tontine: tontine, membre: membre)];
+    }
+
+    return PageCarnet(
+      titre: membre == null ? l10n.memberSpaceTitle : l10n.homeHelloName(membre.nomComplet.split(' ').first),
+      surtitre: tontine?.nom,
+      actions: [
+        if (!lateral) ActionCarnet(libelle: l10n.groupsTitle, icone: Icons.swap_horiz_rounded, onTap: () => context.go(AppRouter.groupesPath)),
+      ],
+      finEntete: lateral ? null : const BoutonNotifications(),
+      enfants: enfants,
     );
   }
 }
@@ -148,7 +123,7 @@ class _Contenu extends ConsumerWidget {
         MesNomsList(
           situations: situations,
           onDeclarer: (situation) =>
-              context.go('${AppRouter.espaceMembrePath}/declarer/${situation.nom.id}'),
+              context.push('${AppRouter.espaceMembrePath}/declarer/${situation.nom.id}'),
           onPayer: (situation) => context.push(AppRouter.cotiserPath(situation.nom.id)),
         ),
       ],
@@ -156,15 +131,14 @@ class _Contenu extends ConsumerWidget {
 
     final releve = <Widget>[
       if (mesDeclarations.isNotEmpty) ...[
-        SectionHeader(title: context.l10n.memberSpaceMyDeclarations),
-        // Une seule carte, des lignes séparées : une liste de reçus se
+        // Une liste groupée, des lignes séparées : une liste de reçus se
         // parcourt d'un trait, comme un relevé bancaire.
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              for (var i = 0; i < mesDeclarations.length; i++) ...[
-                if (i > 0) const Divider(indent: AppSpacing.md, endIndent: AppSpacing.md),
+        ListeGroupee(
+          titre: context.l10n.memberSpaceMyDeclarations,
+          marge: false,
+          retrait: 52,
+          enfants: [
+              for (var i = 0; i < mesDeclarations.length; i++)
                 _LigneReleve(
                   icone: Icons.receipt_long_outlined,
                   titre: formatAmount(mesDeclarations[i].montantDeclare),
@@ -176,45 +150,31 @@ class _Contenu extends ConsumerWidget {
                     _ => AppPill(label: context.l10n.declStatusDisputed, tone: AppTone.danger),
                   },
                 ),
-              ],
-            ],
-          ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.lg),
       ],
       if (mesCotisations.isNotEmpty) ...[
-        SectionHeader(title: context.l10n.memberSpaceContributionHistory),
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              for (var i = 0; i < mesCotisations.length; i++) ...[
-                if (i > 0) const Divider(indent: AppSpacing.md, endIndent: AppSpacing.md),
-                _LigneReleve(
-                  icone: Icons.check_circle_outline,
-                  couleurIcone: AppColors.success,
-                  titre: formatAmount(mesCotisations[i].montantVerse),
-                  sousTitre: context.l10n.declPaidOn(formatDate(mesCotisations[i].datePaiement)),
-                ),
-              ],
-            ],
-          ),
+        ListeGroupee(
+          titre: context.l10n.memberSpaceContributionHistory,
+          marge: false,
+          retrait: 52,
+          enfants: [
+            for (var i = 0; i < mesCotisations.length; i++)
+              _LigneReleve(
+                icone: Icons.check_circle_outline,
+                couleurIcone: AppColors.success,
+                titre: formatAmount(mesCotisations[i].montantVerse),
+                sousTitre: context.l10n.declPaidOn(formatDate(mesCotisations[i].datePaiement)),
+              ),
+          ],
         ),
       ],
     ];
 
-    return SafeArea(
-      child: ListeAdaptative(
-        haut: AppSpacing.sm,
-        children: [
-          Text(context.l10n.homeHelloName(membre.nomComplet.split(' ').first), style: AppTypography.screenTitle),
-          const SizedBox(height: AppSpacing.lg),
-          DeuxColonnes(
-            principal: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: situation),
-            lateral: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: releve),
-          ),
-        ],
-      ),
+    return DeuxColonnes(
+      principal: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: situation),
+      lateral: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: releve),
     );
   }
 }

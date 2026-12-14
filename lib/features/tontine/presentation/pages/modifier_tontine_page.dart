@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,7 +11,6 @@ import '../../../../domain/enums/mode_parts.dart';
 import '../../../../domain/enums/regle_penalite.dart';
 import '../../../../domain/value_objects/regle_periodicite.dart';
 import '../../../../shared/state/flash_message.dart';
-import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/loading_view.dart';
 import '../../../auth/application/auth_providers.dart';
@@ -25,7 +25,7 @@ import '../widgets/periodicite_field.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/aurora.dart';
+import '../../../../shared/widgets/carnet.dart';
 
 /// Formulaire de modification de la tontine courante : tous les champs
 /// restent modifiables tant qu'aucun tour n'a démarré ([toursProvider]).
@@ -118,7 +118,24 @@ class _ModifierTontinePageState extends ConsumerState<ModifierTontinePage> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // L'aperçu suit la saisie.
+    for (final c in [_montant, _nombreDeNoms]) {
+      c.addListener(() => setState(() {}));
+    }
+  }
+
+  void _changerNombre(int delta) {
+    final actuel = int.tryParse(_nombreDeNoms.text) ?? 0;
+    final suivant = (actuel + delta).clamp(1, 999);
+    _nombreDeNoms.text = '$suivant';
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final bureau = context.styleAppli == StyleAppli.bureau;
     final tontineAsync = ref.watch(tontineProvider);
     final noms = ref.watch(nomsProvider).value ?? const [];
     final tours = ref.watch(toursProvider).value ?? const [];
@@ -126,118 +143,254 @@ class _ModifierTontinePageState extends ConsumerState<ModifierTontinePage> {
     final isAdmin = ref.watch(isAdminProvider);
     final lectureSeule = tontineDemarree || !isAdmin;
     final busy = ref.watch(modificationTontineControllerProvider).isLoading;
+    final titre = isAdmin ? l10n.editTitleAdmin : l10n.editTitleMember;
 
-    return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: const AuroraEnTete(),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: context.l10n.commonBack,
-          onPressed: () => context.go(AppRouter.reglagesPath),
-        ),
-        title: Text(isAdmin ? context.l10n.editTitleAdmin : context.l10n.editTitleMember),
-      ),
-      body: tontineAsync.when(
-        loading: () => const LoadingView(),
-        error: (_, _) => ErrorView(
-          message: context.l10n.errorLoadTontine,
-          onRetry: () => ref.invalidate(tontineProvider),
-        ),
-        data: (tontine) {
-          if (tontine == null) {
-            return ErrorView(message: context.l10n.errorNoTontine);
-          }
-          if (!_initialise) {
-            _nom.text = tontine.nom;
-            _montant.text = '${tontine.montantParNom}';
-            _nombreDeNoms.text = '${tontine.nombreDeNoms}';
-            _reglePenalite = tontine.reglePenalite;
-            _valeurPenalite = tontine.valeurPenalite;
-            _delaiGraceJours = tontine.delaiGraceJours;
-            _periodicite = tontine.periodicite;
-            _modeParts = tontine.modeParts;
-            _initialise = true;
-          }
-          return SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
-                child: lectureSeule
-                    ? _ResumeFige(
-                        tontine: tontine,
-                        libellePeriodicite: periodiciteLabel(tontine.periodicite, context.l10n),
-                        figeeParDemarrage: tontineDemarree,
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(context.l10n.fieldGroupName, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          const SizedBox(height: AppSpacing.xs),
-                          TextFormField(
-                            controller: _nom,
-                            textCapitalization: TextCapitalization.words,
-                            decoration: InputDecoration(hintText: context.l10n.fieldGroupNameHint),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Text(context.l10n.fieldAmountPerName, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          const SizedBox(height: AppSpacing.xs),
-                          TextFormField(
-                            controller: _montant,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              suffixText: AppConstants.currency,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Text(context.l10n.fieldNamesCount, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          const SizedBox(height: AppSpacing.xs),
-                          TextFormField(
-                            controller: _nombreDeNoms,
-                            keyboardType: TextInputType.number,
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          PenaliteField(
-                            initialValue: (
-                              regle: _reglePenalite,
-                              valeurPenalite: _valeurPenalite,
-                              delaiGraceJours: _delaiGraceJours,
-                            ),
-                            onChanged: (valeur) {
-                              _reglePenalite = valeur.regle;
-                              _valeurPenalite = valeur.valeurPenalite;
-                              _delaiGraceJours = valeur.delaiGraceJours;
-                            },
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          PeriodiciteField(
-                            initialValue: _periodicite,
-                            onChanged: (valeur) => _periodicite = valeur,
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          Text(context.l10n.createStepShares, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          const SizedBox(height: AppSpacing.xs),
-                          ModePartsSelector(
-                            value: _modeParts,
-                            onChanged: (valeur) => setState(() => _modeParts = valeur),
-                          ),
-                          const SizedBox(height: AppSpacing.xl),
-                          AppButton(
-                            label: context.l10n.editSave,
-                            variant: AppButtonVariant.accent,
-                            busy: busy,
-                            onPressed: busy ? null : () => _enregistrer(tontine, noms.length),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
+    PageCarnet simple(Widget enfant) => PageCarnet(
+          titre: titre,
+          retour: bureau ? null : l10n.navSettings,
+          retourVers: AppRouter.reglagesPath,
+          enfants: [enfant],
+        );
+    if (tontineAsync.hasError) {
+      return simple(ErrorView(message: l10n.errorLoadTontine, onRetry: () => ref.invalidate(tontineProvider)));
+    }
+    if (!tontineAsync.hasValue) return simple(const LoadingView());
+    final tontine = tontineAsync.value;
+    if (tontine == null) return simple(ErrorView(message: l10n.errorNoTontine));
+
+    if (!_initialise) {
+      _nom.text = tontine.nom;
+      _montant.text = '${tontine.montantParNom}';
+      _nombreDeNoms.text = '${tontine.nombreDeNoms}';
+      _reglePenalite = tontine.reglePenalite;
+      _valeurPenalite = tontine.valeurPenalite;
+      _delaiGraceJours = tontine.delaiGraceJours;
+      _periodicite = tontine.periodicite;
+      _modeParts = tontine.modeParts;
+      _initialise = true;
+    }
+
+    final apercu = lectureSeule
+        ? _Apercu(montant: tontine.montantParNom, nombre: tontine.nombreDeNoms, periodicite: tontine.periodicite)
+        : _Apercu(
+            montant: int.tryParse(_montant.text) ?? 0,
+            nombre: int.tryParse(_nombreDeNoms.text) ?? 0,
+            periodicite: _periodicite,
           );
-        },
+    VoidCallback? enregistrer = busy ? null : () => _enregistrer(tontine, noms.length);
+
+    final formulaire = lectureSeule
+        ? <Widget>[
+            _ResumeFige(
+              tontine: tontine,
+              libellePeriodicite: periodiciteLabel(tontine.periodicite, l10n),
+              figeeParDemarrage: tontineDemarree,
+            ),
+          ]
+        : <Widget>[
+            _Section(
+              titre: l10n.tontineSectionIdentity,
+              enfants: [
+                TextFormField(
+                  controller: _nom,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(labelText: l10n.fieldGroupName, hintText: l10n.fieldGroupNameHint),
+                ),
+              ],
+            ),
+            _Section(
+              titre: l10n.tontineSectionContribution,
+              enfants: [
+                TextFormField(
+                  controller: _montant,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    labelText: l10n.fieldAmountPerName,
+                    helperText: l10n.tontineAmountHelp,
+                    suffixText: AppConstants.currency,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _nombreDeNoms,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        decoration: InputDecoration(labelText: l10n.fieldNamesCount, helperText: l10n.tontineNamesHelp),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    IconButton.outlined(
+                      tooltip: l10n.tontineFewerName,
+                      onPressed: () => _changerNombre(-1),
+                      icon: const Icon(Icons.remove_rounded),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    IconButton.outlined(
+                      tooltip: l10n.tontineMoreName,
+                      onPressed: () => _changerNombre(1),
+                      icon: const Icon(Icons.add_rounded),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            _Section(
+              titre: l10n.tontineSectionFrequency,
+              enfants: [
+                PeriodiciteField(
+                  initialValue: _periodicite,
+                  onChanged: (valeur) => setState(() => _periodicite = valeur),
+                ),
+              ],
+            ),
+            _Section(
+              titre: l10n.tontineSectionPenalty,
+              enfants: [
+                PenaliteField(
+                  initialValue: (
+                    regle: _reglePenalite,
+                    valeurPenalite: _valeurPenalite,
+                    delaiGraceJours: _delaiGraceJours,
+                  ),
+                  onChanged: (valeur) {
+                    _reglePenalite = valeur.regle;
+                    _valeurPenalite = valeur.valeurPenalite;
+                    _delaiGraceJours = valeur.delaiGraceJours;
+                  },
+                ),
+              ],
+            ),
+            _Section(
+              titre: l10n.createStepShares,
+              enfants: [
+                ModePartsSelector(
+                  value: _modeParts,
+                  onChanged: (valeur) => setState(() => _modeParts = valeur),
+                ),
+              ],
+            ),
+          ];
+
+    if (bureau) {
+      return PageCarnet(
+        titre: titre,
+        surtitre: l10n.navSettings,
+        retourVers: AppRouter.reglagesPath,
+        actions: [
+          ActionCarnet(libelle: l10n.commonCancel, icone: Icons.close_rounded, onTap: () => context.go(AppRouter.reglagesPath)),
+          if (!lectureSeule) ActionCarnet(libelle: l10n.editSave, icone: Icons.check_rounded, principale: true, onTap: enregistrer),
+        ],
+        enfants: [
+          Text(l10n.tontineSettingsIntro, style: AppTypography.secondary),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 3, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: formulaire)),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(flex: 2, child: Padding(padding: const EdgeInsets.only(top: AppSpacing.md), child: apercu)),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return PageCarnet(
+      titre: titre,
+      retour: l10n.navSettings,
+      retourVers: AppRouter.reglagesPath,
+      basDePage: lectureSeule ? null : BoutonCarnet(libelle: l10n.editSave, icone: Icons.check_rounded, onPressed: enregistrer),
+      enfants: [apercu, ...formulaire],
+    );
+  }
+}
+
+/// Bloc du formulaire : un titre, des champs, sur une carte.
+class _Section extends StatelessWidget {
+  const _Section({required this.titre, required this.enfants});
+
+  final String titre;
+  final List<Widget> enfants;
+
+  @override
+  Widget build(BuildContext context) {
+    final bureau = context.styleAppli == StyleAppli.bureau;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(bureau ? AppSpacing.cardRadius : 20),
+          border: bureau ? Border.all(color: AppColors.line) : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(titre, style: AppTypography.sectionTitle),
+            const SizedBox(height: AppSpacing.md),
+            ...enfants,
+          ],
+        ),
       ),
     );
   }
+}
 
+/// Ce que donnent les réglages, recalculé à chaque frappe : la cagnotte
+/// d'un tour, la durée du cycle, ce que chaque nom verse au total.
+class _Apercu extends StatelessWidget {
+  const _Apercu({required this.montant, required this.nombre, required this.periodicite});
+
+  final int montant;
+  final int nombre;
+  final ReglePeriodicite periodicite;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cagnotte = montant * nombre;
+    return CarteNuit(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.tontinePreviewTitle.toUpperCase(),
+            style: AppTypography.micro.copyWith(color: AppColors.onInkMuted, letterSpacing: 0.8, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.tontinePotPerTurn, style: AppTypography.onBrand),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              formatAmount(cagnotte),
+              style: AppTypography.amountXl.copyWith(color: AppColors.surface, fontSize: 36, fontWeight: FontWeight.w800, letterSpacing: -1),
+            ),
+          ),
+          Text(l10n.tontinePotFormula(formatNumber(montant), nombre), style: AppTypography.onBrand),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: TuileNuit(
+                  libelle: l10n.tontineCycleLength,
+                  valeur: l10n.tontineCycleValue(nombre, periodiciteLabel(periodicite, l10n)),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: TuileNuit(libelle: l10n.tontineTotalPerName, valeur: formatAmount(cagnotte))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Résumé en lecture seule de toute la tontine, affiché dès que le premier
@@ -259,70 +412,47 @@ class _ResumeFige extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      color: AppColors.canvas,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
+    LigneCarnet ligne(String libelle, String valeur) => LigneCarnet(
+          titre: libelle,
+          fin: Text(valeur, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppTypography.bodyStrong),
+          chevron: false,
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AppSpacing.md),
+        Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.lock_outline, size: 16, color: AppColors.slate),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(
-                    figeeParDemarrage
-                        ? l10n.editFrozenStarted
-                        : l10n.editReadOnlyAdminOnly,
-                    style: AppTypography.micro.copyWith(color: AppColors.slate),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _ligne(l10n.fieldGroupName, tontine.nom),
-            const SizedBox(height: 4),
-            _ligne(l10n.fieldAmountPerName, formatAmount(tontine.montantParNom)),
-            const SizedBox(height: 4),
-            _ligne(l10n.fieldNamesCount, '${tontine.nombreDeNoms}'),
-            const SizedBox(height: 4),
-            _ligne(l10n.recapPenalty, tontine.reglePenalite.label(l10n)),
-            if (tontine.reglePenalite != ReglePenalite.aucune) ...[
-              const SizedBox(height: 4),
-              _ligne(l10n.recapPenaltyValue, '${tontine.valeurPenalite}'),
-              const SizedBox(height: 4),
-              _ligne(l10n.recapGraceDays, l10n.recapGraceDaysValue(tontine.delaiGraceJours)),
-            ],
-            const SizedBox(height: 4),
-            _ligne(l10n.fieldFrequency, libellePeriodicite),
-            const SizedBox(height: 4),
-            _ligne(l10n.createStepShares, tontine.modeParts.label(l10n)),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              figeeParDemarrage
-                  ? l10n.editFrozenExplanation
-                  : l10n.editAdminOnlyExplanation,
-              style: AppTypography.secondary,
+            const Icon(Icons.lock_outline, size: 18, color: AppColors.slate),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                figeeParDemarrage ? l10n.editFrozenStarted : l10n.editReadOnlyAdminOnly,
+                style: AppTypography.secondary,
+              ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _ligne(String label, String valeur) {
-    return Row(
-      children: [
-        Expanded(child: Text(label, style: AppTypography.secondary)),
-        const SizedBox(width: AppSpacing.sm),
-        Flexible(
-          child: Text(
-            valeur,
-            style: AppTypography.body,
-            textAlign: TextAlign.right,
-            overflow: TextOverflow.ellipsis,
-          ),
+        ListeGroupee(
+          retrait: AppSpacing.md,
+          enfants: [
+            ligne(l10n.fieldGroupName, tontine.nom),
+            ligne(l10n.fieldAmountPerName, formatAmount(tontine.montantParNom)),
+            ligne(l10n.fieldNamesCount, '${tontine.nombreDeNoms}'),
+            ligne(l10n.recapPenalty, tontine.reglePenalite.label(l10n)),
+            if (tontine.reglePenalite != ReglePenalite.aucune) ...[
+              ligne(l10n.recapPenaltyValue, '${tontine.valeurPenalite}'),
+              ligne(l10n.recapGraceDays, l10n.recapGraceDaysValue(tontine.delaiGraceJours)),
+            ],
+            ligne(l10n.fieldFrequency, libellePeriodicite),
+            ligne(l10n.createStepShares, tontine.modeParts.label(l10n)),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          figeeParDemarrage ? l10n.editFrozenExplanation : l10n.editAdminOnlyExplanation,
+          style: AppTypography.secondary,
         ),
       ],
     );

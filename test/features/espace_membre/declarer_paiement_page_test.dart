@@ -93,10 +93,26 @@ void main() {
     await pumpPage(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Nom 1'), findsOneWidget);
+    expect(find.text('Déclarer un versement'), findsOneWidget);
+    expect(find.text('Cercle des amies'), findsOneWidget);
+    // Le tour et son bénéficiaire : on sait à qui va l'argent.
+    expect(find.text('1 · Rose Domche'), findsOneWidget);
     expect(find.text('Reste à devoir : 25 000 FCFA'), findsOneWidget);
     expect(find.text('Ajouter une preuve'), findsOneWidget);
   });
+
+  testWidgets('iOS : « Annuler · Déclarer un versement · Envoyer », sans preuve rien ne part', (tester) async {
+    _tailleTelephone(tester);
+    await pumpPage(tester);
+
+    expect(find.text('Annuler'), findsOneWidget);
+    await tester.tap(find.text('Envoyer'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Une preuve est obligatoire pour déclarer un paiement.'), findsOneWidget);
+    expect(tontines.declarations, isEmpty);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('refuse la soumission sans preuve jointe', (tester) async {
     _tailleTelephone(tester);

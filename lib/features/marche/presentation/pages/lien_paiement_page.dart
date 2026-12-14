@@ -24,6 +24,7 @@ import '../../../../shared/widgets/section_header.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
 import '../../../boutique/presentation/widgets/numero_field.dart';
+import '../../../boutique/presentation/widgets/bandeau_mode_paiement.dart';
 import '../../../boutique/presentation/widgets/operateur_selector.dart';
 import '../../application/marche_providers.dart';
 import '../widgets/marche_widgets.dart';
@@ -434,6 +435,7 @@ class _PaiementState extends ConsumerState<_Paiement> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+          const BandeauModePaiement(),
           OperateurSelector(valeur: _operateur, onChanged: (v) => setState(() => _operateur = v)),
           if (_erreur != null) ...[
             const SizedBox(height: AppSpacing.sm),

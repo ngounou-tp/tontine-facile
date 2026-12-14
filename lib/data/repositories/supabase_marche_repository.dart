@@ -208,6 +208,10 @@ class SupabaseMarcheRepository implements MarcheRepository {
   }
 
   @override
+  Future<EtatPaiements> etatPaiements() async =>
+      EtatPaiements.depuisJson(await _fonction('payment-link', const {'action': 'etat'}));
+
+  @override
   Future<void> repondreReechelonnementLien(String jeton, String reechelonnementId, {required bool accepter}) =>
       guardSupabase(
         () => _db.rpc('link_respond_reschedule', params: {

@@ -23,6 +23,14 @@ flutter build web --release \
   --dart-define-from-file="$FICHIER" \
   --dart-define=APP_WEB_URL="$APP_WEB_URL"
 
+# Fichiers de vérification des liens d'application (Android App Links :
+# /.well-known/assetlinks.json) : copiés explicitement, un dossier caché
+# n'étant pas garanti par le build.
+if [ -d web/.well-known ]; then
+  mkdir -p build/web/.well-known
+  cp web/.well-known/* build/web/.well-known/
+fi
+
 # web/vercel.json (réécritures vers index.html, en-têtes) est copié dans
 # build/web par le build ; Vercel publie ce dossier tel quel.
 VERCEL=(npx -y vercel@latest)

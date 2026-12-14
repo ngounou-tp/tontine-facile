@@ -25,7 +25,7 @@ class AppPill extends StatelessWidget {
       };
 
   static Color backgroundOf(AppTone tone) => switch (tone) {
-        AppTone.neutral => AppColors.canvas,
+        AppTone.neutral => AppColors.sand,
         AppTone.info => AppColors.indigo.withValues(alpha: 0.10),
         AppTone.success => AppColors.success.withValues(alpha: 0.12),
         AppTone.warning => AppColors.warning.withValues(alpha: 0.16),
@@ -36,26 +36,20 @@ class AppPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = foregroundOf(tone);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
       decoration: BoxDecoration(
         color: backgroundOf(tone),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppSpacing.xs),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: foreground, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
           // Flexible : dans une colonne étroite, un libellé long (« En
           // attente d'inscription ») se tronque au lieu de déborder.
           Flexible(
             child: Text(
               label,
-              style: AppTypography.micro.copyWith(color: foreground),
+              style: AppTypography.micro.copyWith(color: foreground, fontWeight: FontWeight.w700),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

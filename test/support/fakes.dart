@@ -884,6 +884,12 @@ class FakeMarcheRepository implements MarcheRepository {
     return _payer(_parJeton(jeton), montant, operateur, cleIdempotence);
   }
 
+  /// Fournisseur renvoyé par [etatPaiements] (simulé par défaut).
+  EtatPaiements etat = const EtatPaiements(fournisseur: FournisseurPaiements.simule);
+
+  @override
+  Future<EtatPaiements> etatPaiements() async => etat;
+
   @override
   Future<void> repondreReechelonnementLien(String jeton, String reechelonnementId, {required bool accepter}) async =>
       _remplacer(_repondre(_parJeton(jeton), reechelonnementId, accepter));
