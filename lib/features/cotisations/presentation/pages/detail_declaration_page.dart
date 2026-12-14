@@ -31,6 +31,7 @@ import '../../application/declaration_controller.dart';
 import '../widgets/actions_declaration.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/aurora.dart';
+import '../../../../shared/widgets/chargeur_tontine.dart';
 
 /// Détail d'une déclaration de paiement, avec preuve. Les actions de
 /// traitement (validation ou refus) ne sont visibles que pour
@@ -313,11 +314,7 @@ class CartePreuve extends ConsumerWidget {
             color: AppColors.line.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
           ),
-          child: const SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(strokeWidth: 2.2),
-          ),
+          child: const ChargeurTontine(taille: 28),
         ),
         error: (_, _) => EmptyState(
           key: const ValueKey('erreur'),

@@ -311,6 +311,14 @@ abstract final class AppMotion {
   /// Décalage entre deux éléments d'une entrée en cascade : assez pour
   /// guider l'œil de haut en bas, trop court pour faire attendre.
   static const stagger = Duration(milliseconds: 45);
+
+  /// Un tour complet du chargeur (12 points, un tous les 100 ms) : vitesse
+  /// constante, comme une aiguille — un chargeur ne doit pas « hésiter ».
+  static const chargeur = Duration(milliseconds: 1200);
+
+  /// Mouvements réduits : le tour passe d'un point au suivant, sans
+  /// glissement ni grossissement, assez lentement pour ne pas clignoter.
+  static const chargeurReduit = Duration(milliseconds: 6000);
 }
 
 abstract final class AppTypography {

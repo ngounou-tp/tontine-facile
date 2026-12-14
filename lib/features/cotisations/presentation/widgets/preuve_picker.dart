@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../app/theme.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/feuille_adaptative.dart';
+import '../../../../shared/widgets/chargeur_tontine.dart';
 
 /// Taille maximale d'une preuve compressée, en octets (150 Ko — voir
 /// `Preuve`, stockée encodée en base64 dans Firestore).
@@ -167,11 +168,7 @@ class _PreuvePickerState extends State<PreuvePicker> {
           OutlinedButton.icon(
             onPressed: _enCours ? null : _ouvrirChoix,
             icon: _enCours
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const ChargeurTontine(taille: 20)
                 : const Icon(Icons.add_a_photo_outlined),
             label: Text(
               _enCours

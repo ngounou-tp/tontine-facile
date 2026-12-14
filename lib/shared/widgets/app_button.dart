@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import 'aurora.dart';
+import 'chargeur_tontine.dart';
 
 enum AppButtonVariant { primary, secondary, tertiary, destructive, accent }
 
@@ -98,11 +99,7 @@ class _AppButtonState extends State<AppButton> {
           ),
         ),
         if (busy)
-          SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2.2, color: _couleurContenu),
-          ),
+          ChargeurTontine.bouton(couleur: _couleurContenu),
       ],
     );
 

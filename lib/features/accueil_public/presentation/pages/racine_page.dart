@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/widgets/brand_backdrop.dart';
-import '../../../../shared/widgets/tontine_logo.dart';
+import '../../../../shared/widgets/chargeur_tontine.dart';
 import '../../../auth/application/auth_providers.dart';
 import 'landing_page.dart';
 
@@ -39,7 +39,9 @@ class _Lancement extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.inkDeep,
         body: BrandBackdrop(
-          child: Center(child: TontineLogo(size: 96, activeIndex: 0, backgroundColor: Colors.transparent)),
+          // Le logo s'anime : le tour passe de point en point le temps que la
+          // session se résolve.
+          child: Center(child: ChargeurTontine(taille: 96, couleur: AppColors.surface)),
         ),
       ),
     );

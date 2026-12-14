@@ -33,6 +33,7 @@ import '../../../membres/application/membres_providers.dart';
 import '../../../tontine/presentation/widgets/accueil_carnet.dart' show beneficiaireDuTour;
 import '../../application/caisse_providers.dart';
 import '../../../../shared/widgets/feuille_adaptative.dart';
+import '../../../../shared/widgets/chargeur_tontine.dart';
 
 /// Cagnotte de la tontine : ce qui a été cotisé dans l'application pour
 /// chaque tour, et son versement au bénéficiaire. Un membre du bureau
@@ -62,7 +63,7 @@ class CagnottePage extends ConsumerWidget {
     final enAttente = ref.watch(declarationsEnAttenteProvider);
 
     final List<Widget> tourWidgets = cagnottes.when(
-      loading: () => const [Center(child: Padding(padding: EdgeInsets.all(AppSpacing.lg), child: CircularProgressIndicator()))],
+      loading: () => const [ChargeurCentre()],
       error: (e, _) => [Text(messageErreurAuth(e), style: AppTypography.secondary.copyWith(color: AppColors.danger))],
       data: (parTour) {
         CagnotteTour de(Tour t) => parTour[t.id] ?? CagnotteTour(tourId: t.id, collecte: 0, verse: 0, enAttente: 0);
@@ -574,7 +575,7 @@ class _CarteMonNumero extends ConsumerWidget {
           Text(l10n.potMyNumberWhere, style: AppTypography.secondary),
           const SizedBox(height: AppSpacing.md),
           if (numero.isLoading && !numero.hasValue)
-            const Center(child: CircularProgressIndicator())
+            const ChargeurCentre(marge: 0)
           else
             _FormulaireNumero(
               // Une clé par numéro : le formulaire repart du numéro enregistré.

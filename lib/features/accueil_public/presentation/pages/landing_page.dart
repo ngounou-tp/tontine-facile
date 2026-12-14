@@ -16,6 +16,7 @@ import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/app_progress_bar.dart';
 import '../../../../shared/widgets/brand_backdrop.dart';
 import '../../../../shared/widgets/tontine_logo.dart';
+import '../widgets/fond_orbites.dart';
 import '../../../onboarding/presentation/pages/onboarding_page.dart'
     show IllustrationCercle, IllustrationCollecte, IllustrationDeclaration;
 
@@ -87,12 +88,20 @@ class _LandingPageState extends ConsumerState<LandingPage> {
         backgroundColor: AppColors.canvas,
         body: Stack(
           children: [
+            const Positioned.fill(child: FondOrbites.clair()),
             SelectionArea(
               child: CustomScrollView(
                 controller: _defilement,
                 slivers: [
-                  SliverToBoxAdapter(child: _Scene(disposition: disposition)),
-                  SliverToBoxAdapter(child: _BandeConfiance(disposition: disposition)),
+                  // Scène et bande de confiance dans le même bloc : la bande, peinte
+                  // après, passe par-dessus le bord de la scène (d'un bloc à
+                  // l'autre, le défilement peint le premier au-dessus).
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [_Scene(disposition: disposition), _BandeConfiance(disposition: disposition)],
+                    ),
+                  ),
                   SliverToBoxAdapter(
                     child: _SectionTontines(key: _ancreTontines, disposition: disposition),
                   ),
@@ -165,9 +174,9 @@ double _respiration(Disposition d) => switch (d) {
 
 /// Taille du grand titre selon la largeur.
 double _tailleAffiche(Disposition d) => switch (d) {
-      Disposition.compacte => 38,
-      Disposition.moyenne => 50,
-      _ => 64,
+      Disposition.compacte => 32,
+      Disposition.moyenne => 40,
+      _ => 52,
     };
 
 TextStyle _titreSection(Disposition d) => AppTypography.pageTitle.copyWith(
@@ -230,8 +239,10 @@ class _IleNavigation extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    Flexible(child: _Marque(encre: encre)),
-                    const Spacer(),
+                    // Toute la place libre va à la marque : elle ne se coupe que
+                    // si le menu ne laisse vraiment rien (un Spacer à côté lui en
+                    // prenait la moitié, « Djangu… » sur téléphone).
+                    Expanded(child: Align(alignment: Alignment.centerLeft, child: _Marque(encre: encre))),
                     if (ancres) ...[
                       _LienMenu(libelle: l10n.landingNavTontines, encre: encre, onTap: onTontines),
                       _LienMenu(libelle: l10n.landingNavShops, encre: encre, onTap: onBoutiques),
@@ -473,17 +484,22 @@ class _Scene extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         _Revele(
           retard: 1,
-          child: Semantics(
-            header: true,
-            child: Text(
-              l10n.landingHeroTitle,
-              textAlign: large ? TextAlign.start : TextAlign.center,
-              style: AppTypography.pageTitle.copyWith(
-                color: AppColors.surface,
-                fontSize: _tailleAffiche(disposition),
-                height: 1.04,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -_tailleAffiche(disposition) * 0.035,
+          // Une mesure de titre, pas toute la colonne : des lignes de longueur
+          // égale, sans mot orphelin.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Semantics(
+              header: true,
+              child: Text(
+                l10n.landingHeroTitle,
+                textAlign: large ? TextAlign.start : TextAlign.center,
+                style: AppTypography.pageTitle.copyWith(
+                  color: AppColors.surface,
+                  fontSize: _tailleAffiche(disposition),
+                  height: 1.1,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -_tailleAffiche(disposition) * 0.03,
+                ),
               ),
             ),
           ),
@@ -549,28 +565,18 @@ class _Scene extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(cadre, cadre, cadre, 0),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: large ? (hauteurEcran - 2 * cadre).clamp(640.0, 980.0) : 0),
-        child: BrandBackdrop(
+        // Les orbites partent du cercle de la marque, derrière les cartes
+        // (grand écran) ou en haut à droite (téléphone, sous le menu).
+        child: FondOrbites.sombre(
           borderRadius: rayon,
+          centre: large ? const Alignment(0.55, -0.05) : const Alignment(0.95, -0.72),
           child: Stack(
             children: [
-              // Le cercle de la marque en filigrane, à cheval sur le bord.
-              Positioned(
-                right: large ? -140 : -110,
-                top: large ? 80 : 40,
-                child: ExcludeSemantics(
-                  child: TontineLogo(
-                    size: large ? 520 : 300,
-                    activeIndex: 2,
-                    backgroundColor: Colors.transparent,
-                    pointColor: Colors.white.withValues(alpha: 0.06),
-                    highlightColor: AppColors.accent.withValues(alpha: 0.5),
-                  ),
-                ),
-              ),
               _Cadre(
                 disposition: disposition,
                 haut: compacte ? 112 : 148,
-                bas: compacte ? AppSpacing.xxl : AppSpacing.xxl + AppSpacing.lg,
+                // De la place pour la bande de confiance qui chevauche le bas.
+                bas: (compacte ? AppSpacing.xxl : AppSpacing.xxl + AppSpacing.lg) + _chevauchement,
                 child: large
                     ? Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -602,8 +608,14 @@ class _Scene extends StatelessWidget {
   }
 }
 
+/// La bande de confiance chevauche le bas de la scène de tant de pixels :
+/// une carte posée à cheval sur la nuit et le papier, qui donne sa
+/// profondeur à la page.
+const _chevauchement = AppSpacing.xl + AppSpacing.md;
+
 /// Trois garanties, juste sous la scène : ce qu'un trésorier veut savoir
-/// avant tout le reste.
+/// avant tout le reste. Une carte blanche qui flotte au bord de la scène ;
+/// trois colonnes séparées d'un filet sur grand écran, empilées au téléphone.
 class _BandeConfiance extends StatelessWidget {
   const _BandeConfiance({required this.disposition});
 
@@ -617,25 +629,65 @@ class _BandeConfiance extends StatelessWidget {
       (Icons.lock_clock_outlined, l10n.landingTrustEscrow),
       (Icons.receipt_long_outlined, l10n.landingTrustReceipt),
     ];
-    return _Cadre(
-      disposition: disposition,
-      haut: AppSpacing.xl,
-      child: _Revele(
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          spacing: AppSpacing.xl,
-          runSpacing: AppSpacing.sm,
+    Widget element((IconData, String) e) => Row(
           children: [
-            for (final (icone, texte) in elements)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icone, size: 20, color: AppColors.indigo),
-                  const SizedBox(width: AppSpacing.xs),
-                  Flexible(child: Text(texte, style: AppTypography.label.copyWith(color: AppColors.slate))),
-                ],
-              ),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: AppColors.indigoSoft, borderRadius: BorderRadius.circular(AppSpacing.sm)),
+              child: Icon(e.$1, size: 20, color: AppColors.indigo),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(e.$2, style: AppTypography.label.copyWith(color: AppColors.ink, fontWeight: FontWeight.w600, height: 1.35)),
+            ),
           ],
+        );
+    final ligne = disposition.aPlusieursColonnes;
+    final contenu = ligne
+        ? IntrinsicHeight(
+            child: Row(
+              children: [
+                for (var i = 0; i < elements.length; i++) ...[
+                  if (i > 0)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                      child: VerticalDivider(width: 1, color: AppColors.line),
+                    ),
+                  Expanded(child: element(elements[i])),
+                ],
+              ],
+            ),
+          )
+        : Column(
+            children: [
+              for (var i = 0; i < elements.length; i++) ...[
+                if (i > 0) const Divider(height: AppSpacing.lg, color: AppColors.line),
+                element(elements[i]),
+              ],
+            ],
+          );
+    return Transform.translate(
+      offset: const Offset(0, -_chevauchement),
+      child: _Cadre(
+        disposition: disposition,
+        child: _Revele(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: disposition.estCompacte ? 0 : AppSpacing.xl),
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: disposition.estCompacte ? AppSpacing.md : AppSpacing.lg,
+                vertical: AppSpacing.md + AppSpacing.xxs,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppSpacing.cardRadius + AppSpacing.xxs),
+                border: Border.all(color: AppColors.line.withValues(alpha: 0.7)),
+                boxShadow: AppShadows.hover,
+              ),
+              child: contenu,
+            ),
+          ),
         ),
       ),
     );
@@ -788,7 +840,7 @@ class _DoubleBord extends StatelessWidget {
         height: hauteur,
         width: double.infinity,
         child: sombre
-            ? BrandBackdrop(borderRadius: interieur, child: child)
+            ? FondOrbites.sombre(borderRadius: interieur, centre: Alignment.center, child: child)
             : DecoratedBox(
                 decoration: BoxDecoration(color: AppColors.surface, borderRadius: interieur),
                 child: child,
@@ -1216,7 +1268,9 @@ class _BandeauFinal extends StatelessWidget {
       disposition: disposition,
       haut: _respiration(disposition),
       child: _Revele(
-        child: BrandBackdrop(
+        // Les orbites partent du logo, en haut du bandeau.
+        child: FondOrbites.sombre(
+          centre: const Alignment(0, -0.62),
           borderRadius: BorderRadius.circular(AppSpacing.sheetRadius + AppSpacing.xs),
           child: Padding(
             padding: EdgeInsets.symmetric(

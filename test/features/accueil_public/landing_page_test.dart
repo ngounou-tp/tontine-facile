@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tontinefacile/shared/widgets/chargeur_tontine.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tontinefacile/app/theme.dart';
 import 'package:tontinefacile/domain/entities/session.dart';
@@ -25,7 +26,9 @@ void main() {
     await police.load();
   });
 
-  Future<GoRouter> afficher(WidgetTester tester, Size taille, {Widget page = const LandingPage()}) async {
+  /// [attendre] faux : l'écran tourne sans fin (le chargeur du lancement),
+  /// on avance de quelques images au lieu d'attendre qu'il s'arrête.
+  Future<GoRouter> afficher(WidgetTester tester, Size taille, {Widget page = const LandingPage(), bool attendre = true}) async {
     tester.view.physicalSize = taille;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -46,7 +49,11 @@ void main() {
         child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
     );
-    await tester.pumpAndSettle();
+    if (attendre) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
     return router;
   }
 
@@ -109,7 +116,9 @@ void main() {
     await afficher(tester, const Size(1280, 800), page: const RacinePage(web: true));
     expect(find.byType(LandingPage), findsOneWidget);
 
-    await afficher(tester, const Size(390, 844), page: const RacinePage(web: false));
+    await afficher(tester, const Size(390, 844), page: const RacinePage(web: false), attendre: false);
     expect(find.byType(LandingPage), findsNothing);
+    // L'écran de lancement : le logo qui tourne, le chargeur de la marque.
+    expect(find.byType(ChargeurTontine), findsOneWidget);
   });
 }

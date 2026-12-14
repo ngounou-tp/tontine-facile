@@ -18,6 +18,7 @@ import '../../../../shared/widgets/app_progress_bar.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
 import '../../../boutique/presentation/widgets/categorie_grid.dart' show CategorieBoutiqueIcone;
 import '../../application/marche_providers.dart';
+import '../../../../shared/widgets/chargeur_tontine.dart';
 
 /// Visuel d'un produit ou d'une boutique sans photo : une tuile teintée
 /// propre à son nom (toujours la même) et l'icône de sa catégorie.
@@ -681,7 +682,7 @@ Future<void> montrerPreuve(BuildContext context, String chemin) {
               );
             }
             if (!instantane.hasData) {
-              return const SizedBox(height: 240, child: Center(child: CircularProgressIndicator()));
+              return const SizedBox(height: 240, child: ChargeurCentre());
             }
             return InteractiveViewer(child: Image.memory(instantane.data!, fit: BoxFit.contain));
           },
