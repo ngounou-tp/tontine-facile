@@ -2302,7 +2302,6 @@
   "shopStatementPickMonth": "Quel mois ?",
   "shopStatementHelp": "Paiements encaissés ce mois-là, par mode, avec une empreinte SHA-256.",
   "navSectionGroup": "Ce groupe",
-  "navSectionGeneral": "Partout",
   "navSwitchGroup": "Changer de groupe",
   "navNoGroup": "Client du marché",
   "navAccount": "Mon compte",
@@ -3215,5 +3214,8 @@
   },
   "declareNameRow": "Nom déclaré",
   "declareSendShort": "Envoyer",
-  "declareValidationNote": "Un membre du bureau validera votre déclaration. Vous serez prévenu dès qu'elle est ajoutée à la cagnotte."
+  "declareValidationNote": "Un membre du bureau validera votre déclaration. Vous serez prévenu dès qu'elle est ajoutée à la cagnotte.",
+  "welcomeReady": "Votre compte est prêt",
+  "welcomeStart": "Commencer",
+  "welcomeBuyPrompt": "Vous venez pour acheter ?"
 }

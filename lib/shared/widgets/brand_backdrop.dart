@@ -2,24 +2,67 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/constants/app_constants.dart';
+import '../layout/disposition.dart';
 import 'aurora.dart';
+import 'fond_orbites.dart';
 import 'tontine_logo.dart';
 
-/// Fond des écrans de marque (découverte, connexion, inscription…) : dégradé
-/// nuit → indigo, deux lueurs douces (safran en haut, indigo en bas), une
-/// trame de points qui s'efface vers le bas et un grain très fin. Le grain
-/// casse l'aspect « aplat numérique » sans se voir à première vue.
+/// Ton du fond de marque sous ce sous-arbre : nuit ou porcelaine. Les
+/// éléments posés dessus (marque, verre, boutons, pastilles) prennent
+/// l'encre qui s'y lit.
+class TonDeMarque extends InheritedWidget {
+  const TonDeMarque({required this.clair, required super.child, super.key});
+
+  final bool clair;
+
+  static bool clairDe(BuildContext context) => context.dependOnInheritedWidgetOfExactType<TonDeMarque>()?.clair ?? false;
+
+  @override
+  bool updateShouldNotify(TonDeMarque ancien) => ancien.clair != clair;
+}
+
+/// Encres sur le fond de marque, selon son ton.
+extension EncresDeMarque on BuildContext {
+  bool get marqueClaire => TonDeMarque.clairDe(this);
+
+  /// Titres, icônes : blanc sur la nuit, encre sur la porcelaine.
+  Color get encreMarque => marqueClaire ? AppColors.ink : AppColors.surface;
+
+  /// Phrases d'accompagnement.
+  Color get encreMarqueDouce => marqueClaire ? AppColors.slate : AppColors.onInkMuted;
+}
+
+/// Fond des écrans de marque (découverte, connexion, inscription…).
 ///
-/// Tout est dessiné une fois puis mis en cache ([RepaintBoundary]) : rien
-/// ne bouge, rien ne se repeint au défilement.
+/// * Téléphone et tablette : **porcelaine** — le papier ivoire de la page
+///   d'accueil, deux lueurs très douces (safran, indigo) et les orbites de
+///   la marque à peine tracées. Clair, calme, sans le poids d'un plein écran
+///   bleu nuit sur un petit écran.
+/// * Ordinateur (écran partagé) : la nuit — dégradé, lueurs, trame de
+///   points —, panneau de récit à côté du formulaire blanc.
+///
+/// [clair] force un ton ; par défaut, il suit la largeur. Le ton est
+/// transmis aux éléments posés dessus ([TonDeMarque]).
 class BrandBackdrop extends StatelessWidget {
-  const BrandBackdrop({this.child, this.borderRadius, super.key});
+  const BrandBackdrop({this.child, this.borderRadius, this.clair, super.key});
 
   final Widget? child;
   final BorderRadius? borderRadius;
+  final bool? clair;
+
+  /// Le ton que prend le fond de marque à cette largeur.
+  static bool estClair(BuildContext context) => !context.disposition.aPlusieursColonnes;
 
   @override
   Widget build(BuildContext context) {
+    final porcelaine = clair ?? estClair(context);
+    if (porcelaine) {
+      return TonDeMarque(clair: true, child: FondOrbites.clair(child: child));
+    }
+    return TonDeMarque(clair: false, child: _nuit());
+  }
+
+  Widget _nuit() {
     // Nuit animée (mêmes nappes et même horloge que les en-têtes), puis une
     // trame de points fixe sur sa propre couche.
     Widget fond = const AuroraFond(
@@ -73,11 +116,13 @@ class GlassSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final clair = context.marqueClaire;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
+        color: clair ? AppColors.surface.withValues(alpha: 0.88) : Colors.white.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        border: Border.all(color: clair ? AppColors.line : Colors.white.withValues(alpha: 0.14)),
+        boxShadow: clair ? AppShadows.soft : null,
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -96,7 +141,11 @@ class MarqueSurFondSombre extends StatelessWidget {
         GlassSurface(
           padding: EdgeInsets.zero,
           radius: AppSpacing.controlRadius,
-          child: const TontineLogo(size: 40, backgroundColor: Colors.transparent),
+          child: TontineLogo(
+            size: 40,
+            backgroundColor: Colors.transparent,
+            pointColor: context.marqueClaire ? AppColors.ink : AppColors.surface,
+          ),
         ),
         const SizedBox(width: AppSpacing.sm),
         Flexible(
@@ -104,7 +153,7 @@ class MarqueSurFondSombre extends StatelessWidget {
             AppConstants.appName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodyStrong.copyWith(color: AppColors.surface, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.2),
+            style: AppTypography.bodyStrong.copyWith(color: context.encreMarque, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.2),
           ),
         ),
       ],
@@ -131,7 +180,7 @@ class BadgeIcone extends StatelessWidget {
           GlassSurface(
             padding: EdgeInsets.zero,
             radius: 20,
-            child: SizedBox.expand(child: Icon(icone, color: AppColors.surface, size: 30)),
+            child: SizedBox.expand(child: Icon(icone, color: context.marqueClaire ? AppColors.indigo : AppColors.surface, size: 30)),
           ),
           if (pointSafran)
             Positioned(
@@ -143,7 +192,7 @@ class BadgeIcone extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: AppGradients.accent,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.ink, width: 3),
+                  border: Border.all(color: context.marqueClaire ? AppColors.canvas : AppColors.ink, width: 3),
                 ),
               ),
             ),
@@ -168,9 +217,9 @@ class BoutonVerre extends StatelessWidget {
       tooltip: tooltip,
       icon: Icon(icone, size: 22),
       style: IconButton.styleFrom(
-        foregroundColor: AppColors.surface,
-        backgroundColor: Colors.white.withValues(alpha: 0.10),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+        foregroundColor: context.encreMarque,
+        backgroundColor: context.marqueClaire ? AppColors.surface : Colors.white.withValues(alpha: 0.10),
+        side: BorderSide(color: context.marqueClaire ? AppColors.line : Colors.white.withValues(alpha: 0.14)),
         fixedSize: const Size(44, 44),
       ),
     );

@@ -6406,12 +6406,6 @@ abstract class AppLocalizations {
   /// **'Ce groupe'**
   String get navSectionGroup;
 
-  /// No description provided for @navSectionGeneral.
-  ///
-  /// In fr, this message translates to:
-  /// **'Partout'**
-  String get navSectionGeneral;
-
   /// No description provided for @navSwitchGroup.
   ///
   /// In fr, this message translates to:
@@ -8433,6 +8427,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un membre du bureau validera votre déclaration. Vous serez prévenu dès qu\'elle est ajoutée à la cagnotte.'**
   String get declareValidationNote;
+
+  /// No description provided for @welcomeReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte est prêt'**
+  String get welcomeReady;
+
+  /// No description provided for @welcomeStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer'**
+  String get welcomeStart;
+
+  /// No description provided for @welcomeBuyPrompt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous venez pour acheter ?'**
+  String get welcomeBuyPrompt;
 }
 
 class _AppLocalizationsDelegate

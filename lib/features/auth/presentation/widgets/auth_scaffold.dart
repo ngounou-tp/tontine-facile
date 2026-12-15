@@ -74,10 +74,11 @@ class AuthScaffold extends StatelessWidget {
       return _EcranPartage(titre: titre, sousTitre: sousTitre, pied: pied, onRetour: onRetour, badge: badge, child: child);
     }
     final clavier = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // Téléphone : la porcelaine de la marque, icônes système foncées.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: AppColors.inkDeep,
+        backgroundColor: AppColors.canvas,
         body: BrandBackdrop(
           child: LayoutBuilder(
             builder: (context, contraintes) {
@@ -305,9 +306,12 @@ class _Feuille extends StatelessWidget {
   Widget build(BuildContext context) {
     final basSysteme = clavier ? 0.0 : MediaQuery.paddingOf(context).bottom;
     return DecoratedBox(
+      // Feuille blanche sur le papier : une ombre douce vers le haut la
+      // détache, comme une page posée sur le carnet.
       decoration: const BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.sheetRadius)),
+        boxShadow: [BoxShadow(color: Color(0x14101B45), blurRadius: 28, offset: Offset(0, -6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -362,7 +366,8 @@ class _EnTete extends StatelessWidget {
         ? null
         : BoutonVerre(icone: Icons.arrow_back_rounded, tooltip: context.l10n.commonBack, onPressed: onRetour!);
     final marque = badge ?? const MarqueSurFondSombre();
-    final titreBlanc = AppTypography.pageTitle.copyWith(color: AppColors.surface);
+    final titreBlanc = AppTypography.pageTitle.copyWith(color: context.encreMarque);
+    final phrase = AppTypography.onBrand.copyWith(color: context.encreMarqueDouce);
 
     final Widget contenu = switch (densite) {
       // Clavier ouvert : une ligne, le titre suffit à savoir où l'on est.
@@ -378,7 +383,7 @@ class _EnTete extends StatelessWidget {
                     titre,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.sectionTitle.copyWith(color: AppColors.surface),
+                    style: AppTypography.sectionTitle.copyWith(color: context.encreMarque),
                   ),
                 ),
               ),
@@ -408,7 +413,7 @@ class _EnTete extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xxs),
                 FadeSlideIn(
                   index: 2,
-                  child: Text(sousTitre!, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.onBrand.copyWith(fontSize: 15, height: 22 / 15)),
+                  child: Text(sousTitre!, maxLines: 2, overflow: TextOverflow.ellipsis, style: phrase.copyWith(fontSize: 15, height: 22 / 15)),
                 ),
               ],
             ],
@@ -426,7 +431,7 @@ class _EnTete extends StatelessWidget {
               FadeSlideIn(index: 1, child: Semantics(header: true, child: Text(titre, style: titreBlanc))),
               if (sousTitre != null) ...[
                 const SizedBox(height: AppSpacing.xs),
-                FadeSlideIn(index: 2, child: Text(sousTitre!, style: AppTypography.onBrand)),
+                FadeSlideIn(index: 2, child: Text(sousTitre!, style: phrase)),
               ],
             ],
           ),
@@ -452,7 +457,7 @@ class _EnTete extends StatelessWidget {
                   size: densite == _Densite.compacte ? 200 : 240,
                   activeIndex: 2,
                   backgroundColor: Colors.transparent,
-                  pointColor: Colors.white.withValues(alpha: 0.10),
+                  pointColor: context.marqueClaire ? AppColors.ink.withValues(alpha: 0.045) : Colors.white.withValues(alpha: 0.10),
                   highlightColor: AppColors.accent.withValues(alpha: 0.85),
                 ),
               ),

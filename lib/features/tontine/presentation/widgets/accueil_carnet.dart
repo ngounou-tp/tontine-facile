@@ -321,7 +321,11 @@ class AccesRapides extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.lg),
-      child: Row(
+      // Tuiles de 72 px quand il y a la place, plus petites sinon : cinq
+      // raccourcis tiennent sur un petit téléphone sans déborder.
+      child: LayoutBuilder(builder: (context, contraintes) {
+      final cote = (contraintes.maxWidth / acces.length - AppSpacing.xs).clamp(48.0, 72.0);
+      return Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           for (final a in acces)
@@ -341,21 +345,21 @@ class AccesRapides extends StatelessWidget {
                     child: Column(
                       children: [
                         Container(
-                          width: 72,
-                          height: 72,
+                          width: cote,
+                          height: cote,
                           decoration: BoxDecoration(
                             color: a.principal ? AppColors.accent : AppColors.surface,
                             borderRadius: BorderRadius.circular(AppSpacing.lg),
                             boxShadow: const [BoxShadow(color: Color(0x14101B45), blurRadius: 10, offset: Offset(0, 4))],
                           ),
-                          child: Icon(a.icone, color: a.principal ? AppColors.ink : AppColors.indigo, size: 30),
+                          child: Icon(a.icone, color: a.principal ? AppColors.ink : AppColors.indigo, size: cote * 0.42),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           a.libelle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.body.copyWith(fontWeight: FontWeight.w500),
+                          style: AppTypography.body.copyWith(fontWeight: FontWeight.w500, fontSize: cote < 64 ? 13 : null),
                         ),
                       ],
                     ),
@@ -364,7 +368,8 @@ class AccesRapides extends StatelessWidget {
               ),
             ),
         ],
-      ),
+      );
+      }),
     );
   }
 }

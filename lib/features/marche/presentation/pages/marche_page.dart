@@ -166,24 +166,23 @@ class _MarchePageState extends ConsumerState<MarchePage> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 240,
-                  child: _FiltresLateraux(
-                    catalogue: catalogue,
-                    categories: categories,
-                    categorie: _categorie,
-                    onCategorie: (c) => setState(() => _categorie = c),
-                    prixPlafond: prixPlafond,
-                    prixMax: _prixMax,
-                    onPrixMax: (p) => setState(() => _prixMax = p),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.lg),
-                Expanded(
-                  child: Column(
+            // Grand écran : filtres à gauche. Écran moyen (fenêtre réduite,
+            // portable avec barre latérale) : les filtres passent en une ligne
+            // au-dessus, le tableau prend toute la largeur.
+            LayoutBuilder(
+              builder: (context, contraintes) {
+                final etroit = contraintes.maxWidth < 960;
+                Widget filtres({required bool enLigne}) => _FiltresLateraux(
+                      catalogue: catalogue,
+                      categories: categories,
+                      categorie: _categorie,
+                      onCategorie: (c) => setState(() => _categorie = c),
+                      prixPlafond: prixPlafond,
+                      prixMax: _prixMax,
+                      onPrixMax: (p) => setState(() => _prixMax = p),
+                      enLigne: enLigne,
+                    );
+                final resultats = Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Wrap(
@@ -214,9 +213,22 @@ class _MarchePageState extends ConsumerState<MarchePage> {
                                 children: [for (final b in boutiquesVisibles) _CarteBoutique(boutique: b)],
                               ),
                     ],
-                  ),
-                ),
-              ],
+                  );
+                if (etroit) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [filtres(enLigne: true), const SizedBox(height: AppSpacing.lg), resultats],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(width: 240, child: filtres(enLigne: false)),
+                    const SizedBox(width: AppSpacing.lg),
+                    Expanded(child: resultats),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -495,7 +507,11 @@ class _FiltresLateraux extends StatelessWidget {
     required this.prixPlafond,
     required this.prixMax,
     required this.onPrixMax,
+    this.enLigne = false,
   });
+
+  /// Écran moyen : catégories en puces sur une ligne, prix à côté.
+  final bool enLigne;
 
   final List<ArticleMarche> catalogue;
   final List<CategorieBoutique> categories;
@@ -527,6 +543,63 @@ class _FiltresLateraux extends StatelessWidget {
           ),
         );
     final valeur = (prixMax ?? prixPlafond).toDouble();
+    if (enLigne) {
+      Widget puce(String libelle, int nombre, bool actif, VoidCallback onTap) => ChoiceChip(
+            label: Text('$libelle  $nombre'),
+            selected: actif,
+            showCheckmark: false,
+            onSelected: (_) => onTap(),
+          );
+      return Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Wrap(
+          spacing: AppSpacing.lg,
+          runSpacing: AppSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                puce(l10n.marketAllCategories, catalogue.length, categorie == null, () => onCategorie(null)),
+                for (final c in categories)
+                  puce(c.label(l10n), catalogue.where((a) => a.boutique.categorie == c).length, categorie == c,
+                      () => onCategorie(categorie == c ? null : c)),
+              ],
+            ),
+            if (prixPlafond > 0)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l10n.marketMaxPrice.toUpperCase(), style: titre),
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(
+                      child: Slider(
+                        value: valeur,
+                        min: 0,
+                        max: prixPlafond.toDouble(),
+                        divisions: 20,
+                        activeColor: AppColors.ink,
+                        inactiveColor: AppColors.sand,
+                        label: formatAmount(valeur.round()),
+                        onChanged: (v) => onPrixMax(v >= prixPlafond ? null : v.round()),
+                      ),
+                    ),
+                    Text(formatNumber(valeur.round()), style: AppTypography.amountInline.copyWith(fontWeight: FontWeight.w800)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -569,6 +642,9 @@ class _TableauArticles extends StatelessWidget {
     Widget col(String t, int flex, {TextAlign align = TextAlign.start}) =>
         Expanded(flex: flex, child: Text(t.toUpperCase(), textAlign: align, maxLines: 1, overflow: TextOverflow.ellipsis, style: entete));
     const separateur = Divider(height: 1, color: AppColors.line);
+    return LayoutBuilder(builder: (context, contraintes) {
+    // Étroit : la boutique passe sous le nom du produit, sa colonne disparaît.
+    final etroit = contraintes.maxWidth < 680;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -586,7 +662,7 @@ class _TableauArticles extends StatelessWidget {
               child: Row(
                 children: [
                   col(l10n.marketColProduct, 4),
-                  col(l10n.marketColShop, 3),
+                  if (!etroit) col(l10n.marketColShop, 3),
                   col(l10n.marketColCash, 2, align: TextAlign.end),
                   col(l10n.marketColCredit, 3, align: TextAlign.end),
                   const SizedBox(width: 88),
@@ -607,14 +683,24 @@ class _TableauArticles extends StatelessWidget {
                           children: [
                             VisuelProduit(graine: a.produit.nom, categorie: a.boutique.categorie, taille: 44, rayon: AppSpacing.xs),
                             const SizedBox(width: AppSpacing.sm),
-                            Flexible(child: Text(a.produit.nom, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong)),
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(a.produit.nom, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong),
+                                  if (etroit)
+                                    Text('${a.boutique.nom} · ${a.boutique.ville}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.secondary),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                      Expanded(
-                        flex: 3,
-                        child: Text('${a.boutique.nom} · ${a.boutique.ville}', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.secondary),
-                      ),
+                      if (!etroit)
+                        Expanded(
+                          flex: 3,
+                          child: Text('${a.boutique.nom} · ${a.boutique.ville}', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.secondary),
+                        ),
                       Expanded(
                         flex: 2,
                         child: Text(formatNumber(a.produit.prix), textAlign: TextAlign.end, style: AppTypography.amountInline.copyWith(fontWeight: FontWeight.w800)),
@@ -657,6 +743,7 @@ class _TableauArticles extends StatelessWidget {
         ),
       ),
     );
+    });
   }
 }
 

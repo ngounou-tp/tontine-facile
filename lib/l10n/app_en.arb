@@ -1074,7 +1074,6 @@
   "shopStatementPickMonth": "Which month?",
   "shopStatementHelp": "Payments collected that month, by method, with a SHA-256 fingerprint.",
   "navSectionGroup": "This group",
-  "navSectionGeneral": "Everywhere",
   "navSwitchGroup": "Switch group",
   "navNoGroup": "Marketplace customer",
   "navAccount": "My account",
@@ -1411,5 +1410,8 @@
   "declareTurnValue": "{numero} · {beneficiaire}",
   "declareNameRow": "Declared name",
   "declareSendShort": "Send",
-  "declareValidationNote": "A committee member will validate your declaration. You'll be told as soon as it's added to the pot."
+  "declareValidationNote": "A committee member will validate your declaration. You'll be told as soon as it's added to the pot.",
+  "welcomeReady": "Your account is ready",
+  "welcomeStart": "Get started",
+  "welcomeBuyPrompt": "Here to buy?"
 }

@@ -34,14 +34,18 @@ class _Lancement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+    // Téléphone : la porcelaine, le cercle à l'encre ; ordinateur : la nuit.
+    final clair = BrandBackdrop.estClair(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: clair ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.inkDeep,
+        backgroundColor: clair ? AppColors.canvas : AppColors.inkDeep,
         body: BrandBackdrop(
           // Le logo s'anime : le tour passe de point en point le temps que la
           // session se résolve.
-          child: Center(child: ChargeurTontine(taille: 96, couleur: AppColors.surface)),
+          child: Center(
+            child: ChargeurTontine(taille: 96, couleur: clair ? AppColors.ink.withValues(alpha: 0.85) : AppColors.surface),
+          ),
         ),
       ),
     );

@@ -94,10 +94,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final clair = BrandBackdrop.estClair(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: clair ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.inkDeep,
+        backgroundColor: clair ? AppColors.canvas : AppColors.inkDeep,
         body: BrandBackdrop(
           child: Column(
             children: [
@@ -120,7 +121,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                           ignoring: _derniere,
                           child: TextButton(
                             onPressed: () => _terminer(AppRouter.connexionPath),
-                            style: TextButton.styleFrom(foregroundColor: AppColors.surface),
+                            style: TextButton.styleFrom(foregroundColor: clair ? AppColors.ink : AppColors.surface),
                             child: Text(l10n.onboardingSkip),
                           ),
                         ),
@@ -176,6 +177,7 @@ class _Feuille extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.sheetRadius)),
+        boxShadow: [BoxShadow(color: Color(0x14101B45), blurRadius: 28, offset: Offset(0, -6))],
       ),
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -402,6 +404,8 @@ class IllustrationCercle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduireAnimations = MediaQuery.disableAnimationsOf(context);
+    // Sur la porcelaine (téléphone), le cercle s'encre ; sur la nuit, blanc.
+    final clair = context.marqueClaire;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -418,8 +422,8 @@ class IllustrationCercle extends StatelessWidget {
                 height: 236,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.04),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                  color: clair ? AppColors.surface.withValues(alpha: 0.7) : Colors.white.withValues(alpha: 0.04),
+                  border: Border.all(color: clair ? AppColors.line : Colors.white.withValues(alpha: 0.10)),
                 ),
               ),
               TweenAnimationBuilder<double>(
@@ -430,6 +434,7 @@ class IllustrationCercle extends StatelessWidget {
                   size: 220,
                   activeIndex: valeur.round(),
                   backgroundColor: Colors.transparent,
+                  pointColor: clair ? AppColors.ink : AppColors.surface,
                 ),
               ),
               Positioned(
@@ -442,7 +447,8 @@ class IllustrationCercle extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: AppGradients.accent,
                       borderRadius: BorderRadius.circular(999),
-                      boxShadow: AppShadows.floating,
+                      // Sur la porcelaine, l'ombre de la nuit ferait une tache.
+                      boxShadow: clair ? AppShadows.soft : AppShadows.floating,
                     ),
                     child: Text(
                       '+ ${formatAmount(250000)}',
@@ -460,7 +466,7 @@ class IllustrationCercle extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
           child: Text(
             context.l10n.onboardingCircleCaption,
-            style: AppTypography.secondary.copyWith(color: AppColors.surface),
+            style: AppTypography.secondary.copyWith(color: context.encreMarque),
           ),
         ),
       ],

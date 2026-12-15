@@ -128,6 +128,17 @@ void main() {
       expect(find.text('Téléviseur 43 pouces'), findsWidgets);
     });
 
+    testWidgets('écran moyen (1 100 px) : filtres en ligne au-dessus, tableau sur toute la largeur', (tester) async {
+      await pump(tester, AppRouter.marchePath, taille: const Size(1100, 900));
+
+      expect(tester.takeException(), isNull);
+      // Plus de colonne de filtres : les catégories passent en puces.
+      expect(find.text('CATÉGORIES'), findsNothing);
+      expect(find.byType(ChoiceChip), findsWidgets);
+      expect(find.text('Téléviseur 43 pouces'), findsOneWidget);
+      expect(find.text('6 × ${formatNumber(40000)}'), findsOneWidget);
+    });
+
     testWidgets('du marché à la demande : le plan est clair avant d’envoyer', (tester) async {
       await pump(tester, AppRouter.marchePath);
 

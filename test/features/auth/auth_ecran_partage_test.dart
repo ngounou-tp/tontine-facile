@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:tontinefacile/app/theme.dart';
 import 'package:tontinefacile/data/services/inscription_service.dart';
 import 'package:tontinefacile/features/auth/application/auth_providers.dart';
-import 'package:tontinefacile/features/auth/presentation/pages/choix_parcours_page.dart';
 import 'package:tontinefacile/features/auth/presentation/pages/connexion_page.dart';
 import 'package:tontinefacile/features/auth/presentation/pages/inscription_page.dart';
 import 'package:tontinefacile/features/auth/presentation/pages/nouveau_mot_de_passe_page.dart';
@@ -42,7 +41,6 @@ void main() {
     'e-mail à confirmer': () => const VerifyEmailPage(email: 'aicha.ndiaye@example.com'),
     'nouveau mot de passe': () => const NouveauMotDePassePage(),
     'rejoindre avec un code': () => const RejoindreTontinePage(),
-    'bienvenue': () => const ChoixParcoursPage(),
   };
 
   Future<void> afficher(WidgetTester tester, Widget page, Size taille) async {

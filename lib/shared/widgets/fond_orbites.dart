@@ -3,7 +3,7 @@ import 'dart:ui' show PointMode;
 
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme.dart';
+import '../../app/theme.dart';
 
 /// Fond de la page d'accueil publique : « orbites ».
 ///
@@ -25,9 +25,11 @@ class FondOrbites extends StatelessWidget {
   const FondOrbites.clair({this.child, super.key})
       : sombre = false,
         centre = Alignment.bottomLeft,
-        borderRadius = null;
+        borderRadius = null,
+        avecTours = true;
 
-  const FondOrbites.sombre({this.child, this.centre = const Alignment(0.62, -0.1), this.borderRadius, super.key}) : sombre = true;
+  const FondOrbites.sombre({this.child, this.centre = const Alignment(0.62, -0.1), this.borderRadius, this.avecTours = true, super.key})
+      : sombre = true;
 
   final Widget? child;
   final bool sombre;
@@ -36,10 +38,14 @@ class FondOrbites extends StatelessWidget {
   final Alignment centre;
   final BorderRadius? borderRadius;
 
+  /// Points safran des orbites. Faux derrière un écran où le texte occupe
+  /// toute la largeur : un point posé sur un mot ressemble à une tache.
+  final bool avecTours;
+
   @override
   Widget build(BuildContext context) {
     Widget fond = RepaintBoundary(
-      child: CustomPaint(painter: _PeintreOrbites(sombre: sombre, centre: centre)),
+      child: CustomPaint(painter: _PeintreOrbites(sombre: sombre, centre: centre, avecTours: avecTours)),
     );
     if (borderRadius != null) fond = ClipRRect(borderRadius: borderRadius!, child: fond);
     return Stack(
@@ -53,10 +59,11 @@ class FondOrbites extends StatelessWidget {
 }
 
 class _PeintreOrbites extends CustomPainter {
-  const _PeintreOrbites({required this.sombre, required this.centre});
+  const _PeintreOrbites({required this.sombre, required this.centre, required this.avecTours});
 
   final bool sombre;
   final Alignment centre;
+  final bool avecTours;
 
   /// Écart entre deux orbites, et entre deux points d'une orbite.
   static const _ecart = 46.0;
@@ -194,7 +201,7 @@ class _PeintreOrbites extends CustomPainter {
 
       final a = -math.pi / 2 + k * _angleOr;
       final p = centre + Offset(math.cos(a), math.sin(a)) * r;
-      if (rect.contains(p)) {
+      if (avecTours && rect.contains(p)) {
         tour.color = AppColors.accent.withValues(alpha: opaciteTour * (0.35 + 0.65 * presence));
         canvas.drawCircle(p, logo ? 5.5 : 3.6, tour);
       }
@@ -220,5 +227,5 @@ class _PeintreOrbites extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PeintreOrbites ancien) => ancien.sombre != sombre || ancien.centre != centre;
+  bool shouldRepaint(_PeintreOrbites ancien) => ancien.sombre != sombre || ancien.centre != centre || ancien.avecTours != avecTours;
 }

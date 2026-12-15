@@ -3784,9 +3784,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSectionGroup => 'This group';
 
   @override
-  String get navSectionGeneral => 'Everywhere';
-
-  @override
   String get navSwitchGroup => 'Switch group';
 
   @override
@@ -5077,4 +5074,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get declareValidationNote =>
       'A committee member will validate your declaration. You\'ll be told as soon as it\'s added to the pot.';
+
+  @override
+  String get welcomeReady => 'Your account is ready';
+
+  @override
+  String get welcomeStart => 'Get started';
+
+  @override
+  String get welcomeBuyPrompt => 'Here to buy?';
 }

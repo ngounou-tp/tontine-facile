@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -16,7 +17,7 @@ import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/app_progress_bar.dart';
 import '../../../../shared/widgets/brand_backdrop.dart';
 import '../../../../shared/widgets/tontine_logo.dart';
-import '../widgets/fond_orbites.dart';
+import '../../../../shared/widgets/fond_orbites.dart';
 import '../../../onboarding/presentation/pages/onboarding_page.dart'
     show IllustrationCercle, IllustrationCollecte, IllustrationDeclaration;
 
@@ -546,15 +547,17 @@ class _Scene extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
+            // Profondeur : au défilement, la carte du fond glisse moins vite
+            // que celle de devant.
             Positioned(
               left: 0,
               top: 0,
-              child: Transform.rotate(angle: -0.035, child: const IllustrationCollecte()),
+              child: _Parallaxe(facteur: 0.04, child: Transform.rotate(angle: -0.035, child: const IllustrationCollecte())),
             ),
             Positioned(
               right: 0,
               bottom: 0,
-              child: Transform.rotate(angle: 0.03, child: const IllustrationDeclaration()),
+              child: _Parallaxe(facteur: 0.11, child: Transform.rotate(angle: 0.03, child: const IllustrationDeclaration())),
             ),
           ],
         ),
@@ -571,6 +574,9 @@ class _Scene extends StatelessWidget {
           borderRadius: rayon,
           centre: large ? const Alignment(0.55, -0.05) : const Alignment(0.95, -0.72),
           child: Stack(
+            // Le contenu au milieu de la scène : pas de vide en bas sur un
+            // grand écran.
+            alignment: Alignment.center,
             children: [
               _Cadre(
                 disposition: disposition,
@@ -696,20 +702,61 @@ class _BandeConfiance extends StatelessWidget {
 
 // --------------------------------------------------------------- sections
 
-/// Petite étiquette au-dessus d'un titre de section.
+/// Repère au-dessus d'un titre de section : le petit cercle de la marque et
+/// son libellé. Le point safran — le tour — avance d'un cran à chaque
+/// section : la page se lit comme une tontine qui tourne, du premier tour
+/// (les tontines) au dernier (la sécurité). Les tours passés restent indigo.
 class _Surtitre extends StatelessWidget {
-  const _Surtitre(this.texte);
+  const _Surtitre(this.texte, {required this.tour});
 
   final String texte;
 
+  /// Rang de la section (1 = la première après la scène).
+  final int tour;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
-      decoration: BoxDecoration(color: AppColors.indigoSoft, borderRadius: BorderRadius.circular(999)),
-      child: Text(texte, style: AppTypography.micro.copyWith(color: AppColors.indigo, letterSpacing: 0.3)),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: SizedBox.square(dimension: 20, child: CustomPaint(painter: _MiniCercle(tour: tour))),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Flexible(
+          child: Text(
+            texte,
+            style: AppTypography.label.copyWith(color: AppColors.indigo, fontWeight: FontWeight.w700, letterSpacing: 0.1),
+          ),
+        ),
+      ],
     );
   }
+}
+
+class _MiniCercle extends CustomPainter {
+  const _MiniCercle({required this.tour});
+
+  final int tour;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = size.center(Offset.zero);
+    final rayon = size.shortestSide * 0.4;
+    final pinceau = Paint()..isAntiAlias = true;
+    for (var i = 0; i < 12; i++) {
+      final a = i / 12 * 2 * math.pi - math.pi / 2;
+      pinceau.color = i == tour
+          ? AppColors.accent
+          : i < tour
+              ? AppColors.indigo.withValues(alpha: 0.75)
+              : AppColors.ink.withValues(alpha: 0.18);
+      canvas.drawCircle(centre + Offset(math.cos(a), math.sin(a)) * rayon, i == tour ? 2.3 : 1.5, pinceau);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MiniCercle ancien) => ancien.tour != tour;
 }
 
 /// Un point de la liste : pastille cochée, texte.
@@ -748,9 +795,11 @@ class _TexteSection extends StatelessWidget {
     required this.titre,
     required this.texte,
     required this.points,
+    required this.tour,
   });
 
   final Disposition disposition;
+  final int tour;
   final String surtitre;
   final String titre;
   final String texte;
@@ -761,7 +810,7 @@ class _TexteSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Surtitre(surtitre),
+        _Surtitre(surtitre, tour: tour),
         const SizedBox(height: AppSpacing.md),
         Semantics(header: true, child: Text(titre, style: _titreSection(disposition))),
         const SizedBox(height: AppSpacing.md),
@@ -864,6 +913,7 @@ class _SectionTontines extends StatelessWidget {
         disposition: disposition,
         texte: _TexteSection(
           disposition: disposition,
+          tour: 1,
           surtitre: l10n.landingTontineOverline,
           titre: l10n.landingTontineTitle,
           texte: l10n.landingTontineText,
@@ -897,6 +947,7 @@ class _SectionBoutiques extends StatelessWidget {
         visuelEnPremier: true,
         texte: _TexteSection(
           disposition: disposition,
+          tour: 2,
           surtitre: l10n.landingShopOverline,
           titre: l10n.landingShopTitle,
           texte: l10n.landingShopText,
@@ -1053,9 +1104,10 @@ class _Etiquette extends StatelessWidget {
 
 /// En-tête centré d'une section (étapes, sécurité).
 class _EnTeteSection extends StatelessWidget {
-  const _EnTeteSection({required this.disposition, required this.surtitre, required this.titre, this.centre = true});
+  const _EnTeteSection({required this.disposition, required this.surtitre, required this.titre, required this.tour, this.centre = true});
 
   final Disposition disposition;
+  final int tour;
   final String surtitre;
   final String titre;
   final bool centre;
@@ -1065,7 +1117,7 @@ class _EnTeteSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: centre ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
-        _Surtitre(surtitre),
+        _Surtitre(surtitre, tour: tour),
         const SizedBox(height: AppSpacing.md),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
@@ -1099,72 +1151,177 @@ class _SectionEtapes extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Revele(
-            child: _EnTeteSection(disposition: disposition, surtitre: l10n.landingStepsOverline, titre: l10n.landingStepsTitle),
+            child: _EnTeteSection(
+              disposition: disposition,
+              tour: 3,
+              surtitre: l10n.landingStepsOverline,
+              titre: l10n.landingStepsTitle,
+              centre: false,
+            ),
           ),
-          const SizedBox(height: AppSpacing.xxl),
-          GrilleAdaptative(
-            largeurMinCase: 280,
-            maxColonnes: 3,
-            espacement: AppSpacing.md,
-            children: [
-              for (var i = 0; i < etapes.length; i++)
-                _Revele(
-                  retard: i,
-                  child: _CarteEtape(numero: i + 1, icone: etapes[i].$1, titre: etapes[i].$2, texte: etapes[i].$3),
-                ),
-            ],
-          ),
+          const SizedBox(height: AppSpacing.xl + AppSpacing.md),
+          _Parcours(etapes: etapes, horizontal: disposition.aPlusieursColonnes),
         ],
       ),
     );
   }
 }
 
-class _CarteEtape extends StatelessWidget {
-  const _CarteEtape({required this.numero, required this.icone, required this.titre, required this.texte});
+/// Trois étapes sur un même chemin : une ligne pointillée — une orbite — se
+/// dessine quand la section entre à l'écran, et chaque étape s'allume quand
+/// le trait l'atteint, comme le tour qui passe. Horizontal sur grand écran,
+/// vertical au téléphone. Mouvements réduits : tout est déjà dessiné.
+class _Parcours extends StatefulWidget {
+  const _Parcours({required this.etapes, required this.horizontal});
 
-  final int numero;
-  final IconData icone;
-  final String titre;
-  final String texte;
+  final List<(IconData, String, String)> etapes;
+  final bool horizontal;
+
+  @override
+  State<_Parcours> createState() => _ParcoursState();
+}
+
+class _ParcoursState extends State<_Parcours> with SingleTickerProviderStateMixin, _VisibleAuDefilement<_Parcours> {
+  // Explicatif (page de découverte) : plus long qu'une transition d'UI, mais
+  // une seule fois. Le trait se déplace à l'écran : courbe ease-in-out.
+  late final AnimationController _trace = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+  late final Animation<double> _progres = CurvedAnimation(parent: _trace, curve: AppMotion.easeInOut);
+
+  @override
+  void quandVisible() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _trace.value = 1;
+    } else {
+      _trace.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _trace.dispose();
+    super.dispose();
+  }
+
+  static const _rond = 52.0;
+
+  Widget _pastille(int i) {
+    final n = widget.etapes.length;
+    // L'étape s'allume quand le trait l'atteint.
+    final seuil = n == 1 ? 0.0 : i / (n - 1);
+    return AnimatedBuilder(
+      animation: _progres,
+      builder: (context, _) {
+        final allumee = _progres.value >= seuil - 0.02;
+        return AnimatedContainer(
+          duration: AppMotion.medium,
+          curve: AppMotion.easeOut,
+          width: _rond,
+          height: _rond,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: allumee ? AppColors.ink : AppColors.surface,
+            shape: BoxShape.circle,
+            border: Border.all(color: allumee ? AppColors.ink : AppColors.line, width: 1.5),
+            boxShadow: allumee ? AppShadows.soft : null,
+          ),
+          child: Icon(widget.etapes[i].$1, size: 22, color: allumee ? AppColors.accent : AppColors.slate),
+        );
+      },
+    );
+  }
+
+  Widget _texte(int i, {required bool centre}) {
+    final (_, titre, texte) = widget.etapes[i];
+    return Column(
+      crossAxisAlignment: centre ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${i + 1}'.padLeft(2, '0'),
+          style: AppTypography.label.copyWith(color: AppColors.indigo, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()]),
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(titre, textAlign: centre ? TextAlign.center : TextAlign.start, style: AppTypography.sectionTitle),
+        const SizedBox(height: AppSpacing.xs),
+        Text(texte, textAlign: centre ? TextAlign.center : TextAlign.start, style: AppTypography.body.copyWith(color: AppColors.slate, height: 1.55)),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return _DoubleBord(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  numero.toString().padLeft(2, '0'),
-                  style: AppTypography.pageTitle.copyWith(
-                    color: AppColors.indigo.withValues(alpha: 0.22),
-                    fontSize: 44,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+    final n = widget.etapes.length;
+    final trait = CustomPaint(painter: _TraitPointille(progres: _progres, horizontal: widget.horizontal));
+    if (widget.horizontal) {
+      return Stack(
+        children: [
+          // Le trait relie le centre de la première pastille à la dernière.
+          Positioned(
+            top: _rond / 2 - 1,
+            left: 0,
+            right: 0,
+            height: 2,
+            child: FractionallySizedBox(widthFactor: (n - 1) / n, child: trait),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < n; i++)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                    child: Column(children: [_pastille(i), const SizedBox(height: AppSpacing.lg), _texte(i, centre: true)]),
                   ),
                 ),
-                const Spacer(),
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(color: AppColors.indigoSoft, borderRadius: BorderRadius.circular(AppSpacing.controlRadius)),
-                  child: Icon(icone, color: AppColors.indigo),
+            ],
+          ),
+        ],
+      );
+    }
+    return Stack(
+      children: [
+        Positioned(top: _rond / 2, bottom: _rond, left: _rond / 2 - 1, width: 2, child: trait),
+        Column(
+          children: [
+            for (var i = 0; i < n; i++)
+              Padding(
+                padding: EdgeInsets.only(bottom: i == n - 1 ? 0 : AppSpacing.xl),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _pastille(i),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(child: Padding(padding: const EdgeInsets.only(top: AppSpacing.xxs), child: _texte(i, centre: false))),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(titre, style: AppTypography.sectionTitle),
-            const SizedBox(height: AppSpacing.xs),
-            Text(texte, style: AppTypography.body.copyWith(color: AppColors.slate)),
+              ),
           ],
         ),
-      ),
+      ],
     );
   }
+}
+
+/// Le trait du parcours : des points réguliers, dessinés jusqu'à [progres].
+class _TraitPointille extends CustomPainter {
+  _TraitPointille({required this.progres, required this.horizontal}) : super(repaint: progres);
+
+  final Animation<double> progres;
+  final bool horizontal;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final longueur = horizontal ? size.width : size.height;
+    final fin = longueur * progres.value;
+    final fond = Paint()..color = AppColors.line;
+    final trace = Paint()..color = AppColors.indigo.withValues(alpha: 0.55);
+    for (var d = 0.0; d <= longueur; d += 10) {
+      final p = horizontal ? Offset(d, size.height / 2) : Offset(size.width / 2, d);
+      canvas.drawCircle(p, 1.6, d <= fin ? trace : fond);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TraitPointille ancien) => ancien.horizontal != horizontal;
 }
 
 class _SectionSecurite extends StatelessWidget {
@@ -1181,21 +1338,11 @@ class _SectionSecurite extends StatelessWidget {
       (Icons.shield_outlined, l10n.landingSecurity3Title, l10n.landingSecurity3Text),
       (Icons.fingerprint_rounded, l10n.landingSecurity4Title, l10n.landingSecurity4Text),
     ];
-    final grille = GrilleAdaptative(
-      largeurMinCase: 260,
-      maxColonnes: 2,
-      espacement: AppSpacing.md,
-      children: [
-        for (var i = 0; i < garanties.length; i++)
-          _Revele(
-            retard: i,
-            child: _CarteGarantie(icone: garanties[i].$1, titre: garanties[i].$2, texte: garanties[i].$3),
-          ),
-      ],
-    );
+    final grille = _Revele(child: _Registre(garanties: garanties, colonnes: disposition.estCompacte ? 1 : 2));
     final entete = _Revele(
       child: _EnTeteSection(
         disposition: disposition,
+        tour: 4,
         surtitre: l10n.landingSecurityOverline,
         titre: l10n.landingSecurityTitle,
         centre: !disposition.aPlusieursColonnes,
@@ -1224,31 +1371,106 @@ class _SectionSecurite extends StatelessWidget {
   }
 }
 
-class _CarteGarantie extends StatelessWidget {
-  const _CarteGarantie({required this.icone, required this.titre, required this.texte});
+/// Les garanties comme une page de registre : une seule surface douce,
+/// des filets fins entre les cases — pas quatre cartes qui flottent. Au
+/// survol (souris), la case se teinte à peine.
+class _Registre extends StatelessWidget {
+  const _Registre({required this.garanties, required this.colonnes});
+
+  final List<(IconData, String, String)> garanties;
+  final int colonnes;
+
+  @override
+  Widget build(BuildContext context) {
+    const filet = BorderSide(color: AppColors.line);
+    final rangees = <List<(IconData, String, String)>>[
+      for (var i = 0; i < garanties.length; i += colonnes) garanties.sublist(i, math.min(i + colonnes, garanties.length)),
+    ];
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.sheetRadius - AppSpacing.xs),
+        border: Border.all(color: AppColors.line.withValues(alpha: 0.8)),
+        boxShadow: AppShadows.soft,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (final (r, rangee) in rangees.indexed)
+            DecoratedBox(
+              decoration: BoxDecoration(border: r == 0 ? null : const Border(top: filet)),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (c, g) in rangee.indexed)
+                      Expanded(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(border: c == 0 ? null : const Border(left: filet)),
+                          child: _CaseRegistre(icone: g.$1, titre: g.$2, texte: g.$3),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CaseRegistre extends StatefulWidget {
+  const _CaseRegistre({required this.icone, required this.titre, required this.texte});
 
   final IconData icone;
   final String titre;
   final String texte;
 
   @override
+  State<_CaseRegistre> createState() => _CaseRegistreState();
+}
+
+class _CaseRegistreState extends State<_CaseRegistre> {
+  var _survol = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.cardRadius + AppSpacing.xxs),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icone, color: AppColors.indigo, size: 26),
-          const SizedBox(height: AppSpacing.md),
-          Text(titre, style: AppTypography.sectionTitle),
-          const SizedBox(height: AppSpacing.xs),
-          Text(texte, style: AppTypography.body.copyWith(color: AppColors.slate)),
-        ],
+    return MouseRegion(
+      onEnter: (_) => setState(() => _survol = true),
+      onExit: (_) => setState(() => _survol = false),
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
+        curve: AppMotion.easeOut,
+        color: _survol ? AppColors.canvas : AppColors.surface,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AnimatedContainer(
+              duration: AppMotion.fast,
+              curve: AppMotion.easeOut,
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: _survol ? AppColors.ink : AppColors.indigoSoft,
+                borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
+              ),
+              child: Icon(widget.icone, size: 22, color: _survol ? AppColors.accent : AppColors.indigo),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(widget.titre, style: AppTypography.sectionTitle),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(widget.texte, style: AppTypography.body.copyWith(color: AppColors.slate, height: 1.55)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1370,6 +1592,69 @@ class _Pied extends ConsumerWidget {
 
 // -------------------------------------------------------------- apparition
 
+/// Détecte, une seule fois, l'entrée d'un élément à l'écran (94 % de la
+/// hauteur) pendant le défilement, puis appelle [quandVisible].
+mixin _VisibleAuDefilement<T extends StatefulWidget> on State<T> {
+  var visible = false;
+  ScrollPosition? _position;
+
+  void quandVisible();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position != _position) {
+      _position?.removeListener(_verifier);
+      _position = position;
+      if (!visible) _position?.addListener(_verifier);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _verifier());
+  }
+
+  void _verifier() {
+    if (visible || !mounted) return;
+    final boite = context.findRenderObject();
+    if (boite is! RenderBox || !boite.attached || !boite.hasSize) return;
+    final haut = boite.localToGlobal(Offset.zero).dy;
+    if (haut < MediaQuery.sizeOf(context).height * 0.94) {
+      _position?.removeListener(_verifier);
+      visible = true;
+      quandVisible();
+    }
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_verifier);
+    super.dispose();
+  }
+}
+
+/// Décale [child] vers le haut d'une fraction du défilement : deux couches
+/// à des [facteur] différents donnent de la profondeur. Lié au geste de
+/// l'utilisateur (rien ne bouge seul) ; coupé en mouvements réduits.
+class _Parallaxe extends StatelessWidget {
+  const _Parallaxe({required this.facteur, required this.child});
+
+  final double facteur;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position == null || MediaQuery.disableAnimationsOf(context)) return child;
+    return AnimatedBuilder(
+      animation: position,
+      child: child,
+      builder: (context, enfant) => Transform.translate(
+        offset: Offset(0, -(position.hasPixels ? position.pixels : 0) * facteur),
+        child: enfant,
+      ),
+    );
+  }
+}
+
 /// Fondu et montée d'une section quand elle entre à l'écran, une seule fois.
 /// [retard] décale les éléments d'une même rangée (45 ms par rang). Pas de
 /// minuterie : le décalage est une portion de la courbe. Mouvements
@@ -1384,40 +1669,11 @@ class _Revele extends StatefulWidget {
   State<_Revele> createState() => _ReveleState();
 }
 
-class _ReveleState extends State<_Revele> {
+class _ReveleState extends State<_Revele> with _VisibleAuDefilement<_Revele> {
   static const _duree = Duration(milliseconds: 640);
 
-  var _visible = false;
-  ScrollPosition? _position;
-
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final position = Scrollable.maybeOf(context)?.position;
-    if (position != _position) {
-      _position?.removeListener(_verifier);
-      _position = position;
-      if (!_visible) _position?.addListener(_verifier);
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _verifier());
-  }
-
-  void _verifier() {
-    if (_visible || !mounted) return;
-    final boite = context.findRenderObject();
-    if (boite is! RenderBox || !boite.attached || !boite.hasSize) return;
-    final haut = boite.localToGlobal(Offset.zero).dy;
-    if (haut < MediaQuery.sizeOf(context).height * 0.94) {
-      _position?.removeListener(_verifier);
-      setState(() => _visible = true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _position?.removeListener(_verifier);
-    super.dispose();
-  }
+  void quandVisible() => setState(() {});
 
   @override
   Widget build(BuildContext context) {
@@ -1426,11 +1682,11 @@ class _ReveleState extends State<_Revele> {
     final total = _duree + retard;
     final courbe = Interval(retard.inMicroseconds / total.inMicroseconds, 1, curve: AppMotion.easeOut);
     return AnimatedOpacity(
-      opacity: _visible ? 1 : 0,
+      opacity: visible ? 1 : 0,
       duration: total,
       curve: courbe,
       child: AnimatedSlide(
-        offset: _visible ? Offset.zero : const Offset(0, 0.05),
+        offset: visible ? Offset.zero : const Offset(0, 0.05),
         duration: total,
         curve: courbe,
         child: widget.child,

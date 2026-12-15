@@ -194,15 +194,18 @@ class _Accueil extends ConsumerWidget {
       enfants: [
         if (style == StyleAppli.android) const SizedBox(height: AppSpacing.xs),
         hero,
-        if (style == StyleAppli.ios)
-          AccesRapides(
-            acces: [
-              (libelle: l10n.homeQuickDeclare, icone: Icons.add_rounded, onTap: declarer, principal: true),
-              if (inviter != null) (libelle: l10n.homeQuickInvite, icone: Icons.person_add_alt_outlined, onTap: inviter, principal: false),
-              (libelle: l10n.navSchedule, icone: Icons.calendar_today_outlined, onTap: () => context.go(AppRouter.echeancierPath), principal: false),
-              (libelle: l10n.navMembers, icone: Icons.people_alt_outlined, onTap: () => context.push(AppRouter.membresPath), principal: false),
-            ],
-          ),
+        // Raccourcis : au téléphone, Membres et Déclarations n'ont pas
+        // d'onglet — ils partent d'ici (Android : « Déclarer » est le bouton
+        // flottant, il n'est pas répété).
+        AccesRapides(
+          acces: [
+            if (style == StyleAppli.ios) (libelle: l10n.homeQuickDeclare, icone: Icons.add_rounded, onTap: declarer, principal: true),
+            if (inviter != null) (libelle: l10n.homeQuickInvite, icone: Icons.person_add_alt_outlined, onTap: inviter, principal: false),
+            (libelle: l10n.navMembers, icone: Icons.people_alt_outlined, onTap: () => context.push(AppRouter.membresPath), principal: false),
+            (libelle: l10n.navDeclarations, icone: Icons.fact_check_outlined, onTap: () => context.push(AppRouter.declarationsPath), principal: false),
+            (libelle: l10n.navSchedule, icone: Icons.calendar_today_outlined, onTap: () => context.go(AppRouter.echeancierPath), principal: false),
+          ],
+        ),
         if (aValider != null) ...[if (style == StyleAppli.android) const SizedBox(height: AppSpacing.lg), aValider],
         ?prochains,
         if (style == StyleAppli.android) ...[

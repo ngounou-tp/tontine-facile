@@ -76,6 +76,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('téléphone : « Plus » ouvre ce qui n’a pas d’onglet — groupes, compte, déconnexion', (tester) async {
+    final router = await afficher(tester, const Size(390, 844), AppRouter.marchePath);
+    await tester.tap(find.text('Plus'));
+    await tester.pumpAndSettle();
+    expect(find.text('Changer de groupe'), findsOneWidget);
+    expect(find.text('Se déconnecter'), findsOneWidget);
+
+    await tester.tap(find.text('Mes groupes'));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AppRouter.groupesPath);
+    // La barre reste là : « Plus » est l'onglet allumé.
+    expect(find.byType(BarreOnglets), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     "téléphone iOS : barre d'onglets iOS, pas de NavigationBar Material",
     (tester) async {
@@ -104,21 +119,29 @@ void main() {
     expect(nav.afficheBarreMobile('${AppRouter.reglagesPath}/tontine'), isFalse);
   });
 
-  testWidgets('tablette : rail de navigation, pas de barre en bas', (tester) async {
+  testWidgets('tablette : rail du groupe, barre du haut, pas de barre en bas', (tester) async {
     await afficher(tester, const Size(820, 1180), AppRouter.marchePath);
     expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byTooltip('Mon compte'), findsOneWidget);
     expect(find.byType(BarreOnglets), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('ordinateur : barre latérale avec toutes les sections et la pastille des notifications', (tester) async {
+  testWidgets('ordinateur : le groupe à gauche, « partout » et le compte en haut, pastille des notifications', (tester) async {
     final router = await afficher(tester, const Size(1440, 900), AppRouter.marchePath);
     expect(find.byType(BarreOnglets), findsNothing);
     expect(find.byType(NavigationRail), findsNothing);
-    // Les quatre sections du client, dans la barre latérale.
+    // Les quatre sections du client : trois à gauche, les groupes en haut.
     for (final libelle in ['Marché', 'Mes achats', 'Notifications', 'Mes groupes']) {
       expect(find.text(libelle), findsWidgets, reason: libelle);
     }
+    expect(find.byTooltip('Mon compte'), findsOneWidget);
+    await tester.tap(find.byTooltip('Mon compte'));
+    await tester.pumpAndSettle();
+    expect(find.text('Changer de groupe'), findsOneWidget);
+    expect(find.text('Se déconnecter'), findsOneWidget);
+    await tester.tapAt(const Offset(700, 600));
+    await tester.pumpAndSettle();
     expect(find.text('3'), findsOneWidget);
 
     await tester.tap(find.text('Notifications').first);

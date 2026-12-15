@@ -3823,9 +3823,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navSectionGroup => 'Ce groupe';
 
   @override
-  String get navSectionGeneral => 'Partout';
-
-  @override
   String get navSwitchGroup => 'Changer de groupe';
 
   @override
@@ -5124,4 +5121,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get declareValidationNote =>
       'Un membre du bureau validera votre déclaration. Vous serez prévenu dès qu\'elle est ajoutée à la cagnotte.';
+
+  @override
+  String get welcomeReady => 'Votre compte est prêt';
+
+  @override
+  String get welcomeStart => 'Commencer';
+
+  @override
+  String get welcomeBuyPrompt => 'Vous venez pour acheter ?';
 }

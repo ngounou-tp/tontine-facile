@@ -24,6 +24,7 @@ import '../widgets/mes_noms_list.dart';
 import '../widgets/situation_membre_card.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/carnet.dart';
+import '../../../tontine/presentation/widgets/accueil_carnet.dart' show AccesRapides;
 import '../../../notifications/presentation/widgets/bouton_notifications.dart';
 import '../../../caisse_tontine/presentation/pages/cagnotte_page.dart' show EntreeCagnotte;
 
@@ -103,7 +104,16 @@ class _Contenu extends ConsumerWidget {
         prochainTour: prochainTour,
         prochainNom: prochainNom,
       ),
-      const SizedBox(height: AppSpacing.sm),
+      // Téléphone : membres et déclarations n'ont pas d'onglet (les groupes
+      // sont dans l'en-tête).
+      if (context.styleAppli != StyleAppli.bureau)
+        AccesRapides(
+          acces: [
+            (libelle: context.l10n.navMembers, icone: Icons.people_alt_outlined, onTap: () => context.push(AppRouter.membresPath), principal: false),
+            (libelle: context.l10n.navDeclarations, icone: Icons.fact_check_outlined, onTap: () => context.push(AppRouter.declarationsPath), principal: false),
+          ],
+        ),
+      const SizedBox(height: AppSpacing.lg),
       const EntreeCagnotte(),
       const SizedBox(height: AppSpacing.xl),
       if (tours.isEmpty)

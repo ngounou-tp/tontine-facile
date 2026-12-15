@@ -68,7 +68,18 @@ class NavigationEspace {
   /// Barre d'onglets visible au téléphone : sur tout écran d'un onglet, sauf
   /// les formulaires, qui prennent tout l'écran (on les quitte par
   /// « Annuler » ou « Enregistrer », pas en changeant d'onglet).
-  bool afficheBarreMobile(String emplacement) => ongletMobile(emplacement) != null && !estFormulaire(emplacement);
+  bool afficheBarreMobile(String emplacement) =>
+      (ongletMobile(emplacement) != null || dansPlus(emplacement)) && !estFormulaire(emplacement);
+
+  /// Destinations que les onglets du téléphone ne portent pas : réunies sous
+  /// un onglet « Plus » (boutique, client sans groupe — leurs onglets ne
+  /// sont pas complets). Une tontine a ses cinq onglets ; le reste part de
+  /// l'accueil et des réglages.
+  List<SectionNavigation> get horsOnglets => ongletsMobiles == null ? generales : const [];
+
+  /// [emplacement] relève d'une destination de « Plus ».
+  bool dansPlus(String emplacement) =>
+      ongletMobile(emplacement) == null && horsOnglets.any((s) => s.correspondance(emplacement) > 0);
 
   static bool estFormulaire(String emplacement) {
     const formulaires = {'nouveau', 'nouvelle', 'ajouter', 'payer', 'declarer', 'versement'};
@@ -80,7 +91,8 @@ class NavigationEspace {
   /// Sections du groupe affiché : barre du bas au téléphone (5 au plus).
   final List<SectionNavigation> principales;
 
-  /// Sections accessibles partout (barre latérale seulement).
+  /// Sections accessibles partout : barre du haut sur tablette et ordinateur,
+  /// « Plus » au téléphone quand les onglets ne les portent pas.
   final List<SectionNavigation> generales;
 
   /// Nom du groupe affiché, pour l'en-tête de la barre latérale.
