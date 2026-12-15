@@ -1493,5 +1493,8 @@
   "potColDate": "Date",
   "marketSortMonthly": "Instalment ↑",
   "marketViewGrid": "Grid",
-  "marketViewList": "List"
+  "marketViewList": "List",
+  "demoBannerTitle": "Demo mode",
+  "demoBannerText": "Try every journey with a sample account.",
+  "demoBannerAction": "See accounts"
 }

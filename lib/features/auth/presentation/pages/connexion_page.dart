@@ -119,13 +119,14 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
               ),
             ],
           ),
-          // Projet de dev, démo active : les comptes de chaque parcours.
-          const BoutonDemo(),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Projet de dev, démo active : les comptes de chaque parcours, en
+          // tête de l'écran pour qu'on les voie sans défiler.
+          const BandeauDemo(),
           AuthForm(
             formKey: _formKey,
             emailController: _email,

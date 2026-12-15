@@ -5351,4 +5351,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketViewList => 'List';
+
+  @override
+  String get demoBannerTitle => 'Demo mode';
+
+  @override
+  String get demoBannerText => 'Try every journey with a sample account.';
+
+  @override
+  String get demoBannerAction => 'See accounts';
 }

@@ -3345,5 +3345,8 @@
   },
   "marketSortMonthly": "Mensualité ↑",
   "marketViewGrid": "Grille",
-  "marketViewList": "Liste"
+  "marketViewList": "Liste",
+  "demoBannerTitle": "Mode démo",
+  "demoBannerText": "Testez chaque parcours avec un compte fictif.",
+  "demoBannerAction": "Voir les comptes"
 }

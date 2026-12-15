@@ -128,19 +128,52 @@ final etatDemoProvider = FutureProvider.autoDispose<EtatDemo?>((ref) async {
   }
 });
 
-/// Lien « Comptes de démonstration » de l'écran de connexion : visible
-/// seulement quand la démo est active.
-class BoutonDemo extends ConsumerWidget {
-  const BoutonDemo({super.key});
+/// Bandeau « Mode démo » en tête de l'écran de connexion : visible d'emblée,
+/// quelle que soit la hauteur de la fenêtre, et seulement quand la démo est
+/// active (jamais en production).
+class BandeauDemo extends ConsumerWidget {
+  const BandeauDemo({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final etat = ref.watch(etatDemoProvider).value;
     if (etat == null) return const SizedBox.shrink();
-    return TextButton.icon(
-      onPressed: () => ouvrirComptesDemo(context, etat),
-      icon: const Icon(Icons.science_outlined, size: 18),
-      label: Text(context.l10n.demoAccounts, maxLines: 1, overflow: TextOverflow.ellipsis),
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Material(
+        color: AppColors.accentSoft,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
+          side: BorderSide(color: AppColors.accent.withValues(alpha: 0.45)),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
+          onTap: () => ouvrirComptesDemo(context, etat),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs + 2),
+            child: Row(
+              children: [
+                const Icon(Icons.science_outlined, color: AppColors.warningInk, size: 22),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(l10n.demoBannerTitle, style: AppTypography.label.copyWith(color: AppColors.warningInk)),
+                      Text(l10n.demoBannerText, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.secondary.copyWith(fontSize: 13)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text(l10n.demoBannerAction, style: AppTypography.label.copyWith(color: AppColors.indigo, fontSize: 13)),
+                const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.indigo),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

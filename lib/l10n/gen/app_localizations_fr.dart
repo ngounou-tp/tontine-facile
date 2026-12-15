@@ -5399,4 +5399,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get marketViewList => 'Liste';
+
+  @override
+  String get demoBannerTitle => 'Mode démo';
+
+  @override
+  String get demoBannerText => 'Testez chaque parcours avec un compte fictif.';
+
+  @override
+  String get demoBannerAction => 'Voir les comptes';
 }

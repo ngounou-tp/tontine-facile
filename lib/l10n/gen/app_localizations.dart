@@ -8925,6 +8925,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Liste'**
   String get marketViewList;
+
+  /// No description provided for @demoBannerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode démo'**
+  String get demoBannerTitle;
+
+  /// No description provided for @demoBannerText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Testez chaque parcours avec un compte fictif.'**
+  String get demoBannerText;
+
+  /// No description provided for @demoBannerAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les comptes'**
+  String get demoBannerAction;
 }
 
 class _AppLocalizationsDelegate
