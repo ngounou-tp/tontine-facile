@@ -29,6 +29,12 @@ abstract interface class AuthService {
   /// l'utilisateur annule — ce n'est pas une erreur.
   Future<AppUser?> signInWithGoogle();
 
+  /// La vraie connexion Google est-elle utilisable ici : fournisseur activé
+  /// sur le projet Supabase et, sur Android / iOS, identifiants OAuth fournis
+  /// au build. Sinon le bouton « Continuer avec Google » ne s'affiche pas
+  /// (sauf simulation du projet de dev).
+  Future<bool> googleDisponible();
+
   /// Connexion via Apple (obligatoire sur iOS dès qu'une connexion tierce
   /// est proposée). `null` si l'utilisateur annule.
   Future<AppUser?> signInWithApple();

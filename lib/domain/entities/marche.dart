@@ -174,8 +174,14 @@ enum StatutPaiementCommande {
 class BoutiqueMarche {
   final String id;
   final String nom;
+
+  /// Catégorie principale.
   final CategorieBoutique categorie;
+
+  /// Autres catégories vendues.
+  final List<CategorieBoutique> autresCategories;
   final String ville;
+  final String? quartier;
   final String? description;
   final String telephone;
   final int nombreProduits;
@@ -189,8 +195,27 @@ class BoutiqueMarche {
     required this.telephone,
     required this.nombreProduits,
     required this.prixMin,
+    this.autresCategories = const [],
+    this.quartier,
     this.description,
   });
+
+  List<CategorieBoutique> get categories => [categorie, ...autresCategories.where((c) => c != categorie).toSet()];
+
+  /// « Akwa · Douala », ou la ville seule.
+  String get lieu => quartier == null || quartier!.trim().isEmpty ? ville : '${quartier!.trim()} · $ville';
+}
+
+/// Disponibilité d'un produit : prêt à remettre, ou commandé pour le client.
+enum DisponibiliteProduit {
+  enStock('en_stock'),
+  surCommande('sur_commande');
+
+  const DisponibiliteProduit(this.id);
+
+  final String id;
+
+  static DisponibiliteProduit fromId(String? id) => values.firstWhere((d) => d.id == id, orElse: () => enStock);
 }
 
 class Produit {
@@ -207,6 +232,16 @@ class Produit {
   /// Photo dans le bucket `product-photos` (`<boutique>/<fichier>.jpg`).
   final String? cheminPhoto;
 
+  /// Catégorie du produit ; à défaut, celle de la boutique.
+  final CategorieBoutique? categorie;
+  final DisponibiliteProduit disponibilite;
+
+  /// Garantie en mois (`null` : non précisée ; 0 : sans garantie).
+  final int? garantieMois;
+
+  /// Livraison : zones et délai (« Douala, sous 48 h »), facultative.
+  final String? livraison;
+
   const Produit({
     required this.id,
     required this.boutiqueId,
@@ -218,6 +253,10 @@ class Produit {
     this.actif = true,
     this.conditions = const ConditionsPlan(),
     this.cheminPhoto,
+    this.categorie,
+    this.disponibilite = DisponibiliteProduit.enStock,
+    this.garantieMois,
+    this.livraison,
   });
 
   /// Échéance régulière (hors acompte), arrondie à l'unité supérieure.
@@ -233,6 +272,10 @@ class Produit {
     bool? actif,
     ConditionsPlan? conditions,
     String? cheminPhoto,
+    Object? categorie = _inchangeProduit,
+    DisponibiliteProduit? disponibilite,
+    Object? garantieMois = _inchangeProduit,
+    Object? livraison = _inchangeProduit,
   }) =>
       Produit(
         id: id ?? this.id,
@@ -245,8 +288,14 @@ class Produit {
         actif: actif ?? this.actif,
         conditions: conditions ?? this.conditions,
         cheminPhoto: cheminPhoto ?? this.cheminPhoto,
+        categorie: identical(categorie, _inchangeProduit) ? this.categorie : categorie as CategorieBoutique?,
+        disponibilite: disponibilite ?? this.disponibilite,
+        garantieMois: identical(garantieMois, _inchangeProduit) ? this.garantieMois : garantieMois as int?,
+        livraison: identical(livraison, _inchangeProduit) ? this.livraison : livraison as String?,
       );
 }
+
+const _inchangeProduit = Object();
 
 /// Plus grosse échéance d'un montant réparti en [echeances] (la répartition
 /// donne l'unité de plus aux premières).

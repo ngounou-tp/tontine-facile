@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
 import '../../application/auth_controller.dart';
+import '../../application/auth_providers.dart';
 import '../widgets/auth_form.dart';
 import '../widgets/auth_scaffold.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../demo/demo.dart';
 
 class ConnexionPage extends ConsumerStatefulWidget {
   const ConnexionPage({this.email, super.key});
@@ -45,8 +47,21 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
     }
   }
 
-  /// `null` renvoyé : l'utilisateur a annulé, ce n'est pas une erreur.
+  /// Projet de dev, démo active : sélecteur de comptes Google simulés (la
+  /// vraie connexion y reste proposée si elle est configurée). Sinon, la
+  /// vraie connexion Google.
   Future<void> _continuerAvecGoogle() async {
+    final demo = ref.read(etatDemoProvider).value;
+    if (demo != null && demo.google.isNotEmpty) {
+      final reel = ref.read(googleDisponibleProvider).value ?? false;
+      await ouvrirGoogleSimule(context, demo, vraiGoogle: reel ? _vraiGoogle : null);
+      return;
+    }
+    await _vraiGoogle();
+  }
+
+  /// `null` renvoyé : l'utilisateur a annulé, ce n'est pas une erreur.
+  Future<void> _vraiGoogle() async {
     try {
       await ref.read(authControllerProvider.notifier).connecterAvecGoogle();
     } catch (error) {
@@ -81,18 +96,29 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final busy = ref.watch(authControllerProvider).isLoading;
+    // Bouton Google : vraie connexion configurée (supposée tant que la
+    // vérification n'a pas répondu) ou simulation de la démo de dev.
+    final google = (ref.watch(googleDisponibleProvider).value ?? true) ||
+        (ref.watch(etatDemoProvider).value?.google.isNotEmpty ?? false);
     return AuthScaffold(
       titre: l10n.loginTitle,
       sousTitre: l10n.loginSubtitle,
-      pied: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      pied: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(l10n.loginNoAccount, style: AppTypography.secondary),
-          TextButton(
-            onPressed: busy ? null : () => context.go(AppRouter.inscriptionPath),
-            child: Text(l10n.loginCreateAccount),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(l10n.loginNoAccount, style: AppTypography.secondary),
+              TextButton(
+                onPressed: busy ? null : () => context.go(AppRouter.inscriptionPath),
+                child: Text(l10n.loginCreateAccount),
+              ),
+            ],
           ),
+          // Projet de dev, démo active : les comptes de chaque parcours.
+          const BoutonDemo(),
         ],
       ),
       child: Column(
@@ -115,6 +141,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
               ),
             ),
           ),
+          if (google) ...[
           const SizedBox(height: AppSpacing.md),
           const SeparateurOu(),
           const SizedBox(height: AppSpacing.md),
@@ -147,6 +174,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
               icon: const Icon(Icons.apple),
               label: Text(l10n.loginContinueWithApple),
             ),
+          ],
           ],
         ],
       ),

@@ -84,7 +84,16 @@ class DemandeAchatPage extends ConsumerWidget {
     if (produit == null) return simple(ErrorView(message: l10n.errorProductUnavailable));
 
     final bureau = context.styleAppli == StyleAppli.bureau;
-    final categorie = boutique?.categorie ?? CategorieBoutique.autre;
+    final categorie = produit.categorie ?? boutique?.categorie ?? CategorieBoutique.autre;
+    final specs = <(String, String)>[
+      (l10n.productFieldCategory, categorie.label(l10n)),
+      (
+        l10n.productFieldAvailability,
+        produit.disponibilite == DisponibiliteProduit.enStock ? l10n.productAvailabilityInStock : l10n.productAvailabilityOnOrder,
+      ),
+      if (produit.garantieMois != null) (l10n.productSpecWarranty, l10n.productWarrantyValue(produit.garantieMois!)),
+      if (produit.livraison != null) (l10n.productSpecDelivery, produit.livraison!),
+    ];
     final fiche = <Widget>[
       PhotoProduit(
         chemin: produit.cheminPhoto,
@@ -95,7 +104,7 @@ class DemandeAchatPage extends ConsumerWidget {
         rayon: AppSpacing.cardRadius,
       ),
       const SizedBox(height: AppSpacing.md),
-      if (boutique != null) Text('${boutique.nom} · ${boutique.ville}', style: AppTypography.secondary),
+      if (boutique != null) Text('${boutique.nom} · ${boutique.lieu}', style: AppTypography.secondary),
       FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
@@ -104,6 +113,26 @@ class DemandeAchatPage extends ConsumerWidget {
       Text(texteCredit(l10n, produit), style: AppTypography.secondary.copyWith(color: AppColors.indigo)),
       const SizedBox(height: AppSpacing.md),
       _CartePlan(produit: produit),
+      // Ce qu'on veut savoir avant d'acheter : catégorie, disponibilité,
+      // garantie, livraison.
+      ListeGroupee(
+        titre: l10n.productSpecsTitle,
+        retrait: AppSpacing.md,
+        enfants: [
+          for (final (libelle, valeur) in specs)
+            LigneCarnet(
+              titre: libelle,
+              fin: Text(
+                valeur,
+                textAlign: TextAlign.end,
+                style: AppTypography.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: valeur == l10n.productAvailabilityOnOrder ? AppColors.warningInk : AppColors.ink,
+                ),
+              ),
+            ),
+        ],
+      ),
       if (produit.description?.trim() case final description? when description.isNotEmpty)
         ListeGroupee(
           titre: l10n.productDescription,
@@ -121,7 +150,7 @@ class DemandeAchatPage extends ConsumerWidget {
             LigneCarnet(
               tete: VisuelProduit(graine: boutique.nom, categorie: boutique.categorie, taille: 44),
               titre: boutique.nom,
-              sousTitre: '${boutique.categorie.label(l10n)} · ${boutique.ville} · ${l10n.productShopProducts(boutique.nombreProduits)}',
+              sousTitre: '${boutique.categories.map((c) => c.label(l10n)).join(', ')} · ${boutique.lieu} · ${l10n.productShopProducts(boutique.nombreProduits)}',
               onTap: () => context.push(AppRouter.boutiqueMarchePath(boutique.id)),
             ),
           ],

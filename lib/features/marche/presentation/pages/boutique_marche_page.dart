@@ -94,7 +94,7 @@ class _EnTeteBoutique extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(boutique.nom, style: AppTypography.sectionTitle),
-                    Text('${boutique.categorie.label(l10n)} · ${boutique.ville}', style: AppTypography.secondary),
+                    Text('${boutique.categories.map((c) => c.label(l10n)).join(', ')} · ${boutique.lieu}', style: AppTypography.secondary),
                     if (telephone != null)
                       Text(
                         telephone.affiche,
@@ -124,7 +124,7 @@ class _CarteProduit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final categorie = boutique?.categorie;
+    final categorie = produit.categorie ?? boutique?.categorie;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

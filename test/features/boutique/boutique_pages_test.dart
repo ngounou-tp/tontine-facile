@@ -97,8 +97,9 @@ void main() {
     expect(find.text('2/4'), findsOneWidget);
 
     await toucher(tester, find.text('Douala'));
-    await tester.enterText(find.byType(TextField).at(1), '677123456');
-    await tester.enterText(find.byType(TextField).at(2), 'Mireille Ngo');
+    // Étape contact : ville, quartier, téléphone, propriétaire.
+    await tester.enterText(find.byType(TextField).at(2), '677123456');
+    await tester.enterText(find.byType(TextField).at(3), 'Mireille Ngo');
     await toucher(tester, bouton('Suivant'));
     expect(find.text('3/4'), findsOneWidget);
   }
@@ -210,11 +211,15 @@ void main() {
       find.byType(TextField).at(0),
       'Établissements Ngo et Fils — Électroménager, Téléphonie et Accessoires de Bonapriso',
     );
+    // L'utilisateur ferme le clavier (« OK ») avant de choisir la catégorie.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
     await toucher(tester, find.text('Mode & beauté'));
     await toucher(tester, bouton('Suivant'));
     await toucher(tester, find.text('Bamenda'));
-    await tester.enterText(find.byType(TextField).at(1), '699123456');
-    await tester.enterText(find.byType(TextField).at(2), 'Marie-Chantal Ngo Mbappé Épse Tchuente');
+    await tester.enterText(find.byType(TextField).at(1), 'Bonapriso, derrière le marché des fleurs');
+    await tester.enterText(find.byType(TextField).at(2), '699123456');
+    await tester.enterText(find.byType(TextField).at(3), 'Marie-Chantal Ngo Mbappé Épse Tchuente');
     await toucher(tester, bouton('Suivant'));
     expect(find.text("Orange Money reconnu d'après le numéro"), findsOneWidget);
     await toucher(tester, bouton('Suivant'));

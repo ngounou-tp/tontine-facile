@@ -61,10 +61,13 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
   final _telephone = TextEditingController();
   final _proprietaire = TextEditingController();
   final _description = TextEditingController();
+  final _quartier = TextEditingController();
   final _numeroVersement = TextEditingController();
   final _titulaire = TextEditingController();
 
-  CategorieBoutique? _categorie;
+  /// Catégories vendues, la principale d'abord.
+  final _categories = <CategorieBoutique>[];
+  CategorieBoutique? get _categorie => _categories.firstOrNull;
   OperateurMobileMoney? _operateur;
 
   /// Vrai dès que l'opérateur est choisi à la main : la détection par
@@ -87,7 +90,7 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
 
   @override
   void dispose() {
-    for (final champ in [_nom, _ville, _telephone, _proprietaire, _description, _numeroVersement, _titulaire]) {
+    for (final champ in [_nom, _ville, _telephone, _proprietaire, _description, _numeroVersement, _titulaire, _quartier]) {
       champ.dispose();
     }
     super.dispose();
@@ -165,11 +168,14 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
         ? null
         : CompteVersement(operateur: _operateur!, numero: _numeroPaiement!, titulaire: _titulaire.text.trim());
     final description = _description.text.trim();
+    final quartier = _quartier.text.trim();
     return Boutique(
       id: '',
       nom: _nom.text.trim(),
       categorie: _categorie!,
+      autresCategories: _categories.skip(1).toList(),
       ville: _ville.text.trim(),
+      quartier: quartier.isEmpty ? null : quartier,
       telephoneContact: _numeroContact!,
       description: description.isEmpty ? null : description,
       versement: versement,
@@ -247,7 +253,7 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
           ? AppButton(label: l10n.shopPayoutSkip, variant: AppButtonVariant.tertiary, onPressed: occupe ? null : _plusTard)
           : null,
       // La carte de la boutique, en direct, à côté du formulaire.
-      apercu: BoutiqueCarte(nom: _nom.text, categorie: _categorie, ville: _ville.text, telephone: _numeroContact),
+      apercu: BoutiqueCarte(nom: _nom.text, categorie: _categorie, ville: _ville.text, telephone: _numeroContact, contour: true),
     );
   }
 
@@ -280,11 +286,15 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
         const SizedBox(height: AppSpacing.lg),
         Text(l10n.shopFieldCategory, style: AppTypography.label),
         const SizedBox(height: AppSpacing.xs),
-        CategorieGrid(
-          valeur: _categorie,
+        Text(l10n.shopCategoriesHelp, style: AppTypography.secondary),
+        const SizedBox(height: AppSpacing.sm),
+        CategorieGrid.multiple(
+          choisies: _categories,
           onChanged: (categorie) {
             HapticFeedback.selectionClick();
-            setState(() => _categorie = categorie);
+            // Choisir une catégorie ferme le clavier : la grille se voit en entier.
+            FocusScope.of(context).unfocus();
+            setState(() => _categories.contains(categorie) ? _categories.remove(categorie) : _categories.add(categorie));
           },
         ),
         FieldError(message: _erreur(_Etape.identite, _erreurCategorie)),
@@ -294,7 +304,7 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
 
   Widget _etapeContact() {
     final l10n = context.l10n;
-    return Column(
+    final ville = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LabeledField(
@@ -326,39 +336,69 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
               ),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
-        LabeledField(
-          label: l10n.shopFieldContactPhone,
-          help: l10n.shopFieldContactPhoneHelp,
-          child: NumeroField(controller: _telephone, errorText: _erreur(_Etape.contact, _erreurTelephone)),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        LabeledField(
-          label: l10n.fieldYourFullName,
-          child: TextField(
-            controller: _proprietaire,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.name],
-            decoration: InputDecoration(
-              hintText: l10n.fieldFullNameHint,
-              errorText: _erreur(_Etape.contact, _erreurProprietaire),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        LabeledField(
-          label: l10n.shopFieldDescription,
-          child: TextField(
-            controller: _description,
-            minLines: 2,
-            maxLines: 4,
-            maxLength: _longueurMaxDescription,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(hintText: l10n.shopFieldDescriptionHint),
-          ),
-        ),
       ],
+    );
+    final quartier = LabeledField(
+      label: l10n.shopFieldNeighborhood,
+      child: TextField(
+        controller: _quartier,
+        maxLength: 60,
+        buildCounter: _sansCompteur,
+        textCapitalization: TextCapitalization.sentences,
+        textInputAction: TextInputAction.next,
+        decoration: InputDecoration(hintText: l10n.shopFieldNeighborhoodHint),
+      ),
+    );
+    final telephone = LabeledField(
+      label: l10n.shopFieldContactPhone,
+      help: l10n.shopFieldContactPhoneHelp,
+      child: NumeroField(controller: _telephone, errorText: _erreur(_Etape.contact, _erreurTelephone)),
+    );
+    final proprietaire = LabeledField(
+      label: l10n.fieldYourFullName,
+      child: TextField(
+        controller: _proprietaire,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.next,
+        autofillHints: const [AutofillHints.name],
+        decoration: InputDecoration(
+          hintText: l10n.fieldFullNameHint,
+          errorText: _erreur(_Etape.contact, _erreurProprietaire),
+        ),
+      ),
+    );
+    final description = LabeledField(
+      label: l10n.shopFieldDescription,
+      child: TextField(
+        controller: _description,
+        minLines: 2,
+        maxLines: 4,
+        maxLength: _longueurMaxDescription,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(hintText: l10n.shopFieldDescriptionHint),
+      ),
+    );
+    // Carte large (ordinateur) : les champs vont par deux, l'étape tient
+    // sans défiler. Étroite : l'un sous l'autre.
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        Widget paire(Widget a, Widget b) => contraintes.maxWidth >= 480
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Expanded(child: a), const SizedBox(width: AppSpacing.md), Expanded(child: b)],
+              )
+            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [a, const SizedBox(height: AppSpacing.md), b]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            paire(ville, quartier),
+            const SizedBox(height: AppSpacing.md),
+            paire(telephone, proprietaire),
+            const SizedBox(height: AppSpacing.md),
+            description,
+          ],
+        );
+      },
     );
   }
 
@@ -452,13 +492,16 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
         ],
         _LigneRecap(
           libelle: l10n.shopFieldName,
-          valeur: si(_etapeValide(_Etape.identite), '${_nom.text.trim()} · ${_categorie?.label(l10n) ?? ''}'),
+          valeur: si(_etapeValide(_Etape.identite), '${_nom.text.trim()}\n${_categories.map((c) => c.label(l10n)).join(' · ')}'),
           onModifier: () => _allerA(_Etape.identite),
         ),
         const Divider(),
         _LigneRecap(
           libelle: l10n.shopHomeContact,
-          valeur: si(_erreurVille == null && telephone != null, '${_ville.text.trim()}\n+237 ${telephone?.affiche ?? ''}'),
+          valeur: si(
+            _erreurVille == null && telephone != null,
+            '${[if (_quartier.text.trim().isNotEmpty) _quartier.text.trim(), _ville.text.trim()].join(' · ')}\n+237 ${telephone?.affiche ?? ''}',
+          ),
           onModifier: () => _allerA(_Etape.contact),
         ),
         const Divider(),

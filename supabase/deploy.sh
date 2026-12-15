@@ -48,6 +48,13 @@ if [ "$ENV" = "prod" ]; then
   [ "$CONFIRMATION" = "$REF" ] || { echo "Annulé."; exit 1; }
 fi
 
+# Google est activé en production (supabase/config.toml) : sans ses
+# identifiants, `config push` enverrait un fournisseur vide.
+if [ "$ENV" = "prod" ] && { [ -z "${GOOGLE_WEB_CLIENT_ID:-}" ] || [ -z "${GOOGLE_CLIENT_SECRET:-}" ]; }; then
+  echo "Exportez GOOGLE_WEB_CLIENT_ID et GOOGLE_CLIENT_SECRET (connexion Google) avant de déployer la production." >&2
+  exit 1
+fi
+
 CLI=(${SUPABASE_CLI:-npx -y supabase@3})
 echo "→ $ENV : projet $REF"
 "${CLI[@]}" link --project-ref "$REF"
@@ -57,8 +64,6 @@ echo "→ $ENV : projet $REF"
 for FONCTION in marketplace-escrow payment-link tontine-payments reconcile; do
   "${CLI[@]}" functions deploy "$FONCTION" --remote="$REF"
 done
-# Données de démonstration : jamais en production.
-if [ "$ENV" = "dev" ]; then
-  "${CLI[@]}" functions deploy seed-demo --remote="$REF"
-fi
+# La démo (fonction seed-demo, comptes et données fictives) ne passe pas par
+# ici : `scripts/demo.sh on|reset|off`, projet de dev seulement.
 echo "✓ $ENV à jour."

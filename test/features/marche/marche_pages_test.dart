@@ -207,7 +207,7 @@ void main() {
       await pump(tester, AppRouter.demandeAchatPath(_boutique, 'tv'), taille: const Size(1440, 1100));
       expect(tester.takeException(), isNull);
       expect(find.text("Demande d'achat à crédit"), findsOneWidget);
-      expect(find.text('Disponibilité'), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, 'Disponibilité'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField).at(0), 'Awa Ndiaye');
       await tester.enterText(find.byType(TextField).at(1), '699000111');

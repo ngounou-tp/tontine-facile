@@ -1,0 +1,6 @@
+// Connexion Google sur iOS : copier en Google.xcconfig (non versionné) et y
+// mettre le schéma inversé de l'identifiant client « iOS » de Google Cloud
+// (celui passé à l'app par GOOGLE_IOS_CLIENT_ID), par exemple :
+//   identifiant  1234-abcd.apps.googleusercontent.com
+//   schéma       com.googleusercontent.apps.1234-abcd
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.<identifiant>

@@ -162,9 +162,4 @@ abstract interface class MarcheRepository {
   /// État de publication sur le marché.
   Future<bool> estPubliee(String boutiqueId);
 
-  // ---------------------------------------------------------- développement
-
-  /// (Re)crée les données de démonstration autour du compte connecté
-  /// (projet de développement seulement).
-  Future<void> chargerDonneesDemo();
 }

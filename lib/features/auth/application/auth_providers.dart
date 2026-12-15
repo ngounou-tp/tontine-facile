@@ -35,12 +35,25 @@ final authStateProvider = StreamProvider<AppUser?>((ref) {
 });
 
 final authServiceProvider = Provider<AuthService>((ref) {
+  const serveur = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+  const ios = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
   return SupabaseAuthService(
     ref.watch(supabaseClientProvider).auth,
-    googleServerClientId: const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID').isEmpty
-        ? null
-        : const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID'),
+    googleServerClientId: serveur.isEmpty ? null : serveur,
+    googleIosClientId: ios.isEmpty ? null : ios,
   );
+});
+
+/// La vraie connexion Google est-elle configurée ? Demandé une fois par
+/// lancement ; en cas de doute (réseau, serveur non configuré), on laisse le
+/// bouton.
+final googleDisponibleProvider = FutureProvider<bool>((ref) async {
+  if (!SupabaseConfig.estConfigure) return true;
+  try {
+    return await ref.watch(authServiceProvider).googleDisponible();
+  } catch (_) {
+    return true;
+  }
 });
 
 /// Compteur incrémenté à chaque ouverture de l'app par un lien de

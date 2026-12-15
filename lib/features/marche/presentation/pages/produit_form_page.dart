@@ -8,6 +8,7 @@ import '../../../../app/theme.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../domain/entities/marche.dart';
+import '../../../../domain/enums/categorie_boutique.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -70,6 +71,10 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
   late var _conditions = widget.produit?.conditions ?? const ConditionsPlan();
   late final _acompte = TextEditingController(text: _entier(widget.produit?.conditions.acompte));
   late final _penalite = TextEditingController(text: _entier(widget.produit?.conditions.penaliteRetard));
+  late var _categorieProduit = widget.produit?.categorie;
+  late var _disponibilite = widget.produit?.disponibilite ?? DisponibiliteProduit.enStock;
+  late final _garantie = TextEditingController(text: widget.produit?.garantieMois?.toString() ?? '');
+  late final _livraison = TextEditingController(text: widget.produit?.livraison ?? '');
   Uint8List? _photo;
   String? _erreurNom;
   String? _erreurPrix;
@@ -87,6 +92,8 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     _prix.dispose();
     _acompte.dispose();
     _penalite.dispose();
+    _garantie.dispose();
+    _livraison.dispose();
     super.dispose();
   }
 
@@ -126,6 +133,10 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
       actif: _actif,
       conditions: conditions,
       cheminPhoto: widget.produit?.cheminPhoto,
+      categorie: _categorieProduit,
+      disponibilite: _disponibilite,
+      garantieMois: int.tryParse(_garantie.text)?.clamp(0, 120),
+      livraison: _livraison.text.trim().isEmpty ? null : _livraison.text.trim(),
     );
     final photo = _photo;
     final ok = await lancerAction(
@@ -163,7 +174,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     final prix = int.tryParse(_prix.text) ?? 0;
     final conditions = _conditionsSaisies;
     final finance = prix - conditions.acompte;
-    final categorie = ref.watch(currentBoutiqueProvider).value?.categorie;
+    final boutique = ref.watch(currentBoutiqueProvider).value;
+    final categorie = _categorieProduit ?? boutique?.categorie;
+    final categoriesBoutique = boutique?.categories ?? const <CategorieBoutique>[];
     final cheminActuel = widget.produit?.cheminPhoto;
 
     return Scaffold(
@@ -298,6 +311,74 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
             Text(l10n.planTermsTitle, style: AppTypography.sectionTitle),
             const SizedBox(height: AppSpacing.xxs),
             Text(l10n.shopProductTermsHint, style: AppTypography.secondary),
+            const SizedBox(height: AppSpacing.md),
+            // Catégorie : parmi celles de la boutique (seulement s'il y a le choix).
+            if (categoriesBoutique.length > 1) ...[
+              const SizedBox(height: AppSpacing.md),
+              LabeledField(
+                label: l10n.productFieldCategory,
+                child: Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    for (final c in categoriesBoutique)
+                      ChoiceChip(
+                        label: Text(c.label(l10n)),
+                        selected: (categorie ?? categoriesBoutique.first) == c,
+                        showCheckmark: false,
+                        selectedColor: AppColors.ink,
+                        labelStyle: AppTypography.label.copyWith(
+                          color: (categorie ?? categoriesBoutique.first) == c ? AppColors.surface : AppColors.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        onSelected: (_) => setState(() => _categorieProduit = c),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            LabeledField(
+              label: l10n.productFieldAvailability,
+              child: SegmentedButton<DisponibiliteProduit>(
+                segments: [
+                  ButtonSegment(value: DisponibiliteProduit.enStock, label: Text(l10n.productAvailabilityInStock), icon: const Icon(Icons.inventory_2_outlined)),
+                  ButtonSegment(value: DisponibiliteProduit.surCommande, label: Text(l10n.productAvailabilityOnOrder), icon: const Icon(Icons.schedule_outlined)),
+                ],
+                selected: {_disponibilite},
+                showSelectedIcon: false,
+                onSelectionChanged: (choix) => setState(() => _disponibilite = choix.first),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: LabeledField(
+                    label: l10n.productFieldWarranty,
+                    help: l10n.productFieldWarrantyHelp,
+                    child: TextField(
+                      controller: _garantie,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: LabeledField(
+                    label: l10n.productFieldDelivery,
+                    child: TextField(
+                      controller: _livraison,
+                      maxLength: 120,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(hintText: l10n.productFieldDeliveryHint, counterText: ''),
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.md),
             LabeledField(
               label: l10n.shopProductDeposit,

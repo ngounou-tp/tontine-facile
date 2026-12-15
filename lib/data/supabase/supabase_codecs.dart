@@ -73,7 +73,9 @@ Boutique boutiqueFromRows(Row groupe, Row profil, Row? versement) => Boutique(
       id: groupe['id'] as String,
       nom: groupe['name'] as String,
       categorie: CategorieBoutique.fromId(profil['category'] as String),
+      autresCategories: categoriesFromRow(profil['categories']).skip(1).toList(),
       ville: profil['town'] as String,
+      quartier: profil['neighborhood'] as String?,
       telephoneContact: decodeNumero(profil['contact_phone']),
       description: profil['description'] as String?,
       versement: versement == null ? null : compteVersementFromRow(versement),
@@ -85,10 +87,19 @@ CompteVersement compteVersementFromRow(Row row) => CompteVersement(
       titulaire: row['holder_name'] as String,
     );
 
+/// `shop_profiles.categories` (tableau d'identifiants) ; les inconnus sont
+/// ignorés.
+List<CategorieBoutique> categoriesFromRow(Object? valeur) => [
+      for (final id in (valeur as List? ?? const []).cast<String>())
+        if (CategorieBoutique.values.any((c) => c.id == id)) CategorieBoutique.fromId(id),
+    ];
+
 /// Paramètre `p_profile` de `create_shop`.
 Row profilBoutiqueToRow(Boutique boutique) => {
       'category': boutique.categorie.id,
+      'categories': [for (final c in boutique.categories) c.id],
       'town': boutique.ville.trim(),
+      if (boutique.quartier?.trim().isNotEmpty ?? false) 'neighborhood': boutique.quartier!.trim(),
       'contact_phone': boutique.telephoneContact.chiffres,
       if (boutique.description?.trim().isNotEmpty ?? false) 'description': boutique.description!.trim(),
     };

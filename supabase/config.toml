@@ -66,8 +66,17 @@ verify_jwt = false
 [functions.reconcile]
 verify_jwt = false
 
+# Démo (projet de dev seulement, voir scripts/demo.sh) : clé secrète ou
+# publique, pas de JWT d'utilisateur.
+[functions.seed-demo]
+verify_jwt = false
+
+# Production : activé. GOOGLE_WEB_CLIENT_ID = identifiant client « Web »,
+# suivi des clients « iOS » et « Android » séparés par des virgules (jetons
+# d'identité acceptés) ; GOOGLE_CLIENT_SECRET = secret du client « Web ».
+# `supabase/deploy.sh prod` refuse de pousser sans eux.
 [auth.external.google]
-enabled = false
+enabled = true
 client_id = "env(GOOGLE_WEB_CLIENT_ID)"
 secret = "env(GOOGLE_CLIENT_SECRET)"
 skip_nonce_check = true
@@ -99,3 +108,10 @@ additional_redirect_urls = [
 # création, l'app ramène à l'écran de connexion (e-mail déjà rempli).
 [remotes.dev.auth.email]
 enable_confirmations = false
+
+# Développement : Google simulé par la démo (`scripts/demo.sh on`, sélecteur
+# de comptes fictifs dans l'app). Pour essayer le vrai Google sur dev, passer
+# à true et exporter GOOGLE_WEB_CLIENT_ID / GOOGLE_CLIENT_SECRET avant
+# `supabase/deploy.sh dev`.
+[remotes.dev.auth.external.google]
+enabled = false

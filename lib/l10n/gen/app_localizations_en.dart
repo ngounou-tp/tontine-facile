@@ -1885,26 +1885,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reasonRequired => 'Please give a reason.';
 
   @override
-  String get demoTitle => 'Demo data';
-
-  @override
-  String get demoDescription =>
-      'Development project: creates sample savings groups, shops, products, purchases and payments around your account so you can try every screen.';
-
-  @override
-  String get demoLoad => 'Load demo data';
-
-  @override
-  String get demoLoadMessage =>
-      'Existing demo data will be replaced. Your own groups are not affected.';
-
-  @override
-  String get demoLoadConfirm => 'Load';
-
-  @override
-  String get demoLoaded => 'Demo data is ready.';
-
-  @override
   String get welcomeBuyTitle => 'Buy on credit';
 
   @override
@@ -5134,4 +5114,143 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get landingPhotoPaymentAlt =>
       'Two customers smile as they pay on their phones.';
+
+  @override
+  String get shopCategoriesHelp =>
+      'Pick everything you sell; the first one is your main category.';
+
+  @override
+  String get shopCategoryMain => 'Main';
+
+  @override
+  String get shopFieldNeighborhood => 'Neighbourhood or landmark (optional)';
+
+  @override
+  String get shopFieldNeighborhoodHint => 'E.g. Akwa, opposite the pharmacy';
+
+  @override
+  String get productFieldCategory => 'Category';
+
+  @override
+  String get productFieldAvailability => 'Availability';
+
+  @override
+  String get productAvailabilityInStock => 'In stock';
+
+  @override
+  String get productAvailabilityOnOrder => 'Made to order';
+
+  @override
+  String get productFieldWarranty => 'Warranty (months)';
+
+  @override
+  String get productFieldWarrantyHelp =>
+      'Leave empty if not specified; 0 for “no warranty”.';
+
+  @override
+  String get productFieldDelivery => 'Delivery (optional)';
+
+  @override
+  String get productFieldDeliveryHint => 'E.g. Douala, within 48 h';
+
+  @override
+  String productWarrantyValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+      zero: 'No warranty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productSpecsTitle => 'Details';
+
+  @override
+  String get productSpecWarranty => 'Warranty';
+
+  @override
+  String get productSpecDelivery => 'Delivery';
+
+  @override
+  String get marketInStockOnly => 'In stock only';
+
+  @override
+  String get demoAccounts => 'Demo accounts';
+
+  @override
+  String get demoAccountsIntro =>
+      'Fake data, simulated payments. Pick the journey to test — you\'re signed in right away.';
+
+  @override
+  String get demoReset => 'Reset the demo';
+
+  @override
+  String get demoResetDone => 'Demo reset.';
+
+  @override
+  String demoPassword(String motDePasse) {
+    return 'Shared password: $motDePasse';
+  }
+
+  @override
+  String get demoProfilePresident => 'Tontine president';
+
+  @override
+  String get demoProfilePresidentText =>
+      'Validate a declaration, manage members, the schedule and the pot.';
+
+  @override
+  String get demoProfileTreasurer => 'Treasurer (committee)';
+
+  @override
+  String get demoProfileTreasurerText =>
+      'Contributions and payouts, two groups and two shops to switch between.';
+
+  @override
+  String get demoProfileMember => 'Tontine member';
+
+  @override
+  String get demoProfileMemberText =>
+      'A pending declaration, their turn, a pot to receive.';
+
+  @override
+  String get demoProfileShop => 'Shop owner';
+
+  @override
+  String get demoProfileShopText =>
+      'Multi-category shop, requests to handle, payments, statistics.';
+
+  @override
+  String get demoProfileCustomer => 'Market customer';
+
+  @override
+  String get demoProfileCustomerText =>
+      'One order in every state: pay, confirm receipt, report a problem.';
+
+  @override
+  String get demoProfileNew => 'New account';
+
+  @override
+  String demoProfileNewText(String code) {
+    return 'Welcome page, create a tontine or a shop, or join with code $code.';
+  }
+
+  @override
+  String get googleSimTitle => 'Choose an account';
+
+  @override
+  String get googleSimSubtitle => 'to continue to DjanguiBook';
+
+  @override
+  String get googleSimFirstTime => 'First sign-in';
+
+  @override
+  String get googleSimReal => 'Use a real Google account';
+
+  @override
+  String get googleSimNote =>
+      'Development project simulation: nothing is sent to Google. The \"First sign-in\" account starts from scratch each time the demo is reset.';
 }

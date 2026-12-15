@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
-import '../../../../data/supabase/supabase_config.dart';
 import '../../../../domain/entities/adhesion.dart';
 import '../../../../domain/entities/tour.dart';
 import '../../../../domain/enums/statut_tour.dart';
@@ -13,11 +12,8 @@ import '../../../../domain/enums/type_groupe.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/state/flash_message.dart';
-import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/carnet.dart';
-import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/loading_view.dart';
 import '../../../../shared/widgets/monogram.dart';
@@ -26,8 +22,6 @@ import '../../../auth/application/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
 import '../../../cotisations/application/cotisations_providers.dart';
 import '../../../echeancier/application/echeancier_providers.dart';
-import '../../../marche/application/marche_providers.dart';
-import '../../../marche/presentation/widgets/marche_widgets.dart' show lancerAction;
 import '../../../membres/application/membres_providers.dart';
 import '../../../tontine/presentation/widgets/accueil_carnet.dart' show beneficiaireDuTour;
 
@@ -196,7 +190,6 @@ class MesGroupesPage extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           marche,
-          if (!SupabaseConfig.estProduction) ...[const SizedBox(height: AppSpacing.lg), const _DonneesDemo()],
         ],
       );
     }
@@ -234,7 +227,6 @@ class MesGroupesPage extends ConsumerWidget {
         const _Rejoindre(),
         const SizedBox(height: AppSpacing.md),
         marche,
-        if (!SupabaseConfig.estProduction) ...[const SizedBox(height: AppSpacing.lg), const _DonneesDemo()],
       ],
     );
   }
@@ -468,58 +460,6 @@ class _Tuile extends StatelessWidget {
       );
 }
 
-/// Projet de développement seulement : recrée un monde de démonstration
-/// complet (tontines, boutiques, produits, achats, paiements) autour du
-/// compte connecté.
-class _DonneesDemo extends ConsumerWidget {
-  const _DonneesDemo();
-
-  Future<void> _charger(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final ok = await confirmer(
-      context,
-      titre: l10n.demoLoad,
-      message: l10n.demoLoadMessage,
-      libelleConfirmation: l10n.demoLoadConfirm,
-    );
-    if (!ok || !context.mounted) return;
-    final fait = await lancerAction(context, ref, (depot) => depot.chargerDonneesDemo(), succes: l10n.demoLoaded);
-    if (fait) ref.invalidate(sessionProvider);
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final occupe = ref.watch(actionMarcheProvider).isLoading;
-    return AppCard(
-      borderColor: AppColors.warning.withValues(alpha: 0.5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.science_outlined, color: AppColors.warningInk),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(l10n.demoTitle, style: AppTypography.bodyStrong)),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(l10n.demoDescription, style: AppTypography.secondary),
-          const SizedBox(height: AppSpacing.sm),
-          AppButton(
-            label: l10n.demoLoad,
-            icon: Icons.auto_awesome_outlined,
-            variant: AppButtonVariant.secondary,
-            busy: occupe,
-            onPressed: occupe ? null : () => _charger(context, ref),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Ligne d'action compacte (Linear) : icône teintée, libellé, chevron.
 class _Action extends StatelessWidget {
   const _Action({
     required this.icon,

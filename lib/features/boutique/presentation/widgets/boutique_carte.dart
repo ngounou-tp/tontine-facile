@@ -16,7 +16,10 @@ import 'categorie_grid.dart';
 /// carte aux deux endroits : ce que le commerçant compose est exactement
 /// ce qu'il retrouve ensuite.
 class BoutiqueCarte extends StatelessWidget {
-  const BoutiqueCarte({required this.nom, this.categorie, this.ville = '', this.telephone, this.etiquette, super.key});
+  const BoutiqueCarte({required this.nom, this.categorie, this.ville = '', this.telephone, this.etiquette, this.contour = false, super.key});
+
+  /// Filet clair autour de la carte, quand elle est posée sur la nuit.
+  final bool contour;
 
   final String nom;
   final CategorieBoutique? categorie;
@@ -38,7 +41,11 @@ class BoutiqueCarte extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(AppSpacing.cardRadius + 4)),
+      decoration: BoxDecoration(
+        color: AppColors.ink,
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius + 4),
+        border: contour ? Border.all(color: Colors.white.withValues(alpha: 0.16)) : null,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -41,7 +41,9 @@ class SupabaseMarcheRepository implements MarcheRepository {
           id: ligne['group_id'] as String,
           nom: ligne['name'] as String,
           categorie: CategorieBoutique.fromId(ligne['category'] as String),
+          autresCategories: categoriesFromRow(ligne['categories']).skip(1).toList(),
           ville: ligne['town'] as String,
+          quartier: ligne['neighborhood'] as String?,
           description: ligne['description'] as String?,
           telephone: ligne['contact_phone'] as String,
           nombreProduits: decodeInt(ligne['products_count']),
@@ -257,6 +259,10 @@ class SupabaseMarcheRepository implements MarcheRepository {
       'cancellation_policy': conditions.politique.id,
       'cancellation_fee_percent': conditions.pourcentageFrais,
       'photo_path': ?nouvellePhoto,
+      'category': produit.categorie?.id,
+      'availability': produit.disponibilite.id,
+      'warranty_months': produit.garantieMois,
+      'delivery': (produit.livraison?.trim().isEmpty ?? true) ? null : produit.livraison!.trim(),
     };
     if (produit.id.isEmpty) {
       await _db.from('shop_products').insert({...champs, 'group_id': produit.boutiqueId});
@@ -396,11 +402,6 @@ class SupabaseMarcheRepository implements MarcheRepository {
     return ligne?['listed'] as bool? ?? false;
   });
 
-  // ---------------------------------------------------------- développement
-
-  @override
-  Future<void> chargerDonneesDemo() => _fonction('seed-demo', const {});
-
   // -------------------------------------------------------------- interne
 
   Future<void> _envoyer(String bucket, String chemin, Uint8List octets) => _client.storage.from(bucket).uploadBinary(
@@ -491,6 +492,10 @@ class SupabaseMarcheRepository implements MarcheRepository {
         actif: ligne['active'] as bool? ?? true,
         conditions: _conditions(ligne),
         cheminPhoto: ligne['photo_path'] as String?,
+        categorie: ligne['category'] == null ? null : CategorieBoutique.fromId(ligne['category'] as String),
+        disponibilite: DisponibiliteProduit.fromId(ligne['availability'] as String?),
+        garantieMois: ligne['warranty_months'] == null ? null : decodeInt(ligne['warranty_months']),
+        livraison: ligne['delivery'] as String?,
       );
 
   static DateTime? _instant(Object? valeur) => valeur == null ? null : DateTime.parse(valeur as String).toLocal();

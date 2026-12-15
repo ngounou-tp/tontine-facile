@@ -271,6 +271,9 @@ class FakeAuthService implements AuthService {
 
   @override
   Future<AppUser?> signInWithGoogle() async => null;
+
+  @override
+  Future<bool> googleDisponible() async => true;
   @override
   Future<AppUser?> signInWithApple() async => null;
 
@@ -373,7 +376,9 @@ class FakeGroupesRepository implements GroupesRepository {
       id: groupeId,
       nom: boutique.nom,
       categorie: boutique.categorie,
+      autresCategories: boutique.autresCategories,
       ville: boutique.ville,
+      quartier: boutique.quartier,
       telephoneContact: boutique.telephoneContact,
       description: boutique.description,
       versement: boutique.versement,
@@ -471,7 +476,9 @@ class FakeBoutiqueRepository implements BoutiqueRepository {
       id: boutique.id,
       nom: boutique.nom,
       categorie: boutique.categorie,
+      autresCategories: boutique.autresCategories,
       ville: boutique.ville,
+      quartier: boutique.quartier,
       telephoneContact: boutique.telephoneContact,
       description: boutique.description,
       versement: compte,
@@ -1112,8 +1119,6 @@ class FakeMarcheRepository implements MarcheRepository {
   @override
   Future<bool> estPubliee(String boutiqueId) async => publiees.contains(boutiqueId);
 
-  @override
-  Future<void> chargerDonneesDemo() async => appels.add('chargerDonneesDemo');
 }
 
 /// Boîte de réception en mémoire.

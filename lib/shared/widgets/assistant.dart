@@ -5,6 +5,8 @@ import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../layout/disposition.dart';
 import 'app_button.dart';
+import 'brand_backdrop.dart' show TonDeMarque;
+import 'fond_orbites.dart';
 
 /// Une étape d'un [AssistantCreation].
 class EtapeAssistant {
@@ -129,18 +131,25 @@ class AssistantCreation extends StatelessWidget {
   Widget _grandEcran(BuildContext context, Widget contenuAnime) {
     final l10n = context.l10n;
     final e = etapes[etape];
-    return SafeArea(
-      child: Row(
+    // Fenêtre basse (portable) : marges resserrées, pour que l'étape tienne
+    // sans défiler.
+    final serre = MediaQuery.sizeOf(context).height < 950;
+    return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Les étapes, et l'aperçu de ce qu'on est en train de créer.
-          Container(
+          // Les étapes, et l'aperçu de ce qu'on est en train de créer, sur la
+          // nuit de la marque : un dégradé discret, ses orbites à peine
+          // tracées.
+          SizedBox(
             width: 340,
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              border: Border(right: BorderSide(color: AppColors.line)),
-            ),
-            child: SingleChildScrollView(
+            child: FondOrbites.sombre(
+              centre: const Alignment(-1.3, 1.2),
+              avecTours: false,
+              child: TonDeMarque(
+                clair: false,
+                child: SafeArea(
+                  right: false,
+                  child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,18 +158,18 @@ class AssistantCreation extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
                       onPressed: occupe ? null : onQuitter,
-                      style: TextButton.styleFrom(foregroundColor: AppColors.slate, padding: EdgeInsets.zero),
+                      style: TextButton.styleFrom(foregroundColor: AppColors.onInkMuted, padding: EdgeInsets.zero),
                       icon: const Icon(Icons.arrow_back_rounded, size: 18),
                       label: Text(l10n.commonBack),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(height: serre ? AppSpacing.sm : AppSpacing.md),
                   Text(
                     titre,
-                    style: AppTypography.pageTitle.copyWith(fontSize: 26, height: 1.2, letterSpacing: -0.6),
+                    style: AppTypography.pageTitle.copyWith(fontSize: 26, height: 1.2, letterSpacing: -0.6, color: AppColors.surface),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(l10n.wizardSteps.toUpperCase(), style: AppTypography.overline.copyWith(letterSpacing: 0.6)),
+                  SizedBox(height: serre ? AppSpacing.lg : AppSpacing.xl),
+                  Text(l10n.wizardSteps.toUpperCase(), style: AppTypography.overline.copyWith(letterSpacing: 0.6, color: AppColors.onInkMuted)),
                   const SizedBox(height: AppSpacing.sm),
                   for (var i = 0; i < etapes.length; i++)
                     _LigneEtape(
@@ -170,16 +179,26 @@ class AssistantCreation extends StatelessWidget {
                       derniere: i == etapes.length - 1,
                       onTap: occupe ? null : () => _aller(i),
                     ),
-                  if (apercu != null) ...[const SizedBox(height: AppSpacing.xl), apercu!],
+                  if (apercu != null) ...[SizedBox(height: serre ? AppSpacing.lg : AppSpacing.xl), apercu!],
                 ],
+              ),
+                  ),
+                ),
               ),
             ),
           ),
-          // Le formulaire : une carte centrée, ses actions dessous.
+          // Le formulaire : une carte centrée ; ses actions restent en bas de
+          // l'écran, visibles sans défiler.
           Expanded(
+            child: SafeArea(
+              left: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
             child: SingleChildScrollView(
               key: cleFormulaire,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl, vertical: AppSpacing.xl + AppSpacing.md),
+              padding: EdgeInsets.fromLTRB(AppSpacing.xxl, serre ? AppSpacing.lg : AppSpacing.xl + AppSpacing.md, AppSpacing.xxl, AppSpacing.md),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 640),
@@ -190,15 +209,15 @@ class AssistantCreation extends StatelessWidget {
                       const SizedBox(height: AppSpacing.xxs),
                       Semantics(
                         header: true,
-                        child: Text(e.titre, style: AppTypography.pageTitle.copyWith(fontSize: 32, height: 1.15, letterSpacing: -0.8)),
+                        child: Text(e.titre, style: AppTypography.pageTitle.copyWith(fontSize: serre ? 28 : 32, height: 1.15, letterSpacing: -0.8)),
                       ),
                       if (e.sousTitre != null) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(e.sousTitre!, style: AppTypography.body.copyWith(color: AppColors.slate, fontSize: 16)),
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(e.sousTitre!, style: AppTypography.body.copyWith(color: AppColors.slate, fontSize: serre ? 15 : 16)),
                       ],
-                      const SizedBox(height: AppSpacing.lg),
+                      SizedBox(height: serre ? AppSpacing.md : AppSpacing.lg),
                       Container(
-                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        padding: EdgeInsets.all(serre ? AppSpacing.lg : AppSpacing.xl),
                         decoration: BoxDecoration(
                           color: AppColors.surface,
                           borderRadius: BorderRadius.circular(AppSpacing.sheetRadius - AppSpacing.xs),
@@ -207,10 +226,31 @@ class AssistantCreation extends StatelessWidget {
                         ),
                         child: contenuAnime,
                       ),
-                      const SizedBox(height: AppSpacing.lg),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+                  ),
+                  // Barre d'actions fixe : la note de ce qui manque, puis
+                  // Précédent / Suivant ou l'envoi.
+                  DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: AppColors.canvas,
+                      border: Border(top: BorderSide(color: AppColors.line)),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl, vertical: serre ? AppSpacing.sm : AppSpacing.md),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 640),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
                       if (_derniere && _incompletes.isNotEmpty) ...[
                         _NoteIncomplete(etapes: etapes, incompletes: _incompletes, onAllerA: _aller),
-                        const SizedBox(height: AppSpacing.md),
+                        const SizedBox(height: AppSpacing.sm),
                       ],
                       Row(
                         children: [
@@ -231,14 +271,17 @@ class AssistantCreation extends StatelessWidget {
                           SizedBox(width: 240, child: _boutonPrincipal(context)),
                         ],
                       ),
-                    ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
         ],
-      ),
     );
   }
 
@@ -407,20 +450,30 @@ class _Transition extends StatelessWidget {
 /// Pastille d'une étape : numéro, coche (terminée), point d'exclamation (à
 /// compléter). Encre pour l'étape courante — pas de bleu vif.
 class _Pastille extends StatelessWidget {
-  const _Pastille({required this.numero, required this.statut, this.taille = 28});
+  const _Pastille({required this.numero, required this.statut, this.taille = 28, this.sombre = false});
 
   final int numero;
   final _Statut statut;
   final double taille;
 
+  /// Sur la nuit (panneau des étapes, grand écran).
+  final bool sombre;
+
   @override
   Widget build(BuildContext context) {
-    final (fond, bord, encre) = switch (statut) {
-      _Statut.courante => (AppColors.ink, AppColors.ink, AppColors.surface),
-      _Statut.terminee => (AppColors.success, AppColors.success, AppColors.surface),
-      _Statut.aCompleter => (AppColors.surface, AppColors.danger, AppColors.danger),
-      _Statut.aRemplir => (AppColors.surface, AppColors.line, AppColors.slate),
-    };
+    final (fond, bord, encre) = sombre
+        ? switch (statut) {
+            _Statut.courante => (AppColors.surface, AppColors.surface, AppColors.ink),
+            _Statut.terminee => (AppColors.success, AppColors.success, AppColors.surface),
+            _Statut.aCompleter => (Colors.transparent, _dangerSurNuit, _dangerSurNuit),
+            _Statut.aRemplir => (Colors.transparent, Colors.white.withValues(alpha: 0.28), AppColors.onInkMuted),
+          }
+        : switch (statut) {
+            _Statut.courante => (AppColors.ink, AppColors.ink, AppColors.surface),
+            _Statut.terminee => (AppColors.success, AppColors.success, AppColors.surface),
+            _Statut.aCompleter => (AppColors.surface, AppColors.danger, AppColors.danger),
+            _Statut.aRemplir => (AppColors.surface, AppColors.line, AppColors.slate),
+          };
     return AnimatedContainer(
       duration: AppMotion.fast,
       curve: AppMotion.easeOut,
@@ -437,8 +490,11 @@ class _Pastille extends StatelessWidget {
   }
 }
 
-/// Ligne de la liste des étapes (grand écran) : pastille, titre, état ; un
-/// filet relie les pastilles.
+/// Rouge lisible sur la nuit : le rouge d'alerte, éclairci.
+final _dangerSurNuit = Color.lerp(AppColors.danger, Colors.white, 0.4)!;
+
+/// Ligne de la liste des étapes (grand écran, sur la nuit) : pastille,
+/// titre, état ; un filet relie les pastilles.
 class _LigneEtape extends StatefulWidget {
   const _LigneEtape({required this.numero, required this.etape, required this.statut, required this.derniere, this.onTap});
 
@@ -460,10 +516,10 @@ class _LigneEtapeState extends State<_LigneEtape> {
     final l10n = context.l10n;
     final courante = widget.statut == _Statut.courante;
     final (etat, couleurEtat) = switch (widget.statut) {
-      _Statut.courante => (null, AppColors.slate),
-      _Statut.terminee => (l10n.wizardStepDone, AppColors.success),
-      _Statut.aCompleter => (l10n.wizardStepToComplete, AppColors.danger),
-      _Statut.aRemplir => (l10n.wizardStepTodo, AppColors.slate),
+      _Statut.courante => (null, AppColors.onInkMuted),
+      _Statut.terminee => (l10n.wizardStepDone, Color.lerp(AppColors.success, Colors.white, 0.35)!),
+      _Statut.aCompleter => (l10n.wizardStepToComplete, _dangerSurNuit),
+      _Statut.aRemplir => (l10n.wizardStepTodo, AppColors.onInkMuted),
     };
     return Semantics(
       button: true,
@@ -485,13 +541,15 @@ class _LigneEtapeState extends State<_LigneEtape> {
                     width: 28,
                     child: Column(
                       children: [
-                        _Pastille(numero: widget.numero, statut: widget.statut),
+                        _Pastille(numero: widget.numero, statut: widget.statut, sombre: true),
                         if (!widget.derniere)
                           Expanded(
                             child: Container(
                               width: 1.5,
                               margin: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-                              color: widget.statut == _Statut.terminee ? AppColors.success.withValues(alpha: 0.5) : AppColors.line,
+                              color: widget.statut == _Statut.terminee
+                                  ? AppColors.success.withValues(alpha: 0.6)
+                                  : Colors.white.withValues(alpha: 0.14),
                             ),
                           ),
                       ],
@@ -505,7 +563,9 @@ class _LigneEtapeState extends State<_LigneEtape> {
                       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                       decoration: BoxDecoration(
-                        color: courante ? AppColors.canvas : (_survol ? AppColors.canvas.withValues(alpha: 0.6) : Colors.transparent),
+                        color: courante
+                            ? Colors.white.withValues(alpha: 0.09)
+                            : (_survol ? Colors.white.withValues(alpha: 0.05) : Colors.transparent),
                         borderRadius: BorderRadius.circular(AppSpacing.sm),
                       ),
                       child: Column(
@@ -513,11 +573,14 @@ class _LigneEtapeState extends State<_LigneEtape> {
                         children: [
                           Text(
                             widget.etape.titre,
-                            style: AppTypography.body.copyWith(fontWeight: courante ? FontWeight.w700 : FontWeight.w500, color: AppColors.ink),
+                            style: AppTypography.body.copyWith(
+                              fontWeight: courante ? FontWeight.w700 : FontWeight.w500,
+                              color: courante ? AppColors.surface : AppColors.surface.withValues(alpha: 0.86),
+                            ),
                           ),
                           if (etat != null) Text(etat, style: AppTypography.micro.copyWith(color: couleurEtat, fontWeight: FontWeight.w600)),
                           if (courante && widget.etape.sousTitre != null)
-                            Text(widget.etape.sousTitre!, style: AppTypography.secondary.copyWith(fontSize: 13)),
+                            Text(widget.etape.sousTitre!, style: AppTypography.secondary.copyWith(fontSize: 13, color: AppColors.onInkMuted)),
                         ],
                       ),
                     ),

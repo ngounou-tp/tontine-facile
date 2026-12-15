@@ -3254,42 +3254,6 @@ abstract class AppLocalizations {
   /// **'Indiquez un motif.'**
   String get reasonRequired;
 
-  /// No description provided for @demoTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Données de démonstration'**
-  String get demoTitle;
-
-  /// No description provided for @demoDescription.
-  ///
-  /// In fr, this message translates to:
-  /// **'Projet de développement : crée des tontines, des boutiques, des produits, des achats et des paiements fictifs autour de votre compte pour essayer chaque écran.'**
-  String get demoDescription;
-
-  /// No description provided for @demoLoad.
-  ///
-  /// In fr, this message translates to:
-  /// **'Charger les données de démo'**
-  String get demoLoad;
-
-  /// No description provided for @demoLoadMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les données de démonstration existantes seront remplacées. Vos propres groupes ne sont pas touchés.'**
-  String get demoLoadMessage;
-
-  /// No description provided for @demoLoadConfirm.
-  ///
-  /// In fr, this message translates to:
-  /// **'Charger'**
-  String get demoLoadConfirm;
-
-  /// No description provided for @demoLoaded.
-  ///
-  /// In fr, this message translates to:
-  /// **'Données de démonstration prêtes.'**
-  String get demoLoaded;
-
   /// No description provided for @welcomeBuyTitle.
   ///
   /// In fr, this message translates to:
@@ -8535,6 +8499,240 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Deux clients sourient en payant sur leur téléphone.'**
   String get landingPhotoPaymentAlt;
+
+  /// No description provided for @shopCategoriesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez tout ce que vous vendez ; la première est la catégorie principale.'**
+  String get shopCategoriesHelp;
+
+  /// No description provided for @shopCategoryMain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Principale'**
+  String get shopCategoryMain;
+
+  /// No description provided for @shopFieldNeighborhood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier ou repère (facultatif)'**
+  String get shopFieldNeighborhood;
+
+  /// No description provided for @shopFieldNeighborhoodHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Akwa, face à la pharmacie'**
+  String get shopFieldNeighborhoodHint;
+
+  /// No description provided for @productFieldCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get productFieldCategory;
+
+  /// No description provided for @productFieldAvailability.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibilité'**
+  String get productFieldAvailability;
+
+  /// No description provided for @productAvailabilityInStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'En stock'**
+  String get productAvailabilityInStock;
+
+  /// No description provided for @productAvailabilityOnOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur commande'**
+  String get productAvailabilityOnOrder;
+
+  /// No description provided for @productFieldWarranty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garantie (mois)'**
+  String get productFieldWarranty;
+
+  /// No description provided for @productFieldWarrantyHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laissez vide si elle n\'est pas précisée ; 0 pour « sans garantie ».'**
+  String get productFieldWarrantyHelp;
+
+  /// No description provided for @productFieldDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison (facultatif)'**
+  String get productFieldDelivery;
+
+  /// No description provided for @productFieldDeliveryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Douala, sous 48 h'**
+  String get productFieldDeliveryHint;
+
+  /// No description provided for @productWarrantyValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Sans garantie} =1{1 mois} other{{count} mois}}'**
+  String productWarrantyValue(int count);
+
+  /// No description provided for @productSpecsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caractéristiques'**
+  String get productSpecsTitle;
+
+  /// No description provided for @productSpecWarranty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garantie'**
+  String get productSpecWarranty;
+
+  /// No description provided for @productSpecDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison'**
+  String get productSpecDelivery;
+
+  /// No description provided for @marketInStockOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'En stock uniquement'**
+  String get marketInStockOnly;
+
+  /// No description provided for @demoAccounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptes de démonstration'**
+  String get demoAccounts;
+
+  /// No description provided for @demoAccountsIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données fictives, paiements simulés. Choisissez le parcours à tester : la connexion est immédiate.'**
+  String get demoAccountsIntro;
+
+  /// No description provided for @demoReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser la démo'**
+  String get demoReset;
+
+  /// No description provided for @demoResetDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démo remise à neuf.'**
+  String get demoResetDone;
+
+  /// No description provided for @demoPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe commun : {motDePasse}'**
+  String demoPassword(String motDePasse);
+
+  /// No description provided for @demoProfilePresident.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présidente de tontine'**
+  String get demoProfilePresident;
+
+  /// No description provided for @demoProfilePresidentText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider une déclaration, gérer les membres, l\'échéancier et la cagnotte.'**
+  String get demoProfilePresidentText;
+
+  /// No description provided for @demoProfileTreasurer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trésorier (bureau)'**
+  String get demoProfileTreasurer;
+
+  /// No description provided for @demoProfileTreasurerText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisations et versements, deux groupes et deux boutiques à basculer.'**
+  String get demoProfileTreasurerText;
+
+  /// No description provided for @demoProfileMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre d\'une tontine'**
+  String get demoProfileMember;
+
+  /// No description provided for @demoProfileMemberText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sa déclaration en attente, son tour, sa cagnotte à recevoir.'**
+  String get demoProfileMemberText;
+
+  /// No description provided for @demoProfileShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commerçante'**
+  String get demoProfileShop;
+
+  /// No description provided for @demoProfileShopText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique multi-catégories, demandes à traiter, paiements, statistiques.'**
+  String get demoProfileShopText;
+
+  /// No description provided for @demoProfileCustomer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client du marché'**
+  String get demoProfileCustomer;
+
+  /// No description provided for @demoProfileCustomerText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une commande dans chaque état : payer, confirmer la réception, signaler.'**
+  String get demoProfileCustomerText;
+
+  /// No description provided for @demoProfileNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau compte'**
+  String get demoProfileNew;
+
+  /// No description provided for @demoProfileNewText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Page Bienvenue, créer une tontine ou une boutique, ou rejoindre avec le code {code}.'**
+  String demoProfileNewText(String code);
+
+  /// No description provided for @googleSimTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un compte'**
+  String get googleSimTitle;
+
+  /// No description provided for @googleSimSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'pour continuer vers DjanguiBook'**
+  String get googleSimSubtitle;
+
+  /// No description provided for @googleSimFirstTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Premier passage'**
+  String get googleSimFirstTime;
+
+  /// No description provided for @googleSimReal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser un vrai compte Google'**
+  String get googleSimReal;
+
+  /// No description provided for @googleSimNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Simulation du projet de développement : rien n\'est envoyé à Google. Le compte « Premier passage » repart de zéro à chaque réinitialisation de la démo.'**
+  String get googleSimNote;
 }
 
 class _AppLocalizationsDelegate

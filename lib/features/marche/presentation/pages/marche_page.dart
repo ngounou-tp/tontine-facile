@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/utils/amount_formatter.dart';
-import '../../../../data/supabase/supabase_config.dart';
 import '../../../../domain/entities/marche.dart';
 import '../../../../domain/enums/categorie_boutique.dart';
 import '../../../../l10n/domain_labels.dart';
@@ -24,6 +23,10 @@ enum _Vue { equipements, boutiques }
 enum _Tri { prixCroissant, prixDecroissant }
 
 /// « Ou 6 × 30 000/mois » : le plan d'un produit en une ligne.
+/// Catégorie d'un article : la sienne, à défaut celle de sa boutique (une
+/// boutique vend dans plusieurs catégories).
+CategorieBoutique categorieArticle(ArticleMarche a) => a.produit.categorie ?? a.boutique.categorie;
+
 String texteCredit(AppLocalizations l10n, Produit p) => p.periodicite == PeriodiciteAchat.mensuelle
     ? l10n.marketCreditMonthly(p.echeances, formatNumber(p.montantEcheance))
     : l10n.marketCreditWeekly(p.echeances, formatNumber(p.montantEcheance));
@@ -49,16 +52,13 @@ class _MarchePageState extends ConsumerState<MarchePage> {
   CategorieBoutique? _categorie;
   int? _prixMax;
 
+  /// Seulement ce qui peut être remis tout de suite.
+  var _enStockSeul = false;
+
   @override
   void dispose() {
     _recherche.dispose();
     super.dispose();
-  }
-
-  Future<void> _chargerDemo() async {
-    final l10n = context.l10n;
-    final ok = await lancerAction(context, ref, (depot) => depot.chargerDonneesDemo(), succes: l10n.demoLoaded);
-    if (ok) ref.invalidate(boutiquesMarcheProvider);
   }
 
   bool _correspond(String texte) {
@@ -72,7 +72,6 @@ class _MarchePageState extends ConsumerState<MarchePage> {
     final style = context.styleAppli;
     final boutiquesAsync = ref.watch(boutiquesMarcheProvider);
     final catalogueAsync = ref.watch(catalogueMarcheProvider);
-    final chargementDemo = ref.watch(actionMarcheProvider).isLoading;
 
     Future<void> rafraichir() async {
       ref.invalidate(boutiquesMarcheProvider);
@@ -102,7 +101,6 @@ class _MarchePageState extends ConsumerState<MarchePage> {
       return PageCarnet(titre: l10n.marketTitle, actions: actions, enfants: const [LoadingView()]);
     }
     if (boutiques.isEmpty) {
-      final demo = !SupabaseConfig.estProduction && !chargementDemo;
       return PageCarnet(
         titre: l10n.marketTitle,
         actions: actions,
@@ -111,17 +109,21 @@ class _MarchePageState extends ConsumerState<MarchePage> {
           EmptyState(
             icon: Icons.storefront_outlined,
             message: l10n.marketEmpty,
-            actionLabel: demo ? l10n.demoLoad : null,
-            onAction: demo ? _chargerDemo : null,
           ),
         ],
       );
     }
 
-    final categories = {for (final b in boutiques) b.categorie}.toList()..sort((a, b) => a.index.compareTo(b.index));
+    // Toutes les catégories en vente : celles des produits et des boutiques.
+    final categories = {
+      for (final a in catalogue) categorieArticle(a),
+      for (final b in boutiques) ...b.categories,
+    }.toList()
+      ..sort((a, b) => a.index.compareTo(b.index));
     final articles = catalogue
-        .where((a) => _categorie == null || a.boutique.categorie == _categorie)
+        .where((a) => _categorie == null || categorieArticle(a) == _categorie)
         .where((a) => _prixMax == null || a.produit.prix <= _prixMax!)
+        .where((a) => !_enStockSeul || a.produit.disponibilite == DisponibiliteProduit.enStock)
         .where((a) => _correspond('${a.produit.nom} ${a.boutique.nom} ${a.boutique.ville}'))
         .toList();
     if (_tri == _Tri.prixDecroissant) {
@@ -130,8 +132,8 @@ class _MarchePageState extends ConsumerState<MarchePage> {
       articles.sort((a, b) => a.produit.prix.compareTo(b.produit.prix));
     }
     final boutiquesVisibles = boutiques
-        .where((b) => _categorie == null || b.categorie == _categorie)
-        .where((b) => _correspond('${b.nom} ${b.ville} ${b.description ?? ''}'))
+        .where((b) => _categorie == null || b.categories.contains(_categorie))
+        .where((b) => _correspond('${b.nom} ${b.lieu} ${b.description ?? ''}'))
         .toList();
 
     final segment = SegmentCarnet<_Vue>(
@@ -180,6 +182,8 @@ class _MarchePageState extends ConsumerState<MarchePage> {
                       prixPlafond: prixPlafond,
                       prixMax: _prixMax,
                       onPrixMax: (p) => setState(() => _prixMax = p),
+                      enStockSeul: _enStockSeul,
+                      onEnStockSeul: (v) => setState(() => _enStockSeul = v),
                       enLigne: enLigne,
                     );
                 final resultats = Column(
@@ -376,9 +380,12 @@ class _LigneArticle extends StatelessWidget {
     final p = article.produit;
     final b = article.boutique;
     return LigneCarnet(
-      tete: VisuelProduit(graine: p.nom, categorie: b.categorie, taille: 56, rayon: AppSpacing.sm),
+      tete: VisuelProduit(graine: p.nom, categorie: categorieArticle(article), taille: 56, rayon: AppSpacing.sm),
       titre: p.nom,
-      sousTitre: '${b.nom}\n${texteCredit(l10n, p)}',
+      sousTitre: [
+        p.disponibilite == DisponibiliteProduit.surCommande ? '${b.nom} · ${l10n.productAvailabilityOnOrder}' : b.nom,
+        texteCredit(l10n, p),
+      ].join('\n'),
       // Un très gros montant rétrécit au lieu de pousser le nom hors de l'écran.
       fin: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 112),
@@ -404,7 +411,7 @@ class _LigneBoutique extends StatelessWidget {
     return LigneCarnet(
       tete: VisuelProduit(graine: boutique.nom, categorie: boutique.categorie, taille: 56, rayon: AppSpacing.sm),
       titre: boutique.nom,
-      sousTitre: '${boutique.categorie.label(l10n)} · ${boutique.ville}\n${l10n.marketShopSummary(boutique.nombreProduits, formatAmount(boutique.prixMin))}',
+      sousTitre: '${boutique.categories.map((c) => c.label(l10n)).join(', ')} · ${boutique.lieu}\n${l10n.marketShopSummary(boutique.nombreProduits, formatAmount(boutique.prixMin))}',
       onTap: () => context.push(AppRouter.boutiqueMarchePath(boutique.id)),
     );
   }
@@ -507,8 +514,13 @@ class _FiltresLateraux extends StatelessWidget {
     required this.prixPlafond,
     required this.prixMax,
     required this.onPrixMax,
+    required this.enStockSeul,
+    required this.onEnStockSeul,
     this.enLigne = false,
   });
+
+  final bool enStockSeul;
+  final ValueChanged<bool> onEnStockSeul;
 
   /// Écran moyen : catégories en puces sur une ligne, prix à côté.
   final bool enLigne;
@@ -568,9 +580,14 @@ class _FiltresLateraux extends StatelessWidget {
               children: [
                 puce(l10n.marketAllCategories, catalogue.length, categorie == null, () => onCategorie(null)),
                 for (final c in categories)
-                  puce(c.label(l10n), catalogue.where((a) => a.boutique.categorie == c).length, categorie == c,
+                  puce(c.label(l10n), catalogue.where((a) => categorieArticle(a) == c).length, categorie == c,
                       () => onCategorie(categorie == c ? null : c)),
               ],
+            ),
+            FilterChip(
+              label: Text(l10n.marketInStockOnly),
+              selected: enStockSeul,
+              onSelected: onEnStockSeul,
             ),
             if (prixPlafond > 0)
               ConstrainedBox(
@@ -607,7 +624,7 @@ class _FiltresLateraux extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         ligne(l10n.marketAllCategories, catalogue.length, categorie == null, () => onCategorie(null)),
         for (final c in categories)
-          ligne(c.label(l10n), catalogue.where((a) => a.boutique.categorie == c).length, categorie == c, () => onCategorie(categorie == c ? null : c)),
+          ligne(c.label(l10n), catalogue.where((a) => categorieArticle(a) == c).length, categorie == c, () => onCategorie(categorie == c ? null : c)),
         if (prixPlafond > 0) ...[
           const SizedBox(height: AppSpacing.lg),
           Text(l10n.marketMaxPrice.toUpperCase(), style: titre),
@@ -624,6 +641,14 @@ class _FiltresLateraux extends StatelessWidget {
             onChanged: (v) => onPrixMax(v >= prixPlafond ? null : v.round()),
           ),
         ],
+        const SizedBox(height: AppSpacing.sm),
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          value: enStockSeul,
+          onChanged: onEnStockSeul,
+          title: Text(l10n.marketInStockOnly, style: AppTypography.body),
+        ),
       ],
     );
   }
@@ -681,7 +706,7 @@ class _TableauArticles extends StatelessWidget {
                         flex: 4,
                         child: Row(
                           children: [
-                            VisuelProduit(graine: a.produit.nom, categorie: a.boutique.categorie, taille: 44, rayon: AppSpacing.xs),
+                            VisuelProduit(graine: a.produit.nom, categorie: categorieArticle(a), taille: 44, rayon: AppSpacing.xs),
                             const SizedBox(width: AppSpacing.sm),
                             Flexible(
                               child: Column(
@@ -690,6 +715,8 @@ class _TableauArticles extends StatelessWidget {
                                   Text(a.produit.nom, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong),
                                   if (etroit)
                                     Text('${a.boutique.nom} · ${a.boutique.ville}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.secondary),
+                                  if (a.produit.disponibilite == DisponibiliteProduit.surCommande)
+                                    Text(l10n.productAvailabilityOnOrder, style: AppTypography.micro.copyWith(color: AppColors.warningInk, fontWeight: FontWeight.w600)),
                                 ],
                               ),
                             ),
@@ -773,7 +800,7 @@ class _CarteBoutique extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(boutique.nom, style: AppTypography.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text('${boutique.categorie.label(l10n)} · ${boutique.ville}', style: AppTypography.secondary, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text('${boutique.categories.map((c) => c.label(l10n)).join(', ')} · ${boutique.lieu}', style: AppTypography.secondary, maxLines: 2, overflow: TextOverflow.ellipsis),
                     const SizedBox(height: 2),
                     Text(
                       l10n.marketShopSummary(boutique.nombreProduits, formatAmount(boutique.prixMin)),

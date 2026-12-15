@@ -1063,12 +1063,6 @@
   "commonLess": "Moins",
   "commonMore": "Plus",
   "reasonRequired": "Indiquez un motif.",
-  "demoTitle": "Données de démonstration",
-  "demoDescription": "Projet de développement : crée des tontines, des boutiques, des produits, des achats et des paiements fictifs autour de votre compte pour essayer chaque écran.",
-  "demoLoad": "Charger les données de démo",
-  "demoLoadMessage": "Les données de démonstration existantes seront remplacées. Vos propres groupes ne sont pas touchés.",
-  "demoLoadConfirm": "Charger",
-  "demoLoaded": "Données de démonstration prêtes.",
   "welcomeBuyTitle": "Acheter à crédit",
   "welcomeBuyDescription": "Choisissez un produit dans une boutique et payez-le petit à petit.",
   "groupsMarketSection": "Acheter",
@@ -3232,5 +3226,65 @@
   "periodErrorDays": "Indiquez un nombre de jours (1 ou plus).",
   "periodErrorDayOfMonth": "Indiquez un jour entre 1 et 31.",
   "landingPhotoMeetingAlt": "Trois femmes discutent autour d'un café : leur réunion de tontine.",
-  "landingPhotoPaymentAlt": "Deux clients sourient en payant sur leur téléphone."
+  "landingPhotoPaymentAlt": "Deux clients sourient en payant sur leur téléphone.",
+  "shopCategoriesHelp": "Choisissez tout ce que vous vendez ; la première est la catégorie principale.",
+  "shopCategoryMain": "Principale",
+  "shopFieldNeighborhood": "Quartier ou repère (facultatif)",
+  "shopFieldNeighborhoodHint": "Ex. Akwa, face à la pharmacie",
+  "productFieldCategory": "Catégorie",
+  "productFieldAvailability": "Disponibilité",
+  "productAvailabilityInStock": "En stock",
+  "productAvailabilityOnOrder": "Sur commande",
+  "productFieldWarranty": "Garantie (mois)",
+  "productFieldWarrantyHelp": "Laissez vide si elle n'est pas précisée ; 0 pour « sans garantie ».",
+  "productFieldDelivery": "Livraison (facultatif)",
+  "productFieldDeliveryHint": "Ex. Douala, sous 48 h",
+  "productWarrantyValue": "{count, plural, =0{Sans garantie} =1{1 mois} other{{count} mois}}",
+  "@productWarrantyValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productSpecsTitle": "Caractéristiques",
+  "productSpecWarranty": "Garantie",
+  "productSpecDelivery": "Livraison",
+  "marketInStockOnly": "En stock uniquement",
+  "demoAccounts": "Comptes de démonstration",
+  "demoAccountsIntro": "Données fictives, paiements simulés. Choisissez le parcours à tester : la connexion est immédiate.",
+  "demoReset": "Réinitialiser la démo",
+  "demoResetDone": "Démo remise à neuf.",
+  "demoPassword": "Mot de passe commun : {motDePasse}",
+  "@demoPassword": {
+    "placeholders": {
+      "motDePasse": {
+        "type": "String"
+      }
+    }
+  },
+  "demoProfilePresident": "Présidente de tontine",
+  "demoProfilePresidentText": "Valider une déclaration, gérer les membres, l'échéancier et la cagnotte.",
+  "demoProfileTreasurer": "Trésorier (bureau)",
+  "demoProfileTreasurerText": "Cotisations et versements, deux groupes et deux boutiques à basculer.",
+  "demoProfileMember": "Membre d'une tontine",
+  "demoProfileMemberText": "Sa déclaration en attente, son tour, sa cagnotte à recevoir.",
+  "demoProfileShop": "Commerçante",
+  "demoProfileShopText": "Boutique multi-catégories, demandes à traiter, paiements, statistiques.",
+  "demoProfileCustomer": "Client du marché",
+  "demoProfileCustomerText": "Une commande dans chaque état : payer, confirmer la réception, signaler.",
+  "demoProfileNew": "Nouveau compte",
+  "demoProfileNewText": "Page Bienvenue, créer une tontine ou une boutique, ou rejoindre avec le code {code}.",
+  "@demoProfileNewText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "googleSimTitle": "Choisir un compte",
+  "googleSimSubtitle": "pour continuer vers DjanguiBook",
+  "googleSimFirstTime": "Premier passage",
+  "googleSimReal": "Utiliser un vrai compte Google",
+  "googleSimNote": "Simulation du projet de développement : rien n'est envoyé à Google. Le compte « Premier passage » repart de zéro à chaque réinitialisation de la démo."
 }

@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+// Connexion Google : valeur neutre, remplacée par Google.xcconfig s'il existe.
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.non-configure
+#include? "Google.xcconfig"

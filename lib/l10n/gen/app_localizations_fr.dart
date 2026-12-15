@@ -1899,26 +1899,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reasonRequired => 'Indiquez un motif.';
 
   @override
-  String get demoTitle => 'Données de démonstration';
-
-  @override
-  String get demoDescription =>
-      'Projet de développement : crée des tontines, des boutiques, des produits, des achats et des paiements fictifs autour de votre compte pour essayer chaque écran.';
-
-  @override
-  String get demoLoad => 'Charger les données de démo';
-
-  @override
-  String get demoLoadMessage =>
-      'Les données de démonstration existantes seront remplacées. Vos propres groupes ne sont pas touchés.';
-
-  @override
-  String get demoLoadConfirm => 'Charger';
-
-  @override
-  String get demoLoaded => 'Données de démonstration prêtes.';
-
-  @override
   String get welcomeBuyTitle => 'Acheter à crédit';
 
   @override
@@ -5182,4 +5162,143 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get landingPhotoPaymentAlt =>
       'Deux clients sourient en payant sur leur téléphone.';
+
+  @override
+  String get shopCategoriesHelp =>
+      'Choisissez tout ce que vous vendez ; la première est la catégorie principale.';
+
+  @override
+  String get shopCategoryMain => 'Principale';
+
+  @override
+  String get shopFieldNeighborhood => 'Quartier ou repère (facultatif)';
+
+  @override
+  String get shopFieldNeighborhoodHint => 'Ex. Akwa, face à la pharmacie';
+
+  @override
+  String get productFieldCategory => 'Catégorie';
+
+  @override
+  String get productFieldAvailability => 'Disponibilité';
+
+  @override
+  String get productAvailabilityInStock => 'En stock';
+
+  @override
+  String get productAvailabilityOnOrder => 'Sur commande';
+
+  @override
+  String get productFieldWarranty => 'Garantie (mois)';
+
+  @override
+  String get productFieldWarrantyHelp =>
+      'Laissez vide si elle n\'est pas précisée ; 0 pour « sans garantie ».';
+
+  @override
+  String get productFieldDelivery => 'Livraison (facultatif)';
+
+  @override
+  String get productFieldDeliveryHint => 'Ex. Douala, sous 48 h';
+
+  @override
+  String productWarrantyValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mois',
+      one: '1 mois',
+      zero: 'Sans garantie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productSpecsTitle => 'Caractéristiques';
+
+  @override
+  String get productSpecWarranty => 'Garantie';
+
+  @override
+  String get productSpecDelivery => 'Livraison';
+
+  @override
+  String get marketInStockOnly => 'En stock uniquement';
+
+  @override
+  String get demoAccounts => 'Comptes de démonstration';
+
+  @override
+  String get demoAccountsIntro =>
+      'Données fictives, paiements simulés. Choisissez le parcours à tester : la connexion est immédiate.';
+
+  @override
+  String get demoReset => 'Réinitialiser la démo';
+
+  @override
+  String get demoResetDone => 'Démo remise à neuf.';
+
+  @override
+  String demoPassword(String motDePasse) {
+    return 'Mot de passe commun : $motDePasse';
+  }
+
+  @override
+  String get demoProfilePresident => 'Présidente de tontine';
+
+  @override
+  String get demoProfilePresidentText =>
+      'Valider une déclaration, gérer les membres, l\'échéancier et la cagnotte.';
+
+  @override
+  String get demoProfileTreasurer => 'Trésorier (bureau)';
+
+  @override
+  String get demoProfileTreasurerText =>
+      'Cotisations et versements, deux groupes et deux boutiques à basculer.';
+
+  @override
+  String get demoProfileMember => 'Membre d\'une tontine';
+
+  @override
+  String get demoProfileMemberText =>
+      'Sa déclaration en attente, son tour, sa cagnotte à recevoir.';
+
+  @override
+  String get demoProfileShop => 'Commerçante';
+
+  @override
+  String get demoProfileShopText =>
+      'Boutique multi-catégories, demandes à traiter, paiements, statistiques.';
+
+  @override
+  String get demoProfileCustomer => 'Client du marché';
+
+  @override
+  String get demoProfileCustomerText =>
+      'Une commande dans chaque état : payer, confirmer la réception, signaler.';
+
+  @override
+  String get demoProfileNew => 'Nouveau compte';
+
+  @override
+  String demoProfileNewText(String code) {
+    return 'Page Bienvenue, créer une tontine ou une boutique, ou rejoindre avec le code $code.';
+  }
+
+  @override
+  String get googleSimTitle => 'Choisir un compte';
+
+  @override
+  String get googleSimSubtitle => 'pour continuer vers DjanguiBook';
+
+  @override
+  String get googleSimFirstTime => 'Premier passage';
+
+  @override
+  String get googleSimReal => 'Utiliser un vrai compte Google';
+
+  @override
+  String get googleSimNote =>
+      'Simulation du projet de développement : rien n\'est envoyé à Google. Le compte « Premier passage » repart de zéro à chaque réinitialisation de la démo.';
 }

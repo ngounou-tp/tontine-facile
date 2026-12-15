@@ -398,14 +398,27 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
       (l10n.recapGraceDays, l10n.recapGraceDaysValue(_delaiGraceJours), 2),
       (l10n.createStepShares, _modeParts.label(l10n), 3),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, (libelle, valeur, etape)) in lignes.indexed) ...[
-          if (i > 0) const Divider(height: 1, color: AppColors.line),
-          _LigneRecap(libelle: libelle, valeur: valeur, onModifier: () => _allerA(etape)),
-        ],
-      ],
+    // Deux colonnes quand la carte est large : le récapitulatif tient sans
+    // défiler.
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        final colonnes = contraintes.maxWidth >= 520 ? 2 : 1;
+        const espace = AppSpacing.lg;
+        final largeur = (contraintes.maxWidth - espace * (colonnes - 1)) / colonnes;
+        return Wrap(
+          spacing: espace,
+          children: [
+            for (final (libelle, valeur, etape) in lignes)
+              SizedBox(
+                width: largeur,
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
+                  child: _LigneRecap(libelle: libelle, valeur: valeur, onModifier: () => _allerA(etape)),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -422,20 +435,23 @@ class _LigneRecap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Libellé au-dessus, valeur dessous : se lit aussi en deux colonnes.
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(
         children: [
-          Expanded(flex: 2, child: Text(libelle, style: AppTypography.secondary)),
-          const SizedBox(width: AppSpacing.sm),
           Expanded(
-            flex: 3,
-            child: Text(
-              valeur ?? l10n.wizardMissing,
-              textAlign: TextAlign.end,
-              style: valeur == null
-                  ? AppTypography.body.copyWith(color: AppColors.danger, fontWeight: FontWeight.w600)
-                  : AppTypography.body.copyWith(fontWeight: FontWeight.w600),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(libelle, style: AppTypography.secondary.copyWith(fontSize: 13)),
+                Text(
+                  valeur ?? l10n.wizardMissing,
+                  style: valeur == null
+                      ? AppTypography.body.copyWith(color: AppColors.danger, fontWeight: FontWeight.w600)
+                      : AppTypography.body.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
             ),
           ),
           TextButton(
@@ -463,25 +479,26 @@ class _Apercu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cagnotte = montant != null && noms != null && montant! > 0 && noms! > 0 ? montant! * noms! : null;
+    // Posé sur la nuit du panneau des étapes : verre clair, encre blanche.
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.canvas,
+        color: Colors.white.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        border: Border.all(color: AppColors.line),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(nom.isEmpty ? l10n.fieldGroupNameHint : nom, maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: AppTypography.sectionTitle.copyWith(color: nom.isEmpty ? AppColors.slate : AppColors.ink)),
+              style: AppTypography.sectionTitle.copyWith(color: nom.isEmpty ? AppColors.onInkMuted : AppColors.surface)),
           const SizedBox(height: AppSpacing.xxs),
-          Text(periodicite, style: AppTypography.secondary),
+          Text(periodicite, style: AppTypography.secondary.copyWith(color: AppColors.onInkMuted)),
           const SizedBox(height: AppSpacing.md),
-          Text(l10n.potTitle, style: AppTypography.micro),
-          Text(cagnotte == null ? '—' : formatAmount(cagnotte), style: AppTypography.amount.copyWith(fontWeight: FontWeight.w800)),
+          Text(l10n.potTitle, style: AppTypography.micro.copyWith(color: AppColors.onInkMuted)),
+          Text(cagnotte == null ? '—' : formatAmount(cagnotte), style: AppTypography.amount.copyWith(fontWeight: FontWeight.w800, color: AppColors.accent)),
           if (montant != null && noms != null && montant! > 0 && noms! > 0)
-            Text('${noms!} × ${formatAmount(montant!)}', style: AppTypography.secondary),
+            Text('${noms!} × ${formatAmount(montant!)}', style: AppTypography.secondary.copyWith(color: AppColors.onInkMuted)),
         ],
       ),
     );

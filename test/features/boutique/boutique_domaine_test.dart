@@ -152,6 +152,7 @@ void main() {
     test('Boutique → paramètres de create_shop, sans description vide', () {
       expect(profilBoutiqueToRow(_boutique(ville: ' Douala ', description: '  ')), {
         'category': 'electromenager',
+        'categories': ['electromenager'],
         'town': 'Douala',
         'contact_phone': '677123456',
       });

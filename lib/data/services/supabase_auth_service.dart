@@ -4,8 +4,9 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart' as gsi;
+import 'package:http/http.dart' as http;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
@@ -15,11 +16,28 @@ import '../supabase/supabase_config.dart';
 import 'auth_service.dart';
 
 /// [AuthService] sur Supabase Auth (email + mot de passe, Google, Apple).
+///
+/// Google, pour la production :
+/// * web : redirection OAuth de Supabase (fournisseur Google activé sur le
+///   projet, identifiant client « Web » et son secret) ;
+/// * Android : `GOOGLE_SERVER_CLIENT_ID` = l'identifiant client « Web » (le
+///   jeton d'identité lui est destiné, Supabase le vérifie) ; un client
+///   « Android » (nom du paquet + empreinte SHA-1) doit exister dans le même
+///   projet Google Cloud ;
+/// * iOS : en plus, `GOOGLE_IOS_CLIENT_ID` = l'identifiant client « iOS »,
+///   et son schéma inversé dans `ios/Flutter/Google.xcconfig`.
 class SupabaseAuthService implements AuthService {
-  SupabaseAuthService(this._auth, {this._googleServerClientId});
+  SupabaseAuthService(this._auth, {this._googleServerClientId, this._googleIosClientId});
 
   final sb.GoTrueClient _auth;
   final String? _googleServerClientId;
+  final String? _googleIosClientId;
+
+  bool get _surIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Identifiants OAuth natifs fournis au build (le web n'en a pas besoin).
+  bool get _googleNatifConfigure =>
+      kIsWeb || (_googleServerClientId != null && (!_surIos || _googleIosClientId != null));
 
   static const _delaiReseau = Duration(seconds: 20);
 
@@ -38,8 +56,25 @@ class SupabaseAuthService implements AuthService {
 
   Future<void>? _googleSignInInit;
 
-  Future<void> _initialiserGoogle() => _googleSignInInit ??=
-      gsi.GoogleSignIn.instance.initialize(serverClientId: _googleServerClientId);
+  Future<void> _initialiserGoogle() => _googleSignInInit ??= gsi.GoogleSignIn.instance.initialize(
+        clientId: _surIos ? _googleIosClientId : null,
+        serverClientId: _googleServerClientId,
+      );
+
+  @override
+  Future<bool> googleDisponible() async {
+    if (!_googleNatifConfigure) return false;
+    // Réglages publics du projet : quels fournisseurs sont activés.
+    final reponse = await http
+        .get(
+          Uri.parse('${SupabaseConfig.url}/auth/v1/settings'),
+          headers: {'apikey': SupabaseConfig.anonKey},
+        )
+        .timeout(const Duration(seconds: 10));
+    if (reponse.statusCode != 200) return true;
+    final reglages = jsonDecode(reponse.body);
+    return reglages is Map && reglages['external'] is Map && reglages['external']['google'] == true;
+  }
 
   @override
   AppUser? get currentUser => toAppUser(_auth.currentUser);
@@ -82,6 +117,7 @@ class SupabaseAuthService implements AuthService {
       );
       return null;
     }
+    if (!_googleNatifConfigure) throw const ExternalSignInException('google: not configured');
     await _initialiserGoogle();
     final gsi.GoogleSignInAccount compte;
     try {
