@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/tableau.dart' show InfoBulle;
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/partage.dart';
@@ -230,7 +231,7 @@ class _ParTour extends ConsumerWidget {
         _StatutCotisation.aRelancer when peutRelancer => TextButton(
             onPressed: () => _relancer(context, e.membre, tourActuel.position),
             style: TextButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs)),
-            child: Text(l10n.membersRemind),
+            child: Text(l10n.membersRemind, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         _ => const SizedBox.shrink(),
       };
@@ -338,7 +339,7 @@ class _ParTour extends ConsumerWidget {
           ),
           if (isAdmin) ...[
             const SizedBox(height: AppSpacing.md),
-            Text(l10n.membersRemindHint, style: AppTypography.secondary.copyWith(fontSize: 14)),
+            Align(alignment: Alignment.centerLeft, child: InfoBulle(l10n.membersRemindHint)),
           ],
         ],
       );
@@ -441,7 +442,7 @@ class _TableauMembres extends StatelessWidget {
       if (e.declaration != null) {
         return TextButton(
           onPressed: () => context.push('${AppRouter.declarationsPath}/${e.declaration!.id}'),
-          child: Text(l10n.commonValidate),
+          child: Text(l10n.commonValidate, maxLines: 1, overflow: TextOverflow.ellipsis),
         );
       }
       if (e.statut == _StatutCotisation.aRelancer && e.membre.actif) {
@@ -454,7 +455,7 @@ class _TableauMembres extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.xs)),
           ),
           icon: const Icon(Icons.notifications_active_outlined, size: 16),
-          label: Text(l10n.membersRemind),
+          label: Text(l10n.membersRemind, maxLines: 1, overflow: TextOverflow.ellipsis),
         );
       }
       return const SizedBox.shrink();
@@ -601,7 +602,7 @@ class _Preparation extends ConsumerWidget {
             ? TextButton.icon(
                 onPressed: () => context.go('${AppRouter.membresPath}/noms/nouveau'),
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(l10n.membersAssign),
+                label: Text(l10n.membersAssign, maxLines: 1, overflow: TextOverflow.ellipsis),
               )
             : null,
         enfants: noms.isEmpty

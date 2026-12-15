@@ -64,7 +64,7 @@ class EmptyState extends StatelessWidget {
                         minimumSize: const Size(0, 36),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: Text(actionLabel!),
+                      child: Text(actionLabel!, maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
                   ],
                 ],

@@ -247,7 +247,7 @@ class _CotisationFormState extends State<CotisationForm> {
                           alignment: Alignment.centerLeft,
                           child: TextButton(
                             onPressed: () => _basculerExoneration(!_exonererPenalite),
-                            child: Text(_exonererPenalite ? context.l10n.contribCancelWaiver : context.l10n.contribWaivePenalty),
+                            child: Text(_exonererPenalite ? context.l10n.contribCancelWaiver : context.l10n.contribWaivePenalty, maxLines: 1, overflow: TextOverflow.ellipsis),
                           ),
                         ),
                       ],

@@ -100,7 +100,7 @@ class AchatPage extends ConsumerWidget {
                           alignment: Alignment.centerRight,
                           child: TextButton.icon(
                             icon: const Icon(Icons.gavel_rounded, size: 18),
-                            label: Text(l10n.feeContest),
+                            label: Text(l10n.feeContest, maxLines: 1, overflow: TextOverflow.ellipsis),
                             onPressed: () => _contester(context, ref, penalite),
                           ),
                         )

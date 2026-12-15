@@ -457,7 +457,7 @@ class _LigneRecap extends StatelessWidget {
           TextButton(
             onPressed: onModifier,
             style: TextButton.styleFrom(minimumSize: const Size(48, 40), padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs)),
-            child: Text(l10n.commonEdit),
+            child: Text(l10n.commonEdit, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),

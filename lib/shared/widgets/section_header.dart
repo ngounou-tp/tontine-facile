@@ -21,11 +21,11 @@ class SectionHeader extends StatelessWidget {
           Expanded(child: Text(title, style: AppTypography.sectionTitle)),
           if (actionLabel != null && onAction != null)
             actionIcon == null
-                ? TextButton(onPressed: onAction, child: Text(actionLabel!))
+                ? TextButton(onPressed: onAction, child: Text(actionLabel!, maxLines: 1, overflow: TextOverflow.ellipsis))
                 : TextButton.icon(
                     onPressed: onAction,
                     icon: Icon(actionIcon, size: 18),
-                    label: Text(actionLabel!),
+                    label: Text(actionLabel!, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
         ],
       ),

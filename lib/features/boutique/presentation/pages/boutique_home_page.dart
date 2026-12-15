@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../shared/layout/disposition.dart';
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/tableau.dart' show InfoBulle;
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../domain/entities/boutique.dart';
 import '../../../../domain/entities/marche.dart';
@@ -334,8 +335,13 @@ class _VisibiliteMarche extends ConsumerWidget {
                 );
                 if (ok) ref.invalidate(boutiquePublieeProvider);
               },
-        title: Text(l10n.shopHomeListedTitle, style: AppTypography.bodyStrong),
-        subtitle: Text(l10n.shopHomeListedHint, style: AppTypography.secondary),
+        title: Row(
+          children: [
+            Flexible(child: Text(l10n.shopHomeListedTitle, style: AppTypography.bodyStrong)),
+            const SizedBox(width: AppSpacing.xxs + 2),
+            InfoBulle(l10n.shopHomeListedHint, taille: 16),
+          ],
+        ),
       ),
     );
   }

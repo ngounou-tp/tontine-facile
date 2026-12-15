@@ -641,7 +641,7 @@ class _FormulaireDemandeState extends ConsumerState<_FormulaireDemande> {
             height: 56,
             child: Row(
               children: [
-                TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonCancel, style: barre)),
+                TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonCancel, style: barre, maxLines: 1, overflow: TextOverflow.ellipsis)),
                 Expanded(
                   child: Text(
                     l10n.productCreditTitle,
@@ -653,7 +653,7 @@ class _FormulaireDemandeState extends ConsumerState<_FormulaireDemande> {
                 ),
                 TextButton(
                   onPressed: occupe ? null : _envoyer,
-                  child: Text(l10n.productSend, style: barre.copyWith(fontWeight: FontWeight.w700)),
+                  child: Text(l10n.productSend, style: barre.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ],
             ),

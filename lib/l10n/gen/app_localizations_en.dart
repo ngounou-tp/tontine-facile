@@ -2385,10 +2385,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopProductsTitle => 'Products';
 
   @override
-  String get shopProductsHint =>
-      'Each product has a price and a payment plan. Tap one to edit it.';
-
-  @override
   String get shopProductsEmptyTitle => 'No products';
 
   @override
@@ -4181,9 +4177,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get potSubtitle => 'Money collected and payouts to beneficiaries';
-
-  @override
   String get potMyNumberWhere => 'Where to receive your pot';
 
   @override
@@ -4309,20 +4302,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'All the equipment from partner shops, with a clear payment plan.';
 
   @override
-  String get settingsIntro =>
-      'Your group, your account and how DjanguiBook works for you.';
-
-  @override
   String settingsAppliesTo(String groupe) {
     return 'Applies to “$groupe”';
   }
 
   @override
   String get settingsAccountPayments => 'Account and payments';
-
-  @override
-  String get settingsAccountPaymentsSubtitle =>
-      'Your details and where to receive money';
 
   @override
   String get settingsPayoutNumber => 'Payout number';
@@ -4341,9 +4326,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsSignOutSubtitle(String email) {
     return 'You can sign back in with $email';
   }
-
-  @override
-  String get settingsPreferencesSubtitle => 'Applied on this device';
 
   @override
   String get settingsLanguageAuto => 'Auto';
@@ -4711,10 +4693,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String purchasesShopPaidOf(String shop, String paid, String total) {
     return '$shop · $paid of $total';
   }
-
-  @override
-  String get purchasesTableHint =>
-      'Click an item to see its payment plan. Payments go through Mobile Money and stay protected until the shop confirms.';
 
   @override
   String get docPurchases => 'My purchases statement';
@@ -5253,4 +5231,124 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get googleSimNote =>
       'Development project simulation: nothing is sent to Google. The \"First sign-in\" account starts from scratch each time the demo is reset.';
+
+  @override
+  String get settingsDeleteTypeWord => 'DELETE';
+
+  @override
+  String settingsDeleteTypeHint(String mot) {
+    return 'To confirm, type $mot';
+  }
+
+  @override
+  String get settingsShopPayout => 'Shop payout account';
+
+  @override
+  String tablePageRange(int debut, int fin, int total) {
+    return '$debut–$fin of $total';
+  }
+
+  @override
+  String get tablePrevious => 'Previous page';
+
+  @override
+  String get tableNext => 'Next page';
+
+  @override
+  String get ordersColClient => 'Customer';
+
+  @override
+  String get ordersColProduct => 'Product';
+
+  @override
+  String get ordersColTotal => 'Amount';
+
+  @override
+  String get ordersColPaid => 'Paid';
+
+  @override
+  String get ordersColStatus => 'Status';
+
+  @override
+  String get ordersColNext => 'Follow-up';
+
+  @override
+  String get ordersSearch => 'Customer or product…';
+
+  @override
+  String get ordersAll => 'All';
+
+  @override
+  String get ordersKpiToHandle => 'To handle';
+
+  @override
+  String get ordersKpiActive => 'In progress';
+
+  @override
+  String get ordersKpiToCollect => 'Left to collect';
+
+  @override
+  String get ordersKpiCollected => 'Collected';
+
+  @override
+  String get productsColPrice => 'Price';
+
+  @override
+  String get productsColPlan => 'Payment plan';
+
+  @override
+  String get productsColAvailability => 'Availability';
+
+  @override
+  String get productsOnSale => 'On sale';
+
+  @override
+  String get productsSearch => 'Search a product…';
+
+  @override
+  String get productsAll => 'All';
+
+  @override
+  String get productSectionInfo => 'Details';
+
+  @override
+  String get productSectionPrice => 'Price and payment plan';
+
+  @override
+  String get productPreviewTitle => 'Market preview';
+
+  @override
+  String productWarrantyBadge(int mois) {
+    return '$mois-month warranty';
+  }
+
+  @override
+  String get declColMember => 'Member';
+
+  @override
+  String get declColTurn => 'Turn';
+
+  @override
+  String get declColDate => 'Paid on';
+
+  @override
+  String get declKpiToRemind => 'Not declared yet';
+
+  @override
+  String get potColBeneficiary => 'Beneficiary';
+
+  @override
+  String get potColNumber => 'Payout number';
+
+  @override
+  String get potColDate => 'Date';
+
+  @override
+  String get marketSortMonthly => 'Instalment ↑';
+
+  @override
+  String get marketViewGrid => 'Grid';
+
+  @override
+  String get marketViewList => 'List';
 }

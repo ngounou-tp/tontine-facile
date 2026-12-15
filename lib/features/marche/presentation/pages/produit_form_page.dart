@@ -12,7 +12,10 @@ import '../../../../domain/enums/categorie_boutique.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/aurora.dart';
+import '../../../../shared/widgets/carnet.dart';
+import '../../../../shared/widgets/tableau.dart' show InfoBulle;
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/labeled_field.dart';
@@ -179,295 +182,452 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     final categoriesBoutique = boutique?.categories ?? const <CategorieBoutique>[];
     final cheminActuel = widget.produit?.cheminPhoto;
 
+    final photo = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_photo == null && cheminActuel != null && categorie != null) ...[
+          PhotoProduit(chemin: cheminActuel, graine: widget.produit!.nom, categorie: categorie, taille: double.infinity, hauteur: 180),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        PreuvePicker(
+          libelle: l10n.shopProductPhoto,
+          tailleMaxOctets: _photoMaxOctets,
+          value: _photo,
+          onChanged: (octets) => setState(() => _photo = octets),
+        ),
+      ],
+    );
+    final nom = LabeledField(
+      label: l10n.shopProductName,
+      child: TextField(
+        controller: _nom,
+        maxLength: 80,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(hintText: l10n.shopProductNameHint, errorText: _erreurNom, counterText: ''),
+        onChanged: (_) => setState(() {}),
+      ),
+    );
+    final description = LabeledField(
+      label: l10n.shopProductDescription,
+      child: TextField(controller: _description, maxLength: 500, minLines: 2, maxLines: 4, textCapitalization: TextCapitalization.sentences),
+    );
+    final champPrix = LabeledField(
+      label: l10n.shopProductPrice,
+      child: TextField(
+        controller: _prix,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        style: AppTypography.amountXl.copyWith(fontSize: 28),
+        decoration: InputDecoration(
+          suffixText: AppConstants.currency,
+          suffixStyle: AppTypography.bodyStrong.copyWith(color: AppColors.slate),
+          errorText: _erreurPrix,
+        ),
+        onChanged: (_) => setState(() => _erreurPrix = null),
+      ),
+    );
+    final rythme = LabeledField(
+      label: l10n.shopProductRhythm,
+      child: SegmentedButton<PeriodiciteAchat>(
+        showSelectedIcon: false,
+        segments: [for (final p in PeriodiciteAchat.values) ButtonSegment(value: p, label: Text(p.label(l10n)))],
+        selected: {_periodicite},
+        onSelectionChanged: (choix) => setState(() => _periodicite = choix.first),
+      ),
+    );
+    final echeances = Row(
+      children: [
+        Expanded(child: Text(l10n.shopProductInstallments, style: AppTypography.label)),
+        IconButton.outlined(
+          tooltip: l10n.commonLess,
+          onPressed: _echeances > 1 ? () => setState(() => _echeances--) : null,
+          icon: const Icon(Icons.remove_rounded),
+        ),
+        SizedBox(
+          width: 48,
+          child: Text('$_echeances', textAlign: TextAlign.center, style: AppTypography.amount.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+        ),
+        IconButton.outlined(
+          tooltip: l10n.commonMore,
+          onPressed: _echeances < _echeancesMax ? () => setState(() => _echeances++) : null,
+          icon: const Icon(Icons.add_rounded),
+        ),
+      ],
+    );
+    final textePlan = prix <= 0 || finance <= 0
+        ? l10n.shopProductPlanPreviewEmpty
+        : conditions.acompte > 0
+            ? l10n.planWithDeposit(
+                formatAmount(conditions.acompte),
+                _periodicite.plan(l10n, _echeances, formatAmount(montantEcheanceDe(finance, _echeances))),
+              )
+            : _periodicite.plan(l10n, _echeances, formatAmount(montantEcheanceDe(finance, _echeances)));
+    final apercuPlan = AnimatedSwitcher(
+      duration: AppMotion.fast,
+      child: Container(
+        key: ValueKey(textePlan),
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        decoration: BoxDecoration(color: AppColors.indigoSoft, borderRadius: BorderRadius.circular(AppSpacing.controlRadius)),
+        child: Text(textePlan, style: AppTypography.bodyStrong.copyWith(color: AppColors.indigo)),
+      ),
+    );
+    final champCategorie = categoriesBoutique.length > 1
+        ? LabeledField(
+            label: l10n.productFieldCategory,
+            child: Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final c in categoriesBoutique)
+                  ChoiceChip(
+                    label: Text(c.label(l10n)),
+                    selected: (categorie ?? categoriesBoutique.first) == c,
+                    showCheckmark: false,
+                    selectedColor: AppColors.ink,
+                    labelStyle: AppTypography.label.copyWith(
+                      color: (categorie ?? categoriesBoutique.first) == c ? AppColors.surface : AppColors.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    onSelected: (_) => setState(() => _categorieProduit = c),
+                  ),
+              ],
+            ),
+          )
+        : null;
+    final disponibilite = LabeledField(
+      label: l10n.productFieldAvailability,
+      child: SegmentedButton<DisponibiliteProduit>(
+        segments: [
+          ButtonSegment(value: DisponibiliteProduit.enStock, label: Text(l10n.productAvailabilityInStock), icon: const Icon(Icons.inventory_2_outlined)),
+          ButtonSegment(value: DisponibiliteProduit.surCommande, label: Text(l10n.productAvailabilityOnOrder), icon: const Icon(Icons.schedule_outlined)),
+        ],
+        selected: {_disponibilite},
+        showSelectedIcon: false,
+        onSelectionChanged: (choix) => setState(() => _disponibilite = choix.first),
+      ),
+    );
+    final garantieLivraison = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: LabeledField(
+            label: l10n.productFieldWarranty,
+            help: l10n.productFieldWarrantyHelp,
+            child: TextField(
+              controller: _garantie,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: LabeledField(
+            label: l10n.productFieldDelivery,
+            child: TextField(
+              controller: _livraison,
+              maxLength: 120,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(hintText: l10n.productFieldDeliveryHint, counterText: ''),
+            ),
+          ),
+        ),
+      ],
+    );
+    final acompte = LabeledField(
+      label: l10n.shopProductDeposit,
+      help: l10n.shopProductDepositHint,
+      child: TextField(
+        controller: _acompte,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        style: AppTypography.amountInline,
+        decoration: InputDecoration(hintText: '0', suffixText: AppConstants.currency, errorText: _erreurAcompte),
+        onChanged: (_) => setState(() => _erreurAcompte = null),
+      ),
+    );
+    final penalite = LabeledField(
+      label: l10n.shopProductLateFee,
+      help: l10n.shopProductLateFeeHint,
+      child: TextField(
+        controller: _penalite,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        style: AppTypography.amountInline,
+        decoration: InputDecoration(hintText: '0', suffixText: AppConstants.currency),
+        onChanged: (_) => setState(() {}),
+      ),
+    );
+    final grace = conditions.penaliteRetard > 0
+        ? _Compteur(
+            libelle: l10n.shopProductGraceDays,
+            valeur: _conditions.joursGrace,
+            min: 0,
+            max: 15,
+            format: l10n.recapGraceDaysValue,
+            onChanged: (v) => setState(() => _conditions = _conditions.copyWith(joursGrace: v)),
+          )
+        : null;
+    final annulation = LabeledField(
+      label: l10n.planTermsCancellation,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SegmentedButton<PolitiqueAnnulation>(
+            showSelectedIcon: false,
+            segments: [
+              for (final p in PolitiqueAnnulation.values) ButtonSegment(value: p, label: Text(p.label(l10n), textAlign: TextAlign.center)),
+            ],
+            selected: {_conditions.politique},
+            onSelectionChanged: (choix) => setState(() => _conditions = _conditions.copyWith(politique: choix.first)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(_conditions.politique.description(l10n, _conditions.pourcentageFrais), style: AppTypography.secondary),
+        ],
+      ),
+    );
+    final frais = _conditions.politique == PolitiqueAnnulation.remboursementMoinsFrais
+        ? _Compteur(
+            libelle: l10n.shopProductCancellationFee,
+            valeur: _conditions.pourcentageFrais,
+            min: 0,
+            max: 30,
+            pas: 5,
+            format: (v) => '$v %',
+            onChanged: (v) => setState(() => _conditions = _conditions.copyWith(pourcentageFrais: v)),
+          )
+        : null;
+    final enVente = SwitchListTile.adaptive(
+      contentPadding: EdgeInsets.zero,
+      value: _actif,
+      onChanged: (valeur) => setState(() => _actif = valeur),
+      title: Row(
+        children: [
+          Flexible(child: Text(l10n.shopProductOnSale, style: AppTypography.bodyStrong)),
+          const SizedBox(width: AppSpacing.xxs + 2),
+          InfoBulle(l10n.shopProductOnSaleHint, taille: 16),
+        ],
+      ),
+    );
+    final enregistrer = AppButton(
+      label: widget.produit == null ? l10n.shopProductCreate : l10n.commonSave,
+      busy: occupe,
+      onPressed: occupe ? null : _enregistrer,
+    );
+    final titreConditions = Row(
+      children: [
+        Text(l10n.planTermsTitle, style: AppTypography.sectionTitle),
+        const SizedBox(width: AppSpacing.xs),
+        InfoBulle(l10n.shopProductTermsHint),
+      ],
+    );
+    const espace = SizedBox(height: AppSpacing.md);
+
+    if (context.styleAppli == StyleAppli.bureau) {
+      Widget section(Widget titre, List<Widget> champs) => Container(
+            margin: const EdgeInsets.only(bottom: AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.md),
+              border: Border.all(color: AppColors.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [titre, const SizedBox(height: AppSpacing.md), ...champs],
+            ),
+          );
+      final garantieMois = int.tryParse(_garantie.text);
+      return PageCarnet(
+        titre: widget.produit == null ? l10n.shopProductNew : l10n.shopProductEdit,
+        retour: l10n.shopProductsTitle,
+        retourVers: AppRouter.produitsBoutiquePath,
+        largeurMax: AppLayout.contentMax + 120,
+        actions: [
+          if (widget.produit != null) ActionCarnet(libelle: l10n.commonDelete, icone: Icons.delete_outline_rounded, onTap: occupe ? () {} : _supprimer),
+        ],
+        enfants: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    section(Text(l10n.productSectionInfo, style: AppTypography.sectionTitle), [
+                      photo, espace, nom, espace, description,
+                      if (champCategorie != null) ...[espace, champCategorie],
+                      espace, disponibilite, espace, garantieLivraison,
+                    ]),
+                    section(Text(l10n.productSectionPrice, style: AppTypography.sectionTitle), [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: champPrix),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(child: rythme),
+                        ],
+                      ),
+                      espace, echeances, const SizedBox(height: AppSpacing.sm), apercuPlan,
+                    ]),
+                    section(titreConditions, [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: acompte),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(child: penalite),
+                        ],
+                      ),
+                      if (grace != null) ...[const SizedBox(height: AppSpacing.sm), grace],
+                      espace, annulation,
+                      if (frais != null) ...[const SizedBox(height: AppSpacing.sm), frais],
+                    ]),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(l10n.productPreviewTitle.toUpperCase(), style: AppTypography.overline),
+                    const SizedBox(height: AppSpacing.xs),
+                    _ApercuMarche(
+                      nom: _nom.text.trim().isEmpty ? l10n.shopProductNameHint : _nom.text.trim(),
+                      prix: prix,
+                      plan: textePlan,
+                      categorie: categorie ?? CategorieBoutique.autre,
+                      photo: _photo,
+                      cheminPhoto: cheminActuel,
+                      surCommande: _disponibilite == DisponibiliteProduit.surCommande,
+                      garantie: garantieMois == null || garantieMois == 0 ? null : l10n.productWarrantyBadge(garantieMois),
+                      nomBoutique: boutique?.nom,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppSpacing.md),
+                        border: Border.all(color: AppColors.line),
+                      ),
+                      child: Material(type: MaterialType.transparency, child: enVente),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    enregistrer,
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: const AuroraEnTete(),
         title: Text(widget.produit == null ? l10n.shopProductNew : l10n.shopProductEdit),
         actions: [
           if (widget.produit != null)
-            IconButton(
-              tooltip: l10n.commonDelete,
-              icon: const Icon(Icons.delete_outline_rounded),
-              onPressed: occupe ? null : _supprimer,
-            ),
+            IconButton(tooltip: l10n.commonDelete, icon: const Icon(Icons.delete_outline_rounded), onPressed: occupe ? null : _supprimer),
         ],
       ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
           children: [
-            if (_photo == null && cheminActuel != null && categorie != null) ...[
-              PhotoProduit(
-                chemin: cheminActuel,
-                graine: widget.produit!.nom,
-                categorie: categorie,
-                taille: double.infinity,
-                hauteur: 180,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-            ],
-            PreuvePicker(
-              libelle: l10n.shopProductPhoto,
-              tailleMaxOctets: _photoMaxOctets,
-              value: _photo,
-              onChanged: (octets) => setState(() => _photo = octets),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            LabeledField(
-              label: l10n.shopProductName,
-              child: TextField(
-                controller: _nom,
-                maxLength: 80,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(hintText: l10n.shopProductNameHint, errorText: _erreurNom, counterText: ''),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            LabeledField(
-              label: l10n.shopProductDescription,
-              child: TextField(
-                controller: _description,
-                maxLength: 500,
-                minLines: 2,
-                maxLines: 4,
-                textCapitalization: TextCapitalization.sentences,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            LabeledField(
-              label: l10n.shopProductPrice,
-              child: TextField(
-                controller: _prix,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: AppTypography.amountXl.copyWith(fontSize: 28),
-                decoration: InputDecoration(
-                  suffixText: AppConstants.currency,
-                  suffixStyle: AppTypography.bodyStrong.copyWith(color: AppColors.slate),
-                  errorText: _erreurPrix,
-                ),
-                onChanged: (_) => setState(() => _erreurPrix = null),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(l10n.shopProductRhythm, style: AppTypography.bodyStrong),
-            const SizedBox(height: AppSpacing.xs),
-            SegmentedButton<PeriodiciteAchat>(
-              showSelectedIcon: false,
-              segments: [
-                for (final p in PeriodiciteAchat.values) ButtonSegment(value: p, label: Text(p.label(l10n))),
-              ],
-              selected: {_periodicite},
-              onSelectionChanged: (choix) => setState(() => _periodicite = choix.first),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                Expanded(child: Text(l10n.shopProductInstallments, style: AppTypography.bodyStrong)),
-                IconButton.outlined(
-                  tooltip: l10n.commonLess,
-                  onPressed: _echeances > 1 ? () => setState(() => _echeances--) : null,
-                  icon: const Icon(Icons.remove_rounded),
-                ),
-                SizedBox(
-                  width: 48,
-                  child: Text(
-                    '$_echeances',
-                    textAlign: TextAlign.center,
-                    style: AppTypography.amount.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-                  ),
-                ),
-                IconButton.outlined(
-                  tooltip: l10n.commonMore,
-                  onPressed: _echeances < _echeancesMax ? () => setState(() => _echeances++) : null,
-                  icon: const Icon(Icons.add_rounded),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            AnimatedSwitcher(
-              duration: AppMotion.fast,
-              child: Container(
-                key: ValueKey('$prix-${conditions.acompte}-$_echeances-$_periodicite'),
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: AppColors.indigoSoft,
-                  borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
-                ),
-                child: Text(
-                  prix <= 0 || finance <= 0
-                      ? l10n.shopProductPlanPreviewEmpty
-                      : conditions.acompte > 0
-                          ? l10n.planWithDeposit(
-                              formatAmount(conditions.acompte),
-                              _periodicite.plan(l10n, _echeances, formatAmount(montantEcheanceDe(finance, _echeances))),
-                            )
-                          : _periodicite.plan(l10n, _echeances, formatAmount(montantEcheanceDe(finance, _echeances))),
-                  style: AppTypography.bodyStrong.copyWith(color: AppColors.indigo),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(l10n.planTermsTitle, style: AppTypography.sectionTitle),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(l10n.shopProductTermsHint, style: AppTypography.secondary),
-            const SizedBox(height: AppSpacing.md),
-            // Catégorie : parmi celles de la boutique (seulement s'il y a le choix).
-            if (categoriesBoutique.length > 1) ...[
-              const SizedBox(height: AppSpacing.md),
-              LabeledField(
-                label: l10n.productFieldCategory,
-                child: Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    for (final c in categoriesBoutique)
-                      ChoiceChip(
-                        label: Text(c.label(l10n)),
-                        selected: (categorie ?? categoriesBoutique.first) == c,
-                        showCheckmark: false,
-                        selectedColor: AppColors.ink,
-                        labelStyle: AppTypography.label.copyWith(
-                          color: (categorie ?? categoriesBoutique.first) == c ? AppColors.surface : AppColors.ink,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        onSelected: (_) => setState(() => _categorieProduit = c),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            LabeledField(
-              label: l10n.productFieldAvailability,
-              child: SegmentedButton<DisponibiliteProduit>(
-                segments: [
-                  ButtonSegment(value: DisponibiliteProduit.enStock, label: Text(l10n.productAvailabilityInStock), icon: const Icon(Icons.inventory_2_outlined)),
-                  ButtonSegment(value: DisponibiliteProduit.surCommande, label: Text(l10n.productAvailabilityOnOrder), icon: const Icon(Icons.schedule_outlined)),
-                ],
-                selected: {_disponibilite},
-                showSelectedIcon: false,
-                onSelectionChanged: (choix) => setState(() => _disponibilite = choix.first),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: LabeledField(
-                    label: l10n.productFieldWarranty,
-                    help: l10n.productFieldWarrantyHelp,
-                    child: TextField(
-                      controller: _garantie,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: LabeledField(
-                    label: l10n.productFieldDelivery,
-                    child: TextField(
-                      controller: _livraison,
-                      maxLength: 120,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(hintText: l10n.productFieldDeliveryHint, counterText: ''),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            LabeledField(
-              label: l10n.shopProductDeposit,
-              child: TextField(
-                controller: _acompte,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: AppTypography.amountInline,
-                decoration: InputDecoration(
-                  hintText: '0',
-                  suffixText: AppConstants.currency,
-                  helperText: l10n.shopProductDepositHint,
-                  errorText: _erreurAcompte,
-                ),
-                onChanged: (_) => setState(() => _erreurAcompte = null),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            LabeledField(
-              label: l10n.shopProductLateFee,
-              child: TextField(
-                controller: _penalite,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: AppTypography.amountInline,
-                decoration: InputDecoration(
-                  hintText: '0',
-                  suffixText: AppConstants.currency,
-                  helperText: l10n.shopProductLateFeeHint,
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-            if (conditions.penaliteRetard > 0) ...[
-              const SizedBox(height: AppSpacing.sm),
-              _Compteur(
-                libelle: l10n.shopProductGraceDays,
-                valeur: _conditions.joursGrace,
-                min: 0,
-                max: 15,
-                format: l10n.recapGraceDaysValue,
-                onChanged: (v) => setState(() => _conditions = _conditions.copyWith(joursGrace: v)),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            Text(l10n.planTermsCancellation, style: AppTypography.bodyStrong),
-            const SizedBox(height: AppSpacing.xs),
-            SegmentedButton<PolitiqueAnnulation>(
-              showSelectedIcon: false,
-              segments: [
-                for (final p in PolitiqueAnnulation.values)
-                  ButtonSegment(value: p, label: Text(p.label(l10n), textAlign: TextAlign.center)),
-              ],
-              selected: {_conditions.politique},
-              onSelectionChanged: (choix) => setState(() => _conditions = _conditions.copyWith(politique: choix.first)),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              _conditions.politique.description(l10n, _conditions.pourcentageFrais),
-              style: AppTypography.secondary,
-            ),
-            if (_conditions.politique == PolitiqueAnnulation.remboursementMoinsFrais) ...[
-              const SizedBox(height: AppSpacing.sm),
-              _Compteur(
-                libelle: l10n.shopProductCancellationFee,
-                valeur: _conditions.pourcentageFrais,
-                min: 0,
-                max: 30,
-                pas: 5,
-                format: (v) => '$v %',
-                onChanged: (v) => setState(() => _conditions = _conditions.copyWith(pourcentageFrais: v)),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              value: _actif,
-              onChanged: (valeur) => setState(() => _actif = valeur),
-              title: Text(l10n.shopProductOnSale, style: AppTypography.bodyStrong),
-              subtitle: Text(l10n.shopProductOnSaleHint, style: AppTypography.secondary),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            AppButton(
-              label: widget.produit == null ? l10n.shopProductCreate : l10n.commonSave,
-              busy: occupe,
-              onPressed: occupe ? null : _enregistrer,
-            ),
+            photo, espace, nom, espace, description, espace, champPrix, espace, rythme, espace, echeances,
+            const SizedBox(height: AppSpacing.sm), apercuPlan,
+            const SizedBox(height: AppSpacing.lg), titreConditions, espace,
+            if (champCategorie != null) ...[champCategorie, espace],
+            disponibilite, espace, garantieLivraison, espace, acompte, espace, penalite,
+            if (grace != null) ...[const SizedBox(height: AppSpacing.sm), grace],
+            espace, annulation,
+            if (frais != null) ...[const SizedBox(height: AppSpacing.sm), frais],
+            espace, enVente, const SizedBox(height: AppSpacing.lg), enregistrer,
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Le produit tel que les clients le verront sur le marché, mis à jour à
+/// chaque frappe.
+class _ApercuMarche extends StatelessWidget {
+  const _ApercuMarche({
+    required this.nom,
+    required this.prix,
+    required this.plan,
+    required this.categorie,
+    required this.photo,
+    required this.cheminPhoto,
+    required this.surCommande,
+    required this.garantie,
+    required this.nomBoutique,
+  });
+
+  final String nom;
+  final int prix;
+  final String plan;
+  final CategorieBoutique categorie;
+  final Uint8List? photo;
+  final String? cheminPhoto;
+  final bool surCommande;
+  final String? garantie;
+  final String? nomBoutique;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.md),
+        border: Border.all(color: AppColors.line),
+        boxShadow: AppShadows.soft,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 200,
+            child: photo != null
+                ? Image.memory(photo!, fit: BoxFit.cover)
+                : PhotoProduit(chemin: cheminPhoto, graine: nom, categorie: categorie, taille: double.infinity, hauteur: 200, rayon: 0),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: AppSpacing.xxs,
+                  runSpacing: AppSpacing.xxs,
+                  children: [
+                    AppPill(
+                      label: surCommande ? l10n.productAvailabilityOnOrder : l10n.productAvailabilityInStock,
+                      tone: surCommande ? AppTone.info : AppTone.success,
+                    ),
+                    if (garantie != null) AppPill(label: garantie!),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(nom, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.sectionTitle),
+                if (nomBoutique != null) Text(nomBoutique!, style: AppTypography.secondary.copyWith(fontSize: 13)),
+                const SizedBox(height: AppSpacing.sm),
+                Text(prix > 0 ? formatAmount(prix) : '—', style: AppTypography.amount.copyWith(fontSize: 24, fontWeight: FontWeight.w700)),
+                Text(plan, style: AppTypography.secondary.copyWith(color: AppColors.indigo, fontSize: 13)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

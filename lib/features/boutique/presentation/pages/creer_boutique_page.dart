@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/tableau.dart' show InfoBulle;
 import '../../../../domain/entities/boutique.dart';
 import '../../../../domain/enums/categorie_boutique.dart';
 import '../../../../domain/enums/operateur_mobile_money.dart';
@@ -284,9 +285,13 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text(l10n.shopFieldCategory, style: AppTypography.label),
-        const SizedBox(height: AppSpacing.xs),
-        Text(l10n.shopCategoriesHelp, style: AppTypography.secondary),
+        Row(
+          children: [
+            Flexible(child: Text(l10n.shopFieldCategory, style: AppTypography.label)),
+            const SizedBox(width: AppSpacing.xxs + 2),
+            InfoBulle(l10n.shopCategoriesHelp, taille: 16),
+          ],
+        ),
         const SizedBox(height: AppSpacing.sm),
         CategorieGrid.multiple(
           choisies: _categories,
@@ -451,7 +456,7 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
                 _detecterOperateur();
               },
               icon: const Icon(Icons.call_outlined, size: 18),
-              label: Text(l10n.shopUseContactPhone),
+              label: Text(l10n.shopUseContactPhone, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
         const SizedBox(height: AppSpacing.md),
@@ -737,7 +742,7 @@ class _LigneRecap extends StatelessWidget {
               minimumSize: const Size(48, 40),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
             ),
-            child: Text(context.l10n.commonEdit),
+            child: Text(context.l10n.commonEdit, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),

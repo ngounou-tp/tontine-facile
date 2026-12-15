@@ -4034,12 +4034,6 @@ abstract class AppLocalizations {
   /// **'Produits'**
   String get shopProductsTitle;
 
-  /// No description provided for @shopProductsHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Chaque produit a un prix et un plan de paiement. Touchez-en un pour le modifier.'**
-  String get shopProductsHint;
-
   /// No description provided for @shopProductsEmptyTitle.
   ///
   /// In fr, this message translates to:
@@ -7060,12 +7054,6 @@ abstract class AppLocalizations {
   /// **'disponible à verser · {date}'**
   String potAvailableOn(String date);
 
-  /// No description provided for @potSubtitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Argent collecté et versements aux bénéficiaires'**
-  String get potSubtitle;
-
   /// No description provided for @potMyNumberWhere.
   ///
   /// In fr, this message translates to:
@@ -7276,12 +7264,6 @@ abstract class AppLocalizations {
   /// **'Tout l\'équipement des boutiques partenaires, avec un plan de paiement clair.'**
   String get marketBannerText;
 
-  /// No description provided for @settingsIntro.
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre groupe, votre compte et la façon dont DjanguiBook travaille pour vous.'**
-  String get settingsIntro;
-
   /// No description provided for @settingsAppliesTo.
   ///
   /// In fr, this message translates to:
@@ -7293,12 +7275,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Compte et paiements'**
   String get settingsAccountPayments;
-
-  /// No description provided for @settingsAccountPaymentsSubtitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vos coordonnées et où recevoir l\'argent'**
-  String get settingsAccountPaymentsSubtitle;
 
   /// No description provided for @settingsPayoutNumber.
   ///
@@ -7329,12 +7305,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous pourrez vous reconnecter avec {email}'**
   String settingsSignOutSubtitle(String email);
-
-  /// No description provided for @settingsPreferencesSubtitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Appliquées sur cet appareil'**
-  String get settingsPreferencesSubtitle;
 
   /// No description provided for @settingsLanguageAuto.
   ///
@@ -7881,12 +7851,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{shop} · {paid} sur {total}'**
   String purchasesShopPaidOf(String shop, String paid, String total);
-
-  /// No description provided for @purchasesTableHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Cliquez sur un article pour voir son plan de paiement. Les paiements passent par Mobile Money et restent protégés jusqu\'à la confirmation de la boutique.'**
-  String get purchasesTableHint;
 
   /// No description provided for @docPurchases.
   ///
@@ -8733,6 +8697,234 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Simulation du projet de développement : rien n\'est envoyé à Google. Le compte « Premier passage » repart de zéro à chaque réinitialisation de la démo.'**
   String get googleSimNote;
+
+  /// No description provided for @settingsDeleteTypeWord.
+  ///
+  /// In fr, this message translates to:
+  /// **'SUPPRIMER'**
+  String get settingsDeleteTypeWord;
+
+  /// No description provided for @settingsDeleteTypeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour confirmer, tapez {mot}'**
+  String settingsDeleteTypeHint(String mot);
+
+  /// No description provided for @settingsShopPayout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte de versement de la boutique'**
+  String get settingsShopPayout;
+
+  /// No description provided for @tablePageRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'{debut}–{fin} sur {total}'**
+  String tablePageRange(int debut, int fin, int total);
+
+  /// No description provided for @tablePrevious.
+  ///
+  /// In fr, this message translates to:
+  /// **'Page précédente'**
+  String get tablePrevious;
+
+  /// No description provided for @tableNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Page suivante'**
+  String get tableNext;
+
+  /// No description provided for @ordersColClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get ordersColClient;
+
+  /// No description provided for @ordersColProduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit'**
+  String get ordersColProduct;
+
+  /// No description provided for @ordersColTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get ordersColTotal;
+
+  /// No description provided for @ordersColPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé'**
+  String get ordersColPaid;
+
+  /// No description provided for @ordersColStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get ordersColStatus;
+
+  /// No description provided for @ordersColNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi'**
+  String get ordersColNext;
+
+  /// No description provided for @ordersSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client ou produit…'**
+  String get ordersSearch;
+
+  /// No description provided for @ordersAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get ordersAll;
+
+  /// No description provided for @ordersKpiToHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À traiter'**
+  String get ordersKpiToHandle;
+
+  /// No description provided for @ordersKpiActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get ordersKpiActive;
+
+  /// No description provided for @ordersKpiToCollect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste à encaisser'**
+  String get ordersKpiToCollect;
+
+  /// No description provided for @ordersKpiCollected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissé'**
+  String get ordersKpiCollected;
+
+  /// No description provided for @productsColPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix'**
+  String get productsColPrice;
+
+  /// No description provided for @productsColPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan de paiement'**
+  String get productsColPlan;
+
+  /// No description provided for @productsColAvailability.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibilité'**
+  String get productsColAvailability;
+
+  /// No description provided for @productsOnSale.
+  ///
+  /// In fr, this message translates to:
+  /// **'En vente'**
+  String get productsOnSale;
+
+  /// No description provided for @productsSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un produit…'**
+  String get productsSearch;
+
+  /// No description provided for @productsAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get productsAll;
+
+  /// No description provided for @productSectionInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations'**
+  String get productSectionInfo;
+
+  /// No description provided for @productSectionPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix et plan de paiement'**
+  String get productSectionPrice;
+
+  /// No description provided for @productPreviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu sur le marché'**
+  String get productPreviewTitle;
+
+  /// No description provided for @productWarrantyBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garantie {mois} mois'**
+  String productWarrantyBadge(int mois);
+
+  /// No description provided for @declColMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre'**
+  String get declColMember;
+
+  /// No description provided for @declColTurn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour'**
+  String get declColTurn;
+
+  /// No description provided for @declColDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé le'**
+  String get declColDate;
+
+  /// No description provided for @declKpiToRemind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans déclaration'**
+  String get declKpiToRemind;
+
+  /// No description provided for @potColBeneficiary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bénéficiaire'**
+  String get potColBeneficiary;
+
+  /// No description provided for @potColNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de versement'**
+  String get potColNumber;
+
+  /// No description provided for @potColDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get potColDate;
+
+  /// No description provided for @marketSortMonthly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mensualité ↑'**
+  String get marketSortMonthly;
+
+  /// No description provided for @marketViewGrid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grille'**
+  String get marketViewGrid;
+
+  /// No description provided for @marketViewList.
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste'**
+  String get marketViewList;
 }
 
 class _AppLocalizationsDelegate

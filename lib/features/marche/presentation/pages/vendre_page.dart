@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/tableau.dart' show InfoBulle;
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/partage.dart';
 import '../../../../domain/value_objects/numero_cameroun.dart';
@@ -121,9 +122,12 @@ class _VendrePageState extends ConsumerState<VendrePage> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
               children: [
-                Text(l10n.saleIntro, style: AppTypography.secondary),
-                const SizedBox(height: AppSpacing.lg),
-                SectionHeader(title: l10n.saleProduct),
+                Row(
+                  children: [
+                    Expanded(child: SectionHeader(title: l10n.saleProduct)),
+                    InfoBulle(l10n.saleIntro),
+                  ],
+                ),
                 for (final produit in produits) ...[
                   SelectableTile(
                     selected: produit.id == _produitId,

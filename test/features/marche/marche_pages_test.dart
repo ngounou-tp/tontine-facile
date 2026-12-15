@@ -115,15 +115,22 @@ void main() {
   }
 
   group('client', () {
-    testWidgets('bureau : bannière, catégories à gauche, tableau des équipements', (tester) async {
+    testWidgets('bureau : bannière, catégories à gauche, vitrine en grille ou tableau', (tester) async {
       await pump(tester, AppRouter.marchePath, taille: const Size(1440, 1000));
 
       expect(tester.takeException(), isNull);
       expect(find.text('Achetez maintenant, payez petit à petit'), findsOneWidget);
       expect(find.text('CATÉGORIES'), findsOneWidget);
       expect(find.text('PRIX MAXIMUM'), findsOneWidget);
+      // Vitrine : carte du produit, prix comptant et plan à crédit.
       expect(find.text('Téléviseur 43 pouces'), findsOneWidget);
+      expect(find.textContaining('6 × ${formatNumber(40000)}'), findsOneWidget);
+
+      // Vue liste : le tableau des équipements, plan en colonne.
+      await toucher(tester, find.byTooltip('Liste'));
       expect(find.text('6 × ${formatNumber(40000)}'), findsOneWidget);
+      await toucher(tester, find.byTooltip('Grille'));
+
       await toucher(tester, find.text('Voir'));
       expect(find.text('Téléviseur 43 pouces'), findsWidgets);
     });
@@ -136,7 +143,7 @@ void main() {
       expect(find.text('CATÉGORIES'), findsNothing);
       expect(find.byType(ChoiceChip), findsWidgets);
       expect(find.text('Téléviseur 43 pouces'), findsOneWidget);
-      expect(find.text('6 × ${formatNumber(40000)}'), findsOneWidget);
+      expect(find.textContaining('6 × ${formatNumber(40000)}'), findsOneWidget);
     });
 
     testWidgets('du marché à la demande : le plan est clair avant d’envoyer', (tester) async {

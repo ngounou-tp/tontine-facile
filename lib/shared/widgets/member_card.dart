@@ -72,7 +72,7 @@ class MemberCard extends StatelessWidget {
                   children: [
                     if (onPayment != null)
                       Expanded(
-                        child: OutlinedButton(onPressed: onPayment, child: Text(context.l10n.memberCardRecordPayment)),
+                        child: OutlinedButton(onPressed: onPayment, child: Text(context.l10n.memberCardRecordPayment, maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ),
                     if (onPayment != null && onMore != null) const SizedBox(width: AppSpacing.xs),
                     if (onMore != null)

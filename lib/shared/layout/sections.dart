@@ -146,9 +146,16 @@ class NavigationEspace {
       libelle: (l10n) => l10n.groupsTitle,
     );
 
+    final reglages = SectionNavigation(
+      chemin: AppRouter.reglagesPath,
+      icone: Icons.tune_outlined,
+      iconeActive: Icons.tune_rounded,
+      libelle: (l10n) => l10n.navSettings,
+    );
+
     // Compte sans groupe : un client du marché.
     if (profil == null) {
-      return NavigationEspace(principales: [marche, achats, notifications], generales: [groupes]);
+      return NavigationEspace(principales: [marche, achats, notifications], generales: [groupes, reglages]);
     }
 
     if (profil.estBoutique) {
@@ -163,7 +170,7 @@ class NavigationEspace {
         return NavigationEspace(
           nomGroupe: nomGroupe,
           principales: [accueil, marche, achats],
-          generales: [notifications, groupes],
+          generales: [notifications, groupes, reglages],
         );
       }
       return NavigationEspace(
@@ -189,7 +196,7 @@ class NavigationEspace {
             libelle: (l10n) => l10n.shopStatsTitle,
           ),
         ],
-        generales: [marche, achats, notifications, groupes],
+        generales: [marche, achats, notifications, groupes, reglages],
       );
     }
 
@@ -206,12 +213,6 @@ class NavigationEspace {
       icone: Icons.account_balance_wallet_outlined,
       iconeActive: Icons.account_balance_wallet_rounded,
       libelle: (l10n) => l10n.potTitle,
-    );
-    final reglages = SectionNavigation(
-      chemin: AppRouter.reglagesPath,
-      icone: Icons.tune_outlined,
-      iconeActive: Icons.tune_rounded,
-      libelle: (l10n) => l10n.navSettings,
     );
     final accueil = profil.estGestionnaire
         ? SectionNavigation(

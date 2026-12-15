@@ -10,7 +10,9 @@ import '../../../../domain/enums/categorie_boutique.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/layout/disposition.dart';
+import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/carnet.dart';
+import '../../../../shared/widgets/tableau.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/loading_view.dart';
@@ -20,7 +22,7 @@ import '../widgets/marche_widgets.dart';
 
 enum _Vue { equipements, boutiques }
 
-enum _Tri { prixCroissant, prixDecroissant }
+enum _Tri { prixCroissant, prixDecroissant, mensualite }
 
 /// « Ou 6 × 30 000/mois » : le plan d'un produit en une ligne.
 /// Catégorie d'un article : la sienne, à défaut celle de sa boutique (une
@@ -54,6 +56,11 @@ class _MarchePageState extends ConsumerState<MarchePage> {
 
   /// Seulement ce qui peut être remis tout de suite.
   var _enStockSeul = false;
+
+  /// Bureau : vitrine en grille (par défaut) ou tableau ; page affichée.
+  var _grille = true;
+  var _page = 0;
+  static const _parPage = 12;
 
   @override
   void dispose() {
@@ -126,10 +133,13 @@ class _MarchePageState extends ConsumerState<MarchePage> {
         .where((a) => !_enStockSeul || a.produit.disponibilite == DisponibiliteProduit.enStock)
         .where((a) => _correspond('${a.produit.nom} ${a.boutique.nom} ${a.boutique.ville}'))
         .toList();
-    if (_tri == _Tri.prixDecroissant) {
-      articles.sort((a, b) => b.produit.prix.compareTo(a.produit.prix));
-    } else {
-      articles.sort((a, b) => a.produit.prix.compareTo(b.produit.prix));
+    switch (_tri) {
+      case _Tri.prixDecroissant:
+        articles.sort((a, b) => b.produit.prix.compareTo(a.produit.prix));
+      case _Tri.mensualite:
+        articles.sort((a, b) => a.produit.montantEcheance.compareTo(b.produit.montantEcheance));
+      case _Tri.prixCroissant:
+        articles.sort((a, b) => a.produit.prix.compareTo(b.produit.prix));
     }
     final boutiquesVisibles = boutiques
         .where((b) => _categorie == null || b.categories.contains(_categorie))
@@ -147,9 +157,9 @@ class _MarchePageState extends ConsumerState<MarchePage> {
     );
 
     final triBouton = TextButton.icon(
-      onPressed: () => setState(() => _tri = _tri == _Tri.prixCroissant ? _Tri.prixDecroissant : _Tri.prixCroissant),
+      onPressed: () => setState(() => _tri = _tri == _Tri.prixDecroissant ? _Tri.prixCroissant : _Tri.prixDecroissant),
       icon: const Icon(Icons.swap_vert_rounded, size: 18),
-      label: Text(_tri == _Tri.prixCroissant ? l10n.marketSortPriceUp : l10n.marketSortPriceDown),
+      label: Text(_tri == _Tri.prixDecroissant ? l10n.marketSortPriceDown : l10n.marketSortPriceUp, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
 
     if (style == StyleAppli.bureau) {
@@ -178,14 +188,26 @@ class _MarchePageState extends ConsumerState<MarchePage> {
                       catalogue: catalogue,
                       categories: categories,
                       categorie: _categorie,
-                      onCategorie: (c) => setState(() => _categorie = c),
+                      onCategorie: (c) => setState(() {
+                        _page = 0;
+                        _categorie = c;
+                      }),
                       prixPlafond: prixPlafond,
                       prixMax: _prixMax,
-                      onPrixMax: (p) => setState(() => _prixMax = p),
+                      onPrixMax: (p) => setState(() {
+                        _page = 0;
+                        _prixMax = p;
+                      }),
                       enStockSeul: _enStockSeul,
-                      onEnStockSeul: (v) => setState(() => _enStockSeul = v),
+                      onEnStockSeul: (v) => setState(() {
+                        _page = 0;
+                        _enStockSeul = v;
+                      }),
                       enLigne: enLigne,
                     );
+                final pages = (articles.length / _parPage).ceil().clamp(1, 1 << 20);
+                final page = _page.clamp(0, pages - 1);
+                final vitrine = articles.skip(page * _parPage).take(_parPage).toList();
                 final resultats = Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -198,15 +220,49 @@ class _MarchePageState extends ConsumerState<MarchePage> {
                           if (_vue == _Vue.equipements)
                             Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: [Text(l10n.marketSortBy, style: AppTypography.secondary), const SizedBox(width: AppSpacing.xxs), triBouton],
+                              children: [
+                                _MenuTri(
+                                  tri: _tri,
+                                  onChanged: (t) => setState(() {
+                                    _tri = t;
+                                    _page = 0;
+                                  }),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                _BasculeVue(grille: _grille, onChanged: (g) => setState(() => _grille = g)),
+                              ],
                             ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.md),
                       if (_vue == _Vue.equipements)
-                        articles.isEmpty
-                            ? EmptyState(icon: Icons.search_off_rounded, message: l10n.marketNoProductResult, compact: true)
-                            : _TableauArticles(articles: articles)
+                        if (articles.isEmpty)
+                          EmptyState(icon: Icons.search_off_rounded, message: l10n.marketNoProductResult, compact: true)
+                        else if (_grille) ...[
+                          GrilleAdaptative(
+                            largeurMinCase: 220,
+                            maxColonnes: 4,
+                            espacement: AppSpacing.md,
+                            children: [for (final a in vitrine) _CarteArticle(article: a)],
+                          ),
+                          if (articles.length > _parPage) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(AppSpacing.md),
+                                border: Border.all(color: AppColors.line),
+                              ),
+                              child: BarrePagination(
+                                page: page,
+                                taillePage: _parPage,
+                                total: articles.length,
+                                onPage: (p) => setState(() => _page = p),
+                              ),
+                            ),
+                          ],
+                        ] else
+                          _TableauArticles(articles: articles)
                       else
                         boutiquesVisibles.isEmpty
                             ? EmptyState(icon: Icons.search_off_rounded, message: l10n.marketNoResult, compact: true)
@@ -428,73 +484,85 @@ class _Banniere extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final pilules = [
+      for (final s in suggestions)
+        Material(
+          color: Colors.white.withValues(alpha: 0.1),
+          shape: StadiumBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.18))),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () {
+              recherche.text = s;
+              onChanged();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs + 2),
+              child: Text(s, style: AppTypography.label.copyWith(color: AppColors.surface, fontSize: 13)),
+            ),
+          ),
+        ),
+    ];
     return CarteNuit(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.lg),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
+            flex: 5,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  l10n.marketHeadline,
-                  style: AppTypography.pageTitle.copyWith(color: AppColors.surface, fontSize: 34, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -1),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(l10n.marketBannerText, style: AppTypography.onBrand.copyWith(color: AppColors.onInkMuted)),
-                const SizedBox(height: AppSpacing.lg),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
-                  child: TextField(
-                    controller: recherche,
-                    onChanged: (_) => onChanged(),
-                    textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(
-                      hintText: l10n.marketSearchProductsHint,
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      filled: true,
-                      fillColor: AppColors.surface,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.sm), borderSide: BorderSide.none),
-                    ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 4),
+                  decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(AppSpacing.xs)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.verified_user_outlined, size: 14, color: AppColors.accent),
+                      const SizedBox(width: AppSpacing.xxs),
+                      Text(l10n.marketProtected, style: AppTypography.micro.copyWith(color: AppColors.accent, fontWeight: FontWeight.w700)),
+                    ],
                   ),
                 ),
-                if (suggestions.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.marketHeadline,
+                  style: AppTypography.pageTitle.copyWith(color: AppColors.surface, fontSize: 28, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -0.8),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(l10n.marketBannerText, style: AppTypography.onBrand.copyWith(color: AppColors.onInkMuted, fontSize: 14.5)),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xl),
+          Expanded(
+            flex: 4,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: recherche,
+                  onChanged: (_) => onChanged(),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: l10n.marketSearchProductsHint,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    filled: true,
+                    fillColor: AppColors.surface,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.sm), borderSide: BorderSide.none),
+                  ),
+                ),
+                if (pilules.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.xs,
                     runSpacing: AppSpacing.xs,
                     crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(l10n.marketTry, style: AppTypography.secondary.copyWith(color: AppColors.onInkMuted)),
-                      for (final s in suggestions)
-                        ActionChip(
-                          label: Text(s),
-                          onPressed: () {
-                            recherche.text = s;
-                            onChanged();
-                          },
-                          backgroundColor: Colors.white.withValues(alpha: 0.08),
-                          side: BorderSide.none,
-                          labelStyle: AppTypography.label.copyWith(color: AppColors.surface),
-                          shape: const StadiumBorder(),
-                        ),
-                    ],
+                    children: [Text(l10n.marketTry, style: AppTypography.secondary.copyWith(color: AppColors.onInkMuted, fontSize: 13)), ...pilules],
                   ),
                 ],
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.lg),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-            decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(AppSpacing.xs)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.verified_user_outlined, size: 16, color: AppColors.accent),
-                const SizedBox(width: AppSpacing.xxs),
-                Text(l10n.marketProtected, style: AppTypography.micro.copyWith(color: AppColors.accent, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
@@ -654,7 +722,8 @@ class _FiltresLateraux extends StatelessWidget {
   }
 }
 
-/// Tableau des équipements (bureau).
+/// Tableau des équipements (bureau, vue liste) : tableau partagé, trié,
+/// paginé.
 class _TableauArticles extends StatelessWidget {
   const _TableauArticles({required this.articles});
 
@@ -663,114 +732,253 @@ class _TableauArticles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final entete = AppTypography.overline.copyWith(fontSize: 12, letterSpacing: 0.6, fontWeight: FontWeight.w700);
-    Widget col(String t, int flex, {TextAlign align = TextAlign.start}) =>
-        Expanded(flex: flex, child: Text(t.toUpperCase(), textAlign: align, maxLines: 1, overflow: TextOverflow.ellipsis, style: entete));
-    const separateur = Divider(height: 1, color: AppColors.line);
-    return LayoutBuilder(builder: (context, contraintes) {
-    // Étroit : la boutique passe sous le nom du produit, sa colonne disparaît.
-    final etroit = contraintes.maxWidth < 680;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              color: AppColors.field,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-              child: Row(
-                children: [
-                  col(l10n.marketColProduct, 4),
-                  if (!etroit) col(l10n.marketColShop, 3),
-                  col(l10n.marketColCash, 2, align: TextAlign.end),
-                  col(l10n.marketColCredit, 3, align: TextAlign.end),
-                  const SizedBox(width: 88),
-                ],
-              ),
-            ),
-            for (final (i, a) in articles.indexed) ...[
-              if (i > 0) separateur,
-              InkWell(
-                onTap: () => context.push(AppRouter.demandeAchatPath(a.boutique.id, a.produit.id)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 4,
-                        child: Row(
-                          children: [
-                            VisuelProduit(graine: a.produit.nom, categorie: categorieArticle(a), taille: 44, rayon: AppSpacing.xs),
-                            const SizedBox(width: AppSpacing.sm),
-                            Flexible(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(a.produit.nom, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong),
-                                  if (etroit)
-                                    Text('${a.boutique.nom} · ${a.boutique.ville}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.secondary),
-                                  if (a.produit.disponibilite == DisponibiliteProduit.surCommande)
-                                    Text(l10n.productAvailabilityOnOrder, style: AppTypography.micro.copyWith(color: AppColors.warningInk, fontWeight: FontWeight.w600)),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (!etroit)
-                        Expanded(
-                          flex: 3,
-                          child: Text('${a.boutique.nom} · ${a.boutique.ville}', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.secondary),
-                        ),
-                      Expanded(
-                        flex: 2,
-                        child: Text(formatNumber(a.produit.prix), textAlign: TextAlign.end, style: AppTypography.amountInline.copyWith(fontWeight: FontWeight.w800)),
-                      ),
-                      Expanded(
-                        flex: 3,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text('${a.produit.echeances} × ${formatNumber(a.produit.montantEcheance)}', style: AppTypography.amountInline),
-                            Text(
-                              a.produit.periodicite == PeriodiciteAchat.mensuelle ? l10n.marketPerMonth : l10n.marketPerWeek,
-                              style: AppTypography.micro,
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(
-                        width: 88,
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: OutlinedButton(
-                            onPressed: () => context.push(AppRouter.demandeAchatPath(a.boutique.id, a.produit.id)),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.ink,
-                              minimumSize: const Size(0, 36),
-                              side: const BorderSide(color: AppColors.line),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.xs)),
-                            ),
-                            child: Text(l10n.marketView),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+    return TableauDonnees<ArticleMarche>(
+      lignes: articles,
+      taillePage: 12,
+      onTap: (a) => context.push(AppRouter.demandeAchatPath(a.boutique.id, a.produit.id)),
+      colonnes: [
+        ColonneTableau(
+          libelle: l10n.marketColProduct,
+          flex: 5,
+          tri: (a, b) => a.produit.nom.toLowerCase().compareTo(b.produit.nom.toLowerCase()),
+          cellule: (a) => Row(
+            children: [
+              VisuelProduit(graine: a.produit.nom, categorie: categorieArticle(a), taille: 40, rayon: AppSpacing.xs),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: CelluleTitre(
+                  titre: a.produit.nom,
+                  sousTitre: a.produit.disponibilite == DisponibiliteProduit.surCommande ? l10n.productAvailabilityOnOrder : categorieArticle(a).label(l10n),
                 ),
               ),
             ],
+          ),
+        ),
+        ColonneTableau(
+          libelle: l10n.marketColShop,
+          flex: 3,
+          tri: (a, b) => a.boutique.nom.compareTo(b.boutique.nom),
+          cellule: (a) => CelluleTitre(titre: a.boutique.nom, sousTitre: a.boutique.lieu),
+        ),
+        ColonneTableau(
+          libelle: l10n.marketColCash,
+          flex: 2,
+          alignement: Alignment.centerRight,
+          marge: const EdgeInsets.only(right: AppSpacing.lg),
+          tri: (a, b) => a.produit.prix.compareTo(b.produit.prix),
+          cellule: (a) => Text(formatAmount(a.produit.prix), style: AppTypography.amountInline.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
+        ),
+        ColonneTableau(
+          libelle: l10n.marketColCredit,
+          flex: 3,
+          tri: (a, b) => a.produit.montantEcheance.compareTo(b.produit.montantEcheance),
+          cellule: (a) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${a.produit.echeances} × ${formatNumber(a.produit.montantEcheance)}', style: AppTypography.amountInline.copyWith(fontSize: 14.5, color: AppColors.indigo)),
+              Text(a.produit.periodicite == PeriodiciteAchat.mensuelle ? l10n.marketPerMonth : l10n.marketPerWeek, style: AppTypography.micro),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Carte d'un équipement dans la vitrine : visuel, badges, nom, boutique,
+/// prix comptant et mensualité. Se soulève au survol.
+class _CarteArticle extends StatefulWidget {
+  const _CarteArticle({required this.article});
+
+  final ArticleMarche article;
+
+  @override
+  State<_CarteArticle> createState() => _CarteArticleState();
+}
+
+class _CarteArticleState extends State<_CarteArticle> {
+  var _survol = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final a = widget.article;
+    final p = a.produit;
+    void ouvrir() => context.push(AppRouter.demandeAchatPath(a.boutique.id, p.id));
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _survol = true),
+      onExit: (_) => setState(() => _survol = false),
+      child: GestureDetector(
+        onTap: ouvrir,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.easeOut,
+          transform: Matrix4.translationValues(0, _survol ? -3 : 0, 0),
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppSpacing.md),
+            border: Border.all(color: _survol ? AppColors.indigo.withValues(alpha: 0.35) : AppColors.line),
+            boxShadow: _survol ? AppShadows.hover : const [],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Stack(
+                children: [
+                  PhotoProduit(chemin: p.cheminPhoto, graine: p.nom, categorie: categorieArticle(a), taille: double.infinity, hauteur: 160, rayon: 0),
+                  Positioned(
+                    left: AppSpacing.sm,
+                    top: AppSpacing.sm,
+                    child: Wrap(
+                      spacing: AppSpacing.xxs,
+                      children: [
+                        if (p.disponibilite == DisponibiliteProduit.surCommande) AppPill(label: l10n.productAvailabilityOnOrder, tone: AppTone.info),
+                        if (p.garantieMois != null && p.garantieMois! > 0) AppPill(label: l10n.productWarrantyBadge(p.garantieMois!)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${a.boutique.nom} · ${a.boutique.quartier ?? a.boutique.ville}'.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.overline.copyWith(fontSize: 10.5, letterSpacing: 0.6),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    SizedBox(
+                      height: 42,
+                      child: Text(p.nom, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong.copyWith(fontSize: 15, height: 1.35)),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(formatAmount(p.prix), maxLines: 1, style: AppTypography.amount.copyWith(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+                    Text(
+                      texteCredit(l10n, p),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.secondary.copyWith(color: AppColors.indigo, fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: ouvrir,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: _survol ? AppColors.ink : AppColors.indigoSoft,
+                          foregroundColor: _survol ? AppColors.surface : AppColors.ink,
+                          minimumSize: const Size(0, 40),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.sm)),
+                          textStyle: AppTypography.label,
+                        ),
+                        child: Text(l10n.marketView, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tri de la vitrine : menu déroulant compact.
+class _MenuTri extends StatelessWidget {
+  const _MenuTri({required this.tri, required this.onChanged});
+
+  final _Tri tri;
+  final ValueChanged<_Tri> onChanged;
+
+  String _libelle(AppLocalizations l10n, _Tri t) => switch (t) {
+        _Tri.prixCroissant => l10n.marketSortPriceUp,
+        _Tri.prixDecroissant => l10n.marketSortPriceDown,
+        _Tri.mensualite => l10n.marketSortMonthly,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return PopupMenuButton<_Tri>(
+      initialValue: tri,
+      onSelected: onChanged,
+      tooltip: l10n.marketSortBy,
+      position: PopupMenuPosition.under,
+      itemBuilder: (_) => [for (final t in _Tri.values) PopupMenuItem(value: t, child: Text(_libelle(l10n, t)))],
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppSpacing.sm),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.swap_vert_rounded, size: 18, color: AppColors.slate),
+            const SizedBox(width: AppSpacing.xxs),
+            Text('${l10n.marketSortBy} : ', style: AppTypography.secondary.copyWith(fontSize: 13.5)),
+            Text(_libelle(l10n, tri), style: AppTypography.label.copyWith(fontSize: 13.5)),
+            const Icon(Icons.expand_more_rounded, size: 18, color: AppColors.slate),
           ],
         ),
       ),
     );
-    });
+  }
+}
+
+/// Grille ou liste.
+class _BasculeVue extends StatelessWidget {
+  const _BasculeVue({required this.grille, required this.onChanged});
+
+  final bool grille;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    Widget bouton(bool valeur, IconData icone, String libelle) => Tooltip(
+          message: libelle,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppSpacing.xs),
+            onTap: () => onChanged(valeur),
+            child: Container(
+              width: 36,
+              height: 32,
+              decoration: BoxDecoration(
+                color: grille == valeur ? AppColors.ink : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppSpacing.xs),
+              ),
+              child: Icon(icone, size: 18, color: grille == valeur ? AppColors.surface : AppColors.slate),
+            ),
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xxs),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.sm),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          bouton(true, Icons.grid_view_rounded, l10n.marketViewGrid),
+          const SizedBox(width: 2),
+          bouton(false, Icons.view_list_rounded, l10n.marketViewList),
+        ],
+      ),
+    );
   }
 }
 

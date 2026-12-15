@@ -1395,7 +1395,6 @@
   "shopHomeListed": "Votre boutique est visible sur le marché.",
   "shopHomeUnlisted": "Votre boutique n’est plus visible sur le marché.",
   "shopProductsTitle": "Produits",
-  "shopProductsHint": "Chaque produit a un prix et un plan de paiement. Touchez-en un pour le modifier.",
   "shopProductsEmptyTitle": "Aucun produit",
   "shopProductsEmpty": "Ajoutez ce que vous vendez à crédit : vos clients pourront le demander depuis le marché.",
   "shopProductAdd": "Ajouter un produit",
@@ -2285,13 +2284,6 @@
   "potMyNumberSaved": "Numéro de versement enregistré.",
   "potMyNumberRemove": "Retirer mon numéro",
   "potToApprove": "{nombre, plural, =1{1 versement à valider} other{{nombre} versements à valider}}",
-  "@potToApprove": {
-    "placeholders": {
-      "nombre": {
-        "type": "int"
-      }
-    }
-  },
   "shopStatementButton": "Relevé mensuel (PDF)",
   "shopStatementPickMonth": "Quel mois ?",
   "shopStatementHelp": "Paiements encaissés ce mois-là, par mode, avec une empreinte SHA-256.",
@@ -2544,7 +2536,6 @@
       }
     }
   },
-  "potSubtitle": "Argent collecté et versements aux bénéficiaires",
   "potMyNumberWhere": "Où recevoir votre cagnotte",
   "potSaveNumber": "Enregistrer le numéro",
   "potHowTitle": "Comment l'argent est versé",
@@ -2621,7 +2612,6 @@
   "marketProtected": "Paiement protégé",
   "marketNoProductResult": "Aucun équipement ne correspond à votre recherche.",
   "marketBannerText": "Tout l'équipement des boutiques partenaires, avec un plan de paiement clair.",
-  "settingsIntro": "Votre groupe, votre compte et la façon dont DjanguiBook travaille pour vous.",
   "settingsAppliesTo": "S'applique à « {groupe} »",
   "@settingsAppliesTo": {
     "placeholders": {
@@ -2631,7 +2621,6 @@
     }
   },
   "settingsAccountPayments": "Compte et paiements",
-  "settingsAccountPaymentsSubtitle": "Vos coordonnées et où recevoir l'argent",
   "settingsPayoutNumber": "Numéro de versement",
   "settingsPayoutNumberSubtitle": "Mobile Money où recevoir votre cagnotte",
   "settingsToAdd": "À ajouter",
@@ -2644,7 +2633,6 @@
       }
     }
   },
-  "settingsPreferencesSubtitle": "Appliquées sur cet appareil",
   "settingsLanguageAuto": "Auto",
   "membersStatCount": "{count, plural, =1{membre actif} other{membres actifs}}",
   "@membersStatCount": {
@@ -2953,7 +2941,6 @@
       }
     }
   },
-  "purchasesTableHint": "Cliquez sur un article pour voir son plan de paiement. Les paiements passent par Mobile Money et restent protégés jusqu'à la confirmation de la boutique.",
   "docPurchases": "Relevé de mes achats",
   "purchaseInstallmentsTitle": "Échéances · {count} × {amount}",
   "@purchaseInstallmentsTitle": {
@@ -3286,5 +3273,77 @@
   "googleSimSubtitle": "pour continuer vers DjanguiBook",
   "googleSimFirstTime": "Premier passage",
   "googleSimReal": "Utiliser un vrai compte Google",
-  "googleSimNote": "Simulation du projet de développement : rien n'est envoyé à Google. Le compte « Premier passage » repart de zéro à chaque réinitialisation de la démo."
+  "googleSimNote": "Simulation du projet de développement : rien n'est envoyé à Google. Le compte « Premier passage » repart de zéro à chaque réinitialisation de la démo.",
+  "settingsDeleteTypeWord": "SUPPRIMER",
+  "settingsDeleteTypeHint": "Pour confirmer, tapez {mot}",
+  "@settingsDeleteTypeHint": {
+    "placeholders": {
+      "mot": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsShopPayout": "Compte de versement de la boutique",
+  "tablePageRange": "{debut}–{fin} sur {total}",
+  "@tablePageRange": {
+    "placeholders": {
+      "debut": {
+        "type": "int"
+      },
+      "fin": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tablePrevious": "Page précédente",
+  "tableNext": "Page suivante",
+  "ordersColClient": "Client",
+  "ordersColProduct": "Produit",
+  "ordersColTotal": "Montant",
+  "ordersColPaid": "Payé",
+  "ordersColStatus": "Statut",
+  "ordersColNext": "Suivi",
+  "ordersSearch": "Client ou produit…",
+  "ordersAll": "Toutes",
+  "ordersKpiToHandle": "À traiter",
+  "ordersKpiActive": "En cours",
+  "ordersKpiToCollect": "Reste à encaisser",
+  "ordersKpiCollected": "Encaissé",
+  "productsColPrice": "Prix",
+  "productsColPlan": "Plan de paiement",
+  "productsColAvailability": "Disponibilité",
+  "productsOnSale": "En vente",
+  "productsSearch": "Rechercher un produit…",
+  "productsAll": "Tous",
+  "productSectionInfo": "Informations",
+  "productSectionPrice": "Prix et plan de paiement",
+  "productPreviewTitle": "Aperçu sur le marché",
+  "productWarrantyBadge": "Garantie {mois} mois",
+  "@productWarrantyBadge": {
+    "placeholders": {
+      "mois": {
+        "type": "int"
+      }
+    }
+  },
+  "declColMember": "Membre",
+  "declColTurn": "Tour",
+  "declColDate": "Payé le",
+  "declKpiToRemind": "Sans déclaration",
+  "potColBeneficiary": "Bénéficiaire",
+  "potColNumber": "Numéro de versement",
+  "potColDate": "Date",
+  "@potToApprove": {
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "marketSortMonthly": "Mensualité ↑",
+  "marketViewGrid": "Grille",
+  "marketViewList": "Liste"
 }

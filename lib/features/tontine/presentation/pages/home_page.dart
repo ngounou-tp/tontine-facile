@@ -132,7 +132,7 @@ class _Accueil extends ConsumerWidget {
             titre: l10n.homeUpcomingTours,
             retrait: style == StyleAppli.android ? 0 : 72,
             action: style == StyleAppli.bureau
-                ? TextButton(onPressed: () => context.go(AppRouter.echeancierPath), child: Text(l10n.navSchedule))
+                ? TextButton(onPressed: () => context.go(AppRouter.echeancierPath), child: Text(l10n.navSchedule, maxLines: 1, overflow: TextOverflow.ellipsis))
                 : null,
             enfants: [
               for (final t in aVenir.take(style == StyleAppli.bureau ? 4 : 3))
@@ -270,7 +270,7 @@ class _AValider extends ConsumerWidget {
           minimumSize: Size(bureau ? 0 : 112, 48),
           shape: bureau ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.sm)) : const StadiumBorder(),
         ),
-        child: Text(l10n.commonValidate),
+        child: Text(l10n.commonValidate, maxLines: 1, overflow: TextOverflow.ellipsis),
       );
       final refuser = bureau
           ? OutlinedButton(
@@ -280,9 +280,9 @@ class _AValider extends ConsumerWidget {
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.sm)),
               ),
-              child: Text(l10n.commonRefuse),
+              child: Text(l10n.commonRefuse, maxLines: 1, overflow: TextOverflow.ellipsis),
             )
-          : TextButton(onPressed: () => refuserDeclarationDepuisListe(context, ref, d), child: Text(l10n.commonRefuse));
+          : TextButton(onPressed: () => refuserDeclarationDepuisListe(context, ref, d), child: Text(l10n.commonRefuse, maxLines: 1, overflow: TextOverflow.ellipsis));
       return Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
         child: bureau

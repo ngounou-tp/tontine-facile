@@ -55,8 +55,14 @@ class CoqueAdaptative extends ConsumerWidget {
       AppRouter.achatsPath,
       AppRouter.statistiquesBoutiquePath,
       AppRouter.produitsBoutiquePath,
+      AppRouter.nouveauProduitPath,
+      AppRouter.commandesBoutiquePath,
     };
     if (larges.contains(emplacement)) return true;
+    // Fiche d'une commande (suivi à gauche, actions à droite) et fiche
+    // produit (formulaire et aperçu) ; la nouvelle vente reste un formulaire.
+    final fiche = RegExp('^(${AppRouter.commandesBoutiquePath}|${AppRouter.produitsBoutiquePath})/([^/]+)\$').firstMatch(emplacement);
+    if (fiche != null && fiche.group(2) != 'nouvelle' && fiche.group(2) != 'nouveau') return true;
     // Détail d'un achat : plan et action côte à côte (pas l'écran de paiement).
     if (RegExp('^${AppRouter.achatsPath}/[^/]+\$').hasMatch(emplacement)) return true;
     // Vitrine d'une boutique et fiche produit (détail à gauche, demande à droite).

@@ -399,7 +399,8 @@ abstract final class AppRouter {
 
     // Marché et achats : accessibles à tout compte, qu'il gère une tontine,
     // une boutique ou rien du tout (acheteur seulement).
-    if (_estMarche(location) || location == notificationsPath) return null;
+    // Réglages (compte, langue, session) : ouverts à tout compte connecté.
+    if (_estMarche(location) || location == notificationsPath || location == reglagesPath) return null;
 
     // Aucun groupe encore : créer une tontine ou en rejoindre une.
     final profil = session.profil;

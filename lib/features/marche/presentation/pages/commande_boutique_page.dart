@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/carnet.dart' show StyleAppli, StyleAppliContexte;
+import '../../../../shared/widgets/tableau.dart' show InfoBulle;
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/documents/documents_pdf.dart';
 import '../../../../core/utils/amount_formatter.dart';
@@ -40,9 +42,36 @@ class CommandeBoutiquePage extends ConsumerWidget {
     final l10n = context.l10n;
     final commandeAsync = ref.watch(commandeBoutiqueProvider(commandeId));
     final occupe = ref.watch(actionMarcheProvider).isLoading;
+    final bureau = context.styleAppli == StyleAppli.bureau;
 
     return Scaffold(
-      appBar: AppBar(
+      backgroundColor: bureau ? Colors.transparent : null,
+      appBar: bureau
+          ? AppBar(
+              backgroundColor: Colors.transparent,
+              surfaceTintColor: Colors.transparent,
+              toolbarHeight: 88,
+              titleSpacing: AppSpacing.xxl,
+              automaticallyImplyLeading: false,
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => context.canPop() ? context.pop() : context.go(AppRouter.commandesBoutiquePath),
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 28)),
+                    icon: const Icon(Icons.chevron_left_rounded, size: 18),
+                    label: Text(l10n.shopOrdersTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                  Text(
+                    commandeAsync.value?.nomProduit ?? l10n.shopOrderTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.pageTitle.copyWith(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -1),
+                  ),
+                ],
+              ),
+            )
+          : AppBar(
         flexibleSpace: const AuroraEnTete(),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -60,15 +89,9 @@ class CommandeBoutiquePage extends ConsumerWidget {
             final ouverte = commande.statut == StatutCommande.enCours ||
                 commande.statut == StatutCommande.soldee ||
                 commande.statut == StatutCommande.litige;
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
-              children: [
-                _Resume(commande: commande),
-                const SizedBox(height: AppSpacing.md),
-                _Decision(commande: commande, occupe: occupe),
-                if (commande.message != null) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  AppCard(
+            final message = commande.message == null
+                ? null
+                : AppCard(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -77,81 +100,119 @@ class CommandeBoutiquePage extends ConsumerWidget {
                         Expanded(child: Text(commande.message!, style: AppTypography.body)),
                       ],
                     ),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.md),
+                  );
+            final client = AppCard(
+              child: LigneContact(titre: l10n.shopOrderCustomer, nom: commande.nomClient, telephone: commande.telephoneClient),
+            );
+            final suivi = <Widget>[
+              if (commande.plan.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeader(title: l10n.purchasePlanSection),
+                AppCard(child: PlanPaiement(plan: commande.plan)),
+              ],
+              if (commande.penalites.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeader(title: l10n.feesSection),
                 AppCard(
-                  child: LigneContact(
-                    titre: l10n.shopOrderCustomer,
-                    nom: commande.nomClient,
-                    telephone: commande.telephoneClient,
+                  child: Column(
+                    children: [
+                      for (final (i, penalite) in commande.penalites.indexed) ...[
+                        if (i > 0) const Divider(height: 1),
+                        LignePenalite(
+                          penalite: penalite,
+                          actions: penalite.statut == StatutPenalite.contestee ? _DecisionPenalite(penalite: penalite, occupe: occupe) : null,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                if (commande.plan.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  SectionHeader(title: l10n.purchasePlanSection),
-                  AppCard(child: PlanPaiement(plan: commande.plan)),
-                ],
-                if (commande.penalites.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  SectionHeader(title: l10n.feesSection),
-                  AppCard(
-                    child: Column(
-                      children: [
-                        for (final (i, penalite) in commande.penalites.indexed) ...[
-                          if (i > 0) const Divider(height: 1),
-                          LignePenalite(
-                            penalite: penalite,
-                            actions: penalite.statut == StatutPenalite.contestee
-                                ? _DecisionPenalite(penalite: penalite, occupe: occupe)
-                                : null,
-                          ),
-                        ],
+              ],
+              if (commande.paiements.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeader(title: l10n.purchasePaymentsSection(commande.paiements.length)),
+                AppCard(
+                  child: Column(
+                    children: [
+                      for (final (i, paiement) in commande.paiements.indexed) ...[
+                        if (i > 0) const Divider(height: 1),
+                        LignePaiement(
+                          paiement: paiement,
+                          onRecu: paiement.statut.acquis ? () => envoyerRecu(context, commande, paiement) : null,
+                          actions: paiement.statut == StatutPaiementCommande.enAttente ? _ExamenPaiement(paiement: paiement, occupe: occupe) : null,
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                ],
-                if (commande.paiements.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  SectionHeader(title: l10n.purchasePaymentsSection(commande.paiements.length)),
-                  AppCard(
-                    child: Column(
-                      children: [
-                        for (final (i, paiement) in commande.paiements.indexed) ...[
-                          if (i > 0) const Divider(height: 1),
-                          LignePaiement(
-                            paiement: paiement,
-                            onRecu: paiement.statut.acquis ? () => envoyerRecu(context, commande, paiement) : null,
-                            actions: paiement.statut == StatutPaiementCommande.enAttente
-                                ? _ExamenPaiement(paiement: paiement, occupe: occupe)
-                                : null,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-                if (commande.conditionsAccepteesLe != null || commande.statut == StatutCommande.enAttente) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  SectionHeader(title: l10n.planTermsTitle),
-                  AppCard(child: CarteConditions(conditions: commande.conditions, accepteesLe: commande.conditionsAccepteesLe)),
-                ],
-                if (ouverte) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  AppButton(
+                ),
+              ],
+              if (commande.conditionsAccepteesLe != null || commande.statut == StatutCommande.enAttente) ...[
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeader(title: l10n.planTermsTitle),
+                AppCard(child: CarteConditions(conditions: commande.conditions, accepteesLe: commande.conditionsAccepteesLe)),
+              ],
+            ];
+            final aideAnnulation = commande.enSequestre > 0
+                ? l10n.shopOrderCancelRefundHint(formatAmount(commande.enSequestre))
+                : l10n.shopOrderCancelHint;
+            final annuler = Row(
+              children: [
+                Expanded(
+                  child: AppButton(
                     label: l10n.shopOrderCancel,
                     variant: AppButtonVariant.destructive,
                     onPressed: occupe ? null : () => _annuler(context, ref, commande),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    commande.enSequestre > 0
-                        ? l10n.shopOrderCancelRefundHint(formatAmount(commande.enSequestre))
-                        : l10n.shopOrderCancelHint,
-                    style: AppTypography.micro,
-                    textAlign: TextAlign.center,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                InfoBulle(aideAnnulation),
+              ],
+            );
+
+            if (bureau) {
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.xxl, AppSpacing.md, AppSpacing.xxl, AppSpacing.xxl),
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [_Resume(commande: commande), ...suivi],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.lg),
+                      Expanded(
+                        flex: 2,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _Decision(commande: commande, occupe: occupe),
+                            if (message != null) ...[const SizedBox(height: AppSpacing.md), message],
+                            const SizedBox(height: AppSpacing.md),
+                            client,
+                            if (ouverte) ...[const SizedBox(height: AppSpacing.lg), annuler],
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
+              );
+            }
+
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
+              children: [
+                _Resume(commande: commande),
+                const SizedBox(height: AppSpacing.md),
+                _Decision(commande: commande, occupe: occupe),
+                if (message != null) ...[const SizedBox(height: AppSpacing.md), message],
+                const SizedBox(height: AppSpacing.md),
+                client,
+                ...suivi,
+                if (ouverte) ...[const SizedBox(height: AppSpacing.lg), annuler],
               ],
             );
           },
@@ -723,7 +784,7 @@ class _ExamenPaiement extends ConsumerWidget {
                     );
                   },
             style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, shape: const StadiumBorder()),
-            child: Text(l10n.shopPaymentContest),
+            child: Text(l10n.shopPaymentContest, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
@@ -738,7 +799,7 @@ class _ExamenPaiement extends ConsumerWidget {
                       succes: l10n.shopPaymentConfirmed(formatAmount(paiement.montant)),
                     ),
             style: FilledButton.styleFrom(backgroundColor: AppColors.success, shape: const StadiumBorder()),
-            child: Text(l10n.shopPaymentConfirm),
+            child: Text(l10n.shopPaymentConfirm, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ),
       ],
@@ -779,7 +840,7 @@ class _DecisionPenalite extends ConsumerWidget {
                     );
                   },
             style: OutlinedButton.styleFrom(shape: const StadiumBorder()),
-            child: Text(l10n.feeKeep),
+            child: Text(l10n.feeKeep, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
@@ -794,7 +855,7 @@ class _DecisionPenalite extends ConsumerWidget {
                       succes: l10n.feeWaived,
                     ),
             style: FilledButton.styleFrom(backgroundColor: AppColors.success, shape: const StadiumBorder()),
-            child: Text(l10n.feeWaive),
+            child: Text(l10n.feeWaive, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ),
       ],

@@ -118,8 +118,6 @@ class _MesAchatsPageState extends ConsumerState<MesAchatsPage> {
             ),
             const SizedBox(height: AppSpacing.md),
             _TableauAchats(achats: visibles),
-            const SizedBox(height: AppSpacing.md),
-            Text(l10n.purchasesTableHint, style: AppTypography.secondary.copyWith(fontSize: 14)),
           ];
         }
 
@@ -461,7 +459,7 @@ class _LigneTableau extends StatelessWidget {
                       )
                     : TextButton(
                         onPressed: () => context.push(AppRouter.achatPath(c.id)),
-                        child: Text(l10n.purchasesView),
+                        child: Text(l10n.purchasesView, maxLines: 1, overflow: TextOverflow.ellipsis),
                       ),
               ),
             ),

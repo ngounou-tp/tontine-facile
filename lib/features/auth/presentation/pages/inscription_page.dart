@@ -78,7 +78,7 @@ class _InscriptionPageState extends ConsumerState<InscriptionPage> {
       onRetour: () => context.go(kIsWeb ? AppRouter.rootPath : AppRouter.connexionPath),
       pied: TextButton(
         onPressed: busy ? null : () => context.go(AppRouter.connexionPath),
-        child: Text(l10n.signupHaveAccount),
+        child: Text(l10n.signupHaveAccount, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

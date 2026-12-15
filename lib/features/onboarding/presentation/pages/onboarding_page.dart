@@ -122,7 +122,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                           child: TextButton(
                             onPressed: () => _terminer(AppRouter.connexionPath),
                             style: TextButton.styleFrom(foregroundColor: clair ? AppColors.ink : AppColors.surface),
-                            child: Text(l10n.onboardingSkip),
+                            child: Text(l10n.onboardingSkip, maxLines: 1, overflow: TextOverflow.ellipsis),
                           ),
                         ),
                       ),
@@ -246,7 +246,7 @@ class _Feuille extends StatelessWidget {
                   child: IgnorePointer(
                     ignoring: !derniere,
                     child: Center(
-                      child: TextButton(onPressed: onCode, child: Text(l10n.onboardingHaveCode)),
+                      child: TextButton(onPressed: onCode, child: Text(l10n.onboardingHaveCode, maxLines: 1, overflow: TextOverflow.ellipsis)),
                     ),
                   ),
                 ),

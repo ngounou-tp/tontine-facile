@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/tableau.dart' show InfoBulle;
 import '../../../../domain/entities/adhesion.dart';
 import '../../../../domain/entities/tour.dart';
 import '../../../../domain/enums/statut_tour.dart';
@@ -325,8 +326,8 @@ class _CarteGroupe extends ConsumerWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: courant
-                ? FilledButton(onPressed: onOuvrir, child: Text(l10n.groupsOpen))
-                : OutlinedButton(onPressed: onOuvrir, child: Text(l10n.groupsOpen)),
+                ? FilledButton(onPressed: onOuvrir, child: Text(l10n.groupsOpen, maxLines: 1, overflow: TextOverflow.ellipsis))
+                : OutlinedButton(onPressed: onOuvrir, child: Text(l10n.groupsOpen, maxLines: 1, overflow: TextOverflow.ellipsis)),
           ),
         ],
       ],
@@ -394,9 +395,13 @@ class _RejoindreState extends ConsumerState<_Rejoindre> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.groupsJoinWithCode, style: AppTypography.sectionTitle),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(l10n.groupsCodeHint, style: AppTypography.secondary),
+          Row(
+            children: [
+              Flexible(child: Text(l10n.groupsJoinWithCode, style: AppTypography.sectionTitle)),
+              const SizedBox(width: AppSpacing.xs),
+              InfoBulle(l10n.groupsCodeHint),
+            ],
+          ),
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
@@ -415,7 +420,7 @@ class _RejoindreState extends ConsumerState<_Rejoindre> {
               FilledButton(
                 onPressed: occupe ? null : _rejoindre,
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
-                child: Text(l10n.groupsJoin),
+                child: Text(l10n.groupsJoin, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ],
           ),

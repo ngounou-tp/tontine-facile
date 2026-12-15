@@ -122,6 +122,12 @@ final currentTontineProvider = FutureProvider<Tontine?>((ref) async {
 /// président ou trésorier) du groupe affiché. Les écrans partagés masquent
 /// leurs actions réservées pour les autres membres ; le serveur refuse de
 /// toute façon ces actions (RLS).
+/// Ce qui empêche la suppression du compte (vide : l'option est proposée).
+final obstaclesSuppressionCompteProvider = FutureProvider.autoDispose<List<String>>((ref) {
+  ref.watch(sessionProvider);
+  return ref.watch(groupesRepositoryProvider).obstaclesSuppressionCompte();
+});
+
 final isAdminProvider = Provider<bool>((ref) {
   return ref.watch(sessionProvider).value?.profil?.estGestionnaire ?? false;
 });

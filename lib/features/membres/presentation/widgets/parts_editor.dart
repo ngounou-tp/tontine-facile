@@ -137,7 +137,7 @@ class _PartsEditorState extends State<PartsEditor> {
                       _emettre();
                     }
                   : null,
-              child: Text(context.l10n.partsSplitEqually),
+              child: Text(context.l10n.partsSplitEqually, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ],
         ),

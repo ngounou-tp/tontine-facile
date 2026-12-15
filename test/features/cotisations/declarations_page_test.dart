@@ -178,7 +178,7 @@ void main() {
     await pumpPage(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Les versements que les membres déclarent avoir faits'), findsOneWidget);
+    expect(find.byTooltip('Les versements que les membres déclarent avoir faits'), findsOneWidget);
     expect(find.text('Déclaration · Tour 2'), findsOneWidget);
     expect(find.text('En attente de validation'), findsOneWidget);
     expect(find.text('Ajoutée à la cagnotte du tour 2'), findsOneWidget);

@@ -219,7 +219,7 @@ class _DeclarerPaiementPageState extends ConsumerState<DeclarerPaiementPage> {
                 height: 52,
                 child: Row(
                   children: [
-                    TextButton(onPressed: _fermer, child: Text(l10n.commonCancel, style: barre)),
+                    TextButton(onPressed: _fermer, child: Text(l10n.commonCancel, style: barre, maxLines: 1, overflow: TextOverflow.ellipsis)),
                     Expanded(
                       child: Text(
                         l10n.declarePaymentTitle,
@@ -231,7 +231,7 @@ class _DeclarerPaiementPageState extends ConsumerState<DeclarerPaiementPage> {
                     ),
                     TextButton(
                       onPressed: envoyer,
-                      child: Text(l10n.declareSendShort, style: barre.copyWith(fontWeight: FontWeight.w700, color: envoyer == null ? AppColors.slate : null)),
+                      child: Text(l10n.declareSendShort, style: barre.copyWith(fontWeight: FontWeight.w700, color: envoyer == null ? AppColors.slate : null), maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
                   ],
                 ),

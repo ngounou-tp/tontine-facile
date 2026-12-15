@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/locale_controller.dart';
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
+import '../../../../domain/entities/caisse_tontine.dart' show NumeroVersement;
 import '../../../../domain/value_objects/numero_cameroun.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
@@ -18,8 +19,11 @@ import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAut
 import '../../../caisse_tontine/application/caisse_providers.dart';
 import '../../../caisse_tontine/presentation/pages/cagnotte_page.dart' show modifierNumeroVersement;
 
-/// Onglet Réglages : le compte en tête, puis le groupe, les préférences et
-/// la session.
+/// Réglages, communs à tous les espaces (tontine, boutique, client du
+/// marché) : le compte en tête, puis le groupe affiché (s'il y en a un), les
+/// préférences et la session. « Supprimer mon compte » n'apparaît que si
+/// rien ne s'y oppose (`obstaclesSuppressionCompteProvider`), et se confirme
+/// en tapant un mot.
 ///
 /// * iOS : listes groupées à la Réglages (tuiles d'icône colorées, valeur
 ///   grise à droite).
@@ -41,16 +45,16 @@ class ReglagesPage extends ConsumerWidget {
     }
   }
 
-  /// Suppression définitive : confirmation explicite, puis retour à
+  /// Suppression définitive : le mot tapé vaut approbation, puis retour à
   /// l'écran de connexion (la session est fermée par le service).
   Future<void> _confirmerSuppression(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
-    final confirme = await confirmer(
+    final confirme = await confirmerParSaisie(
       context,
       titre: l10n.settingsDeleteAccountTitle,
       message: l10n.settingsDeleteAccountMessage,
+      mot: l10n.settingsDeleteTypeWord,
       libelleConfirmation: l10n.settingsDeleteAccountConfirm,
-      destructif: true,
     );
     if (!confirme) return;
     try {
@@ -108,15 +112,22 @@ class ReglagesPage extends ConsumerWidget {
     final membreId = profil?.membreId;
     final isAdmin = ref.watch(isAdminProvider);
     final langue = ref.watch(localeControllerProvider);
-    final numero = ref.watch(monNumeroVersementProvider);
+    // Tontine : groupe, numéro de versement personnel, profil de membre.
+    // Boutique : son compte de versement. Client du marché : le compte seul.
+    final tontine = profil != null && !profil.estBoutique;
+    final boutique = profil != null && profil.estBoutique;
+    final numero = tontine ? ref.watch(monNumeroVersementProvider) : const AsyncData<NumeroVersement?>(null);
+    final suppressionPossible = ref.watch(obstaclesSuppressionCompteProvider).value?.isEmpty ?? false;
     final email = session?.utilisateur.email ?? '';
     final groupe = session?.adhesions.where((a) => a.groupeId == profil?.tontineId).firstOrNull?.nomGroupe ?? '';
     final nbGroupes = session?.adhesions.length ?? 1;
     final bureau = style == StyleAppli.bureau;
 
-    final VoidCallback? ouvrirProfil = isAdmin
-        ? (membreId == null ? null : () => context.go('${AppRouter.membresPath}/$membreId'))
-        : () => context.go(AppRouter.espaceMembrePath);
+    final VoidCallback? ouvrirProfil = !tontine
+        ? null
+        : isAdmin
+            ? (membreId == null ? null : () => context.go('${AppRouter.membresPath}/$membreId'))
+            : () => context.go(AppRouter.espaceMembrePath);
 
     final profilCarte = _CarteProfil(
       email: email,
@@ -124,7 +135,7 @@ class ReglagesPage extends ConsumerWidget {
         l10n.settingsMyGroupsSubtitle(nbGroupes).split(' · ').first,
         if (profil != null) profil.type.label(l10n),
       ].join(' · '),
-      sousTitre: isAdmin ? l10n.settingsMyProfileAdmin : l10n.settingsMyProfileMember,
+      sousTitre: tontine ? (isAdmin ? l10n.settingsMyProfileAdmin : l10n.settingsMyProfileMember) : null,
       onTap: ouvrirProfil,
     );
 
@@ -148,13 +159,21 @@ class ReglagesPage extends ConsumerWidget {
         valeur: style == StyleAppli.ios ? '$nbGroupes' : null,
         onTap: () => context.go(AppRouter.groupesPath),
       ),
-      _LigneReglage(
-        icone: Icons.tune_rounded,
-        couleur: AppColors.ink,
-        titre: l10n.settingsTontineSettings,
-        sousTitre: isAdmin ? l10n.settingsTontineSettingsAdmin : l10n.settingsTontineSettingsMember,
-        onTap: () => context.go('${AppRouter.reglagesPath}/tontine'),
-      ),
+      if (tontine)
+        _LigneReglage(
+          icone: Icons.tune_rounded,
+          couleur: AppColors.ink,
+          titre: l10n.settingsTontineSettings,
+          sousTitre: isAdmin ? l10n.settingsTontineSettingsAdmin : l10n.settingsTontineSettingsMember,
+          onTap: () => context.go('${AppRouter.reglagesPath}/tontine'),
+        ),
+      if (boutique && profil.estProprietaire)
+        _LigneReglage(
+          icone: Icons.account_balance_wallet_outlined,
+          couleur: AppColors.success,
+          titre: l10n.settingsShopPayout,
+          onTap: () => context.go(AppRouter.versementPath),
+        ),
     ];
 
     final langueLigne = _LigneReglage(
@@ -195,10 +214,6 @@ class ReglagesPage extends ConsumerWidget {
       return PageCarnet(
         titre: l10n.settingsTitle,
         enfants: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-            child: Text(l10n.settingsIntro, style: AppTypography.secondary.copyWith(fontSize: 16)),
-          ),
           profilCarte,
           const SizedBox(height: AppSpacing.lg),
           GrilleCarnet(
@@ -209,28 +224,27 @@ class ReglagesPage extends ConsumerWidget {
                 sousTitre: groupe.isEmpty ? null : l10n.settingsAppliesTo(groupe),
                 enfants: groupeLignes,
               ),
+              if (tontine)
+                ListeGroupee(
+                  marge: false,
+                  titre: l10n.settingsAccountPayments,
+                  enfants: [
+                    _LigneReglage(
+                      icone: Icons.person_outline_rounded,
+                      couleur: AppColors.indigo,
+                      titre: l10n.settingsMyProfile,
+                      sousTitre: isAdmin ? l10n.settingsMyProfileAdmin : l10n.settingsMyProfileMember,
+                      onTap: ouvrirProfil,
+                    ),
+                    ligneNumero,
+                  ],
+                ),
+              ListeGroupee(marge: false, titre: l10n.settingsSectionPreferences, enfants: [langueLigne]),
               ListeGroupee(
                 marge: false,
-                titre: l10n.settingsAccountPayments,
-                sousTitre: l10n.settingsAccountPaymentsSubtitle,
-                enfants: [
-                  _LigneReglage(
-                    icone: Icons.person_outline_rounded,
-                    couleur: AppColors.indigo,
-                    titre: l10n.settingsMyProfile,
-                    sousTitre: isAdmin ? l10n.settingsMyProfileAdmin : l10n.settingsMyProfileMember,
-                    onTap: ouvrirProfil,
-                  ),
-                  ligneNumero,
-                ],
+                titre: l10n.settingsSession,
+                enfants: [deconnexion, if (suppressionPossible) suppression],
               ),
-              ListeGroupee(
-                marge: false,
-                titre: l10n.settingsSectionPreferences,
-                sousTitre: l10n.settingsPreferencesSubtitle,
-                enfants: [langueLigne],
-              ),
-              ListeGroupee(marge: false, titre: l10n.settingsSession, enfants: [deconnexion, suppression]),
             ],
           ),
         ],
@@ -241,10 +255,14 @@ class ReglagesPage extends ConsumerWidget {
       titre: l10n.settingsTitle,
       enfants: [
         profilCarte,
-        ListeGroupee(titre: l10n.settingsSectionGroup, retrait: style == StyleAppli.ios ? 60 : 0, enfants: [...groupeLignes, ligneNumero]),
+        ListeGroupee(
+          titre: l10n.settingsSectionGroup,
+          retrait: style == StyleAppli.ios ? 60 : 0,
+          enfants: [...groupeLignes, if (tontine) ligneNumero],
+        ),
         ListeGroupee(titre: l10n.settingsSectionPreferences, retrait: 60, enfants: [langueLigne]),
         ListeGroupee(enfants: [deconnexion]),
-        ListeGroupee(retrait: 60, enfants: [suppression]),
+        if (suppressionPossible) ListeGroupee(retrait: 60, enfants: [suppression]),
       ],
     );
   }
@@ -256,7 +274,7 @@ class _CarteProfil extends StatelessWidget {
 
   final String email;
   final String detail;
-  final String sousTitre;
+  final String? sousTitre;
   final VoidCallback? onTap;
 
   @override
@@ -284,7 +302,8 @@ class _CarteProfil extends StatelessWidget {
                   children: [
                     Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong.copyWith(fontSize: bureau ? 20 : 18, fontWeight: FontWeight.w700)),
                     if (bureau) Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.secondary),
-                    Text(sousTitre, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.secondary.copyWith(fontSize: 15)),
+                    if (sousTitre != null)
+                      Text(sousTitre!, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.secondary.copyWith(fontSize: 15)),
                   ],
                 ),
               ),

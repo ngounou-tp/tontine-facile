@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import 'tableau.dart' show InfoBulle;
 
-/// Champ de formulaire avec son libellé au-dessus et, si besoin, une aide
-/// en dessous. Le libellé reste visible pendant la saisie, contrairement à
-/// un texte d'exemple qui disparaît à la première lettre.
+/// Champ de formulaire avec son libellé au-dessus. Le libellé reste
+/// visible pendant la saisie, contrairement à un texte d'exemple qui
+/// disparaît à la première lettre. L'aide éventuelle ([help]) n'encombre pas
+/// le formulaire : elle se lit dans l'ⓘ à côté du libellé.
 class LabeledField extends StatelessWidget {
   const LabeledField({required this.label, required this.child, this.help, super.key});
 
@@ -17,10 +19,14 @@ class LabeledField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label, style: AppTypography.label),
+        Row(
+          children: [
+            Flexible(child: Text(label, style: AppTypography.label)),
+            if (help != null) ...[const SizedBox(width: AppSpacing.xxs + 2), InfoBulle(help!, taille: 16)],
+          ],
+        ),
         const SizedBox(height: AppSpacing.xs),
         child,
-        if (help != null) ...[const SizedBox(height: AppSpacing.xxs), Text(help!, style: AppTypography.secondary)],
       ],
     );
   }

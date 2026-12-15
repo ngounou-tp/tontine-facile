@@ -54,7 +54,7 @@ Future<bool> confirmer(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(dialogContext.l10n.commonCancel),
+          child: Text(dialogContext.l10n.commonCancel, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         FilledButton(
           onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -69,10 +69,97 @@ Future<bool> confirmer(
                 : (context, etats, enfant) => FondBoutonAnime(couleurs: AppAurora.boutonPrincipal, child: enfant),
           ),
           clipBehavior: Clip.antiAlias,
-          child: Text(libelleConfirmation),
+          child: Text(libelleConfirmation, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ],
     ),
   );
   return resultat ?? false;
+}
+
+/// Confirmation d'une action irréversible : le bouton ne s'active qu'une
+/// fois [mot] tapé (casse indifférente). Réservé aux décisions sans retour,
+/// comme la suppression du compte.
+Future<bool> confirmerParSaisie(
+  BuildContext context, {
+  required String titre,
+  required String message,
+  required String mot,
+  required String libelleConfirmation,
+}) async {
+  final resultat = await showDialog<bool>(
+    context: context,
+    builder: (_) => _ConfirmationSaisie(titre: titre, message: message, mot: mot, libelleConfirmation: libelleConfirmation),
+  );
+  return resultat ?? false;
+}
+
+class _ConfirmationSaisie extends StatefulWidget {
+  const _ConfirmationSaisie({required this.titre, required this.message, required this.mot, required this.libelleConfirmation});
+
+  final String titre;
+  final String message;
+  final String mot;
+  final String libelleConfirmation;
+
+  @override
+  State<_ConfirmationSaisie> createState() => _ConfirmationSaisieState();
+}
+
+class _ConfirmationSaisieState extends State<_ConfirmationSaisie> {
+  final _saisie = TextEditingController();
+
+  bool get _valide => _saisie.text.trim().toUpperCase() == widget.mot.toUpperCase();
+
+  @override
+  void dispose() {
+    _saisie.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(widget.titre),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(widget.message),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _saisie,
+              autofocus: true,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(labelText: l10n.settingsDeleteTypeHint(widget.mot)),
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) {
+                if (_valide) Navigator.of(context).pop(true);
+              },
+            ),
+          ],
+        ),
+      ),
+      actionsPadding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.commonCancel, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        FilledButton(
+          onPressed: _valide ? () => Navigator.of(context).pop(true) : null,
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.danger,
+            foregroundColor: AppColors.surface,
+            minimumSize: const Size(0, 44),
+            shape: const StadiumBorder(),
+          ),
+          child: Text(widget.libelleConfirmation, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+      ],
+    );
+  }
 }

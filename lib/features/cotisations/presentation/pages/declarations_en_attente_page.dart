@@ -15,6 +15,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/state/flash_message.dart';
 import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/carnet.dart';
+import '../../../../shared/widgets/tableau.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/loading_view.dart';
@@ -190,12 +191,99 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
             ActionCarnet(libelle: l10n.homeDeclareMine, icone: Icons.add_rounded, principale: true, onTap: declarer),
         ],
         enfants: [
-          Align(alignment: Alignment.centerLeft, child: segment),
+          BandeChiffres(chiffres: [
+            ChiffreCle(
+              libelle: l10n.declStatusPending,
+              valeur: '${enAttente.length}',
+              detail: formatAmount(enAttente.fold<int>(0, (t, d) => t + d.montantDeclare)),
+              icone: Icons.hourglass_top_rounded,
+              couleur: enAttente.isEmpty ? AppColors.ink : AppColors.warningInk,
+            ),
+            ChiffreCle(
+              libelle: l10n.declTabApproved,
+              valeur: '${declarations.where((d) => d.statut == StatutDeclaration.validee).length}',
+              icone: Icons.check_circle_outline_rounded,
+              couleur: AppColors.success,
+            ),
+            ChiffreCle(
+              libelle: l10n.declTabRejected,
+              valeur: '${declarations.where((d) => d.statut == StatutDeclaration.contestee).length}',
+              icone: Icons.cancel_outlined,
+            ),
+            ChiffreCle(
+              libelle: l10n.declKpiToRemind,
+              valeur: '${nonDeclares.length}',
+              detail: tourActuel == null ? null : '${l10n.declColTurn} ${tourActuel.position}',
+              icone: Icons.notifications_active_outlined,
+            ),
+          ]),
           const SizedBox(height: AppSpacing.lg),
+          Align(alignment: Alignment.centerLeft, child: segment),
+          const SizedBox(height: AppSpacing.md),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(flex: 5, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: liste)),
+              Expanded(
+                flex: 6,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TableauDonnees<Declaration>(
+                      lignes: filtrees,
+                      onTap: (d) => setState(() => _choisie = d.id),
+                      estChoisie: (d) => d.id == choisie?.id,
+                      vide: declarations.isEmpty
+                          ? EmptyState(icon: Icons.receipt_long_outlined, title: l10n.declNone, message: l10n.declNoneMessage)
+                          : EmptyState(compact: true, icon: Icons.inbox_outlined, message: l10n.declNoneInTab),
+                      colonnes: [
+                        ColonneTableau(
+                          libelle: l10n.declColMember,
+                          flex: 4,
+                          tri: (a, b) => (membre(a.membreId)?.nomComplet ?? '').compareTo(membre(b.membreId)?.nomComplet ?? ''),
+                          cellule: (d) {
+                            final m = membre(d.membreId)?.nomComplet ?? l10n.unknownMember;
+                            final t = tour(d.tourId);
+                            return CelluleTitre(
+                              titre: m,
+                              sousTitre: [if (t != null) '${l10n.declColTurn} ${t.position}', ?nom(d.nomId)?.libelle].join(' · '),
+                              initiales: initialesDe(m),
+                            );
+                          },
+                        ),
+                        ColonneTableau(
+                          libelle: l10n.ordersColTotal,
+                          flex: 3,
+                          alignement: Alignment.centerRight,
+                          marge: const EdgeInsets.only(right: AppSpacing.lg),
+                          tri: (a, b) => a.montantDeclare.compareTo(b.montantDeclare),
+                          cellule: (d) => Text(formatAmount(d.montantDeclare), style: AppTypography.amountInline.copyWith(fontSize: 14.5)),
+                        ),
+                        ColonneTableau(
+                          libelle: l10n.declColDate,
+                          flex: 3,
+                          tri: (a, b) => a.datePaiement.compareTo(b.datePaiement),
+                          cellule: (d) => Text(formatDate(d.datePaiement), style: AppTypography.body.copyWith(fontSize: 14)),
+                        ),
+                        ColonneTableau(
+                          libelle: l10n.ordersColStatus,
+                          largeur: 120,
+                          cellule: (d) {
+                            final st = _statut(l10n, d.statut);
+                            return AppPill(label: st.label, tone: st.ton);
+                          },
+                        ),
+                      ],
+                    ),
+                    if (_onglet == _Onglet.enAttente && tourActuel != null && nonDeclares.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      _ARelancer(
+                        texte: l10n.declNotYetDeclared(nonDeclares.length, tourActuel.position),
+                        onRelancer: isAdmin ? () => context.go(AppRouter.membresPath) : null,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
               const SizedBox(width: AppSpacing.lg),
               Expanded(
                 flex: 4,
@@ -366,7 +454,7 @@ class _CarteDeclaration extends StatelessWidget {
                           side: const BorderSide(color: AppColors.line),
                           minimumSize: const Size(0, 44),
                         ),
-                        child: Text(l10n.declReject),
+                        child: Text(l10n.declReject, maxLines: 1, overflow: TextOverflow.ellipsis),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
@@ -378,7 +466,7 @@ class _CarteDeclaration extends StatelessWidget {
                           foregroundColor: AppColors.surface,
                           minimumSize: const Size(0, 44),
                         ),
-                        child: Text(l10n.commonValidate),
+                        child: Text(l10n.commonValidate, maxLines: 1, overflow: TextOverflow.ellipsis),
                       ),
                     ),
                   ],
@@ -471,7 +559,7 @@ class _ARelancer extends StatelessWidget {
           if (onRelancer != null)
             Padding(
               padding: const EdgeInsets.only(left: 24 + AppSpacing.sm - AppSpacing.xs),
-              child: TextButton(onPressed: onRelancer, child: Text(context.l10n.declRemindMembers)),
+              child: TextButton(onPressed: onRelancer, child: Text(context.l10n.declRemindMembers, maxLines: 1, overflow: TextOverflow.ellipsis)),
             ),
         ],
       ),
@@ -577,7 +665,7 @@ class _PanneauState extends ConsumerState<_Panneau> {
           info(l10n.declDateLabel, formatDate(d.datePaiement)),
           if (widget.nom != null) info(l10n.declNameLabel, widget.nom!.libelle),
           const SizedBox(height: AppSpacing.sm),
-          ConstrainedBox(constraints: const BoxConstraints(maxHeight: 260), child: CartePreuve(preuveId: d.preuveId)),
+          ConstrainedBox(constraints: const BoxConstraints(maxHeight: 200), child: CartePreuve(preuveId: d.preuveId)),
           const SizedBox(height: AppSpacing.lg),
           _Chronologie(
             etapes: [
@@ -613,7 +701,7 @@ class _PanneauState extends ConsumerState<_Panneau> {
                       foregroundColor: AppColors.surface,
                       minimumSize: const Size(0, 48),
                     ),
-                    child: Text(l10n.declApprovePayment),
+                    child: Text(l10n.declApprovePayment, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -624,7 +712,7 @@ class _PanneauState extends ConsumerState<_Panneau> {
                     side: const BorderSide(color: AppColors.line),
                     minimumSize: const Size(0, 48),
                   ),
-                  child: Text(l10n.declRejectEllipsis),
+                  child: Text(l10n.declRejectEllipsis, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ],
             ),

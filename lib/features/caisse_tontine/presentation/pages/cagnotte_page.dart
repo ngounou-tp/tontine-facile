@@ -19,6 +19,7 @@ import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/carnet.dart';
+import '../../../../shared/widgets/tableau.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/labeled_field.dart';
@@ -124,7 +125,8 @@ class CagnottePage extends ConsumerWidget {
         onRefresh: rafraichir,
         child: PageCarnet(
           titre: l10n.potTitle,
-          surtitre: l10n.potSubtitle,
+          // La règle des versements (double validation) : dans l'ⓘ du titre.
+          surtitre: l10n.potTwoApprovalsRule,
           enfants: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,14 +137,78 @@ class CagnottePage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       ...tourWidgets,
-                      const SizedBox(height: AppSpacing.md),
-                      const _EtapesVersement(),
-                      listeVersements,
+                      // À décider : cartes avec leurs boutons ; l'historique en tableau.
+                      if (versements.any((v) => v.statut == StatutVersementTontine.enAttente))
+                        ListeGroupee(
+                          titre: l10n.potToApprove(versements.where((v) => v.statut == StatutVersementTontine.enAttente).length),
+                          enfants: [
+                            for (final v in versements.where((v) => v.statut == StatutVersementTontine.enAttente))
+                              _LigneVersement(versement: v, beneficiaire: membres[v.beneficiaireMembreId], admin: admin),
+                          ],
+                        ),
                     ],
                   ),
                 ),
                 const SizedBox(width: AppSpacing.lg),
                 const Expanded(flex: 2, child: _CarteMonNumero()),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(l10n.potPayouts, style: AppTypography.sectionTitle),
+            const SizedBox(height: AppSpacing.sm),
+            TableauDonnees<VersementTontine>(
+              lignes: versements.where((v) => v.statut != StatutVersementTontine.enAttente).toList()
+                ..sort((a, b) => (b.decideLe ?? b.creeLe).compareTo(a.decideLe ?? a.creeLe)),
+              taillePage: 8,
+              vide: Text(l10n.potNoPayout, style: AppTypography.secondary.copyWith(fontSize: 15)),
+              colonnes: [
+                ColonneTableau(
+                  libelle: l10n.potColBeneficiary,
+                  flex: 4,
+                  tri: (a, b) => (membres[a.beneficiaireMembreId]?.nomComplet ?? '').compareTo(membres[b.beneficiaireMembreId]?.nomComplet ?? ''),
+                  cellule: (v) {
+                    final nom = membres[v.beneficiaireMembreId]?.nomComplet ?? '—';
+                    final position = tours.where((t) => t.id == v.tourId).firstOrNull?.position;
+                    return CelluleTitre(
+                      titre: nom,
+                      sousTitre: position == null ? null : '${l10n.declColTurn} $position',
+                      initiales: initialesDe(nom),
+                      couleur: AppColors.success,
+                    );
+                  },
+                ),
+                ColonneTableau(
+                  libelle: l10n.ordersColTotal,
+                  flex: 3,
+                  alignement: Alignment.centerRight,
+                  marge: const EdgeInsets.only(right: AppSpacing.lg),
+                  tri: (a, b) => a.montant.compareTo(b.montant),
+                  cellule: (v) => Text(formatAmount(v.montant), style: AppTypography.amountInline.copyWith(fontSize: 14.5)),
+                ),
+                ColonneTableau(
+                  libelle: l10n.potColNumber,
+                  flex: 4,
+                  cellule: (v) => Text(
+                    '${v.operateur.label(l10n)} ${NumeroCameroun.lire(v.telephone)?.affiche ?? v.telephone}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.body.copyWith(fontSize: 14),
+                  ),
+                ),
+                ColonneTableau(
+                  libelle: l10n.potColDate,
+                  flex: 3,
+                  tri: (a, b) => (a.decideLe ?? a.creeLe).compareTo(b.decideLe ?? b.creeLe),
+                  cellule: (v) => Text(formatDate(v.decideLe ?? v.creeLe), style: AppTypography.body.copyWith(fontSize: 14)),
+                ),
+                ColonneTableau(
+                  libelle: l10n.ordersColStatus,
+                  largeur: 110,
+                  cellule: (v) => AppPill(
+                    label: v.statut == StatutVersementTontine.verse ? l10n.potPayoutDone : l10n.potPayoutCancelled,
+                    tone: v.statut == StatutVersementTontine.verse ? AppTone.success : AppTone.neutral,
+                  ),
+                ),
               ],
             ),
           ],
@@ -277,7 +343,7 @@ class _CarteTour extends ConsumerWidget {
                     textStyle: AppTypography.bodyStrong.copyWith(fontWeight: FontWeight.w700),
                   ),
                   icon: const Icon(Icons.send_to_mobile_outlined, size: 20),
-                  label: Text(l10n.potPreparePayout),
+                  label: Text(l10n.potPreparePayout, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ),
             ),
@@ -326,7 +392,7 @@ class _LigneAutreTour extends ConsumerWidget {
                       await _executer(context, ref, (depot) => depot.preparerVersement(tour.id), l10n.potPrepared);
                     },
               style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 32), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-              child: Text(l10n.potPreparePayout),
+              child: Text(l10n.potPreparePayout, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
         ],
       ),
@@ -397,7 +463,7 @@ class _LigneVersement extends ConsumerWidget {
                             minimumSize: const Size(0, 44),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.sm)),
                           ),
-                          child: Text(l10n.commonCancel),
+                          child: Text(l10n.commonCancel, maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
                       ),
                     if (admin && approuvable) const SizedBox(width: AppSpacing.sm),
@@ -422,7 +488,7 @@ class _LigneVersement extends ConsumerWidget {
                             minimumSize: const Size(0, 44),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.sm)),
                           ),
-                          child: Text(l10n.potApprove),
+                          child: Text(l10n.potApprove, maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
                       ),
                   ],
@@ -692,7 +758,7 @@ class _FormulaireNumeroState extends State<_FormulaireNumero> {
         if (widget.actuel != null)
           TextButton(
             onPressed: () => widget.onValider(null),
-            child: Text(l10n.potMyNumberRemove),
+            child: Text(l10n.potMyNumberRemove, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
       ],
     );

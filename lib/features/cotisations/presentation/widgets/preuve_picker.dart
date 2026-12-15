@@ -176,7 +176,7 @@ class _PreuvePickerState extends State<PreuvePicker> {
                   : widget.libelle == null
                       ? context.l10n.proofAdd
                       : context.l10n.photoAdd,
-            ),
+            maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         if (_erreur != null) ...[
           const SizedBox(height: AppSpacing.xs),

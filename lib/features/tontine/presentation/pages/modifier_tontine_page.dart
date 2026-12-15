@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/tableau.dart' show InfoBulle;
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../domain/entities/tontine.dart';
 import '../../../../domain/enums/mode_parts.dart';
@@ -206,8 +207,7 @@ class _ModifierTontinePageState extends ConsumerState<ModifierTontinePage> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: InputDecoration(
-                    labelText: l10n.fieldAmountPerName,
-                    helperText: l10n.tontineAmountHelp,
+                    label: _LibelleInfo(l10n.fieldAmountPerName, l10n.tontineAmountHelp),
                     suffixText: AppConstants.currency,
                   ),
                 ),
@@ -220,7 +220,7 @@ class _ModifierTontinePageState extends ConsumerState<ModifierTontinePage> {
                         controller: _nombreDeNoms,
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        decoration: InputDecoration(labelText: l10n.fieldNamesCount, helperText: l10n.tontineNamesHelp),
+                        decoration: InputDecoration(label: _LibelleInfo(l10n.fieldNamesCount, l10n.tontineNamesHelp)),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
@@ -280,14 +280,13 @@ class _ModifierTontinePageState extends ConsumerState<ModifierTontinePage> {
       return PageCarnet(
         titre: titre,
         surtitre: l10n.navSettings,
+        titreInfo: l10n.tontineSettingsIntro,
         retourVers: AppRouter.reglagesPath,
         actions: [
           ActionCarnet(libelle: l10n.commonCancel, icone: Icons.close_rounded, onTap: () => context.go(AppRouter.reglagesPath)),
           if (!lectureSeule) ActionCarnet(libelle: l10n.editSave, icone: Icons.check_rounded, principale: true, onTap: enregistrer),
         ],
         enfants: [
-          Text(l10n.tontineSettingsIntro, style: AppTypography.secondary),
-          const SizedBox(height: AppSpacing.md),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -457,4 +456,23 @@ class _ResumeFige extends StatelessWidget {
       ],
     );
   }
+}
+
+
+/// Libellé d'un champ avec son explication dans une ⓘ.
+class _LibelleInfo extends StatelessWidget {
+  const _LibelleInfo(this.libelle, this.aide);
+
+  final String libelle;
+  final String aide;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: Text(libelle, overflow: TextOverflow.ellipsis)),
+          const SizedBox(width: AppSpacing.xxs),
+          InfoBulle(aide, taille: 15),
+        ],
+      );
 }

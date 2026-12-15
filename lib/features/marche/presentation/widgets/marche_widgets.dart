@@ -778,7 +778,7 @@ class _DialogueMotifState extends State<_DialogueMotif> {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonCancel)),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonCancel, maxLines: 1, overflow: TextOverflow.ellipsis)),
         FilledButton(
           style: widget.destructif ? FilledButton.styleFrom(backgroundColor: AppColors.danger) : null,
           onPressed: () {
@@ -789,7 +789,7 @@ class _DialogueMotifState extends State<_DialogueMotif> {
             }
             Navigator.of(context).pop(texte);
           },
-          child: Text(widget.confirmer),
+          child: Text(widget.confirmer, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ],
     );

@@ -318,7 +318,7 @@ class _LienMenu extends StatelessWidget {
         shape: const StadiumBorder(),
         textStyle: AppTypography.label.copyWith(fontWeight: gras ? FontWeight.w700 : FontWeight.w600),
       ),
-      child: Text(libelle),
+      child: Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }
@@ -424,7 +424,7 @@ class _BoutonVerreTexte extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: Icon(icone, size: 20),
-      label: Text(libelle),
+      label: Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.surface,
         backgroundColor: Colors.white.withValues(alpha: 0.06),
@@ -1592,7 +1592,7 @@ class _Pied extends ConsumerWidget {
         TextButton.icon(
           onPressed: () => ref.read(localeControllerProvider.notifier).setLocale(Locale(anglais ? 'fr' : 'en')),
           icon: const Icon(Icons.translate_rounded, size: 18),
-          label: Text(l10n.landingOtherLanguage),
+          label: Text(l10n.landingOtherLanguage, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         Text(l10n.landingFooterRights(DateTime.now().year), style: AppTypography.secondary),
       ],

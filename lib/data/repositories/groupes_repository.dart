@@ -31,4 +31,9 @@ abstract interface class GroupesRepository {
   /// supprimé. Refusé tant que le compte est le seul propriétaire d'un
   /// groupe où d'autres ont un compte.
   Future<void> supprimerMonCompte();
+
+  /// Ce qui empêche aujourd'hui la suppression du compte courant (vide :
+  /// rien) : `open_orders`, `transfer_ownership_required`. Les mêmes règles
+  /// que [supprimerMonCompte], vérifiées par le serveur.
+  Future<List<String>> obstaclesSuppressionCompte();
 }

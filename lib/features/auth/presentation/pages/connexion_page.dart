@@ -115,7 +115,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
               Text(l10n.loginNoAccount, style: AppTypography.secondary),
               TextButton(
                 onPressed: busy ? null : () => context.go(AppRouter.inscriptionPath),
-                child: Text(l10n.loginCreateAccount),
+                child: Text(l10n.loginCreateAccount, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ],
           ),
@@ -139,7 +139,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
               child: TextButton(
                 onPressed: busy ? null : _reinitialiserMotDePasse,
                 style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                child: Text(l10n.loginForgotPassword),
+                child: Text(l10n.loginForgotPassword, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ),
           ),
@@ -174,7 +174,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
                 minimumSize: const Size.fromHeight(52),
               ),
               icon: const Icon(Icons.apple),
-              label: Text(l10n.loginContinueWithApple),
+              label: Text(l10n.loginContinueWithApple, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ],
           ],

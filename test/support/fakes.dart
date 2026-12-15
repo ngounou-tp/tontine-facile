@@ -408,6 +408,12 @@ class FakeGroupesRepository implements GroupesRepository {
   var compteSupprime = false;
   bool refuserSuppression = false;
 
+  /// Obstacles renvoyés par [obstaclesSuppressionCompte].
+  List<String> obstaclesSuppression = const [];
+
+  @override
+  Future<List<String>> obstaclesSuppressionCompte() async => obstaclesSuppression;
+
   @override
   Future<void> supprimerMonCompte() async {
     if (refuserSuppression) throw const TransfertProprieteRequisException();

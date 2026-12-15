@@ -2406,10 +2406,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shopProductsTitle => 'Produits';
 
   @override
-  String get shopProductsHint =>
-      'Chaque produit a un prix et un plan de paiement. Touchez-en un pour le modifier.';
-
-  @override
   String get shopProductsEmptyTitle => 'Aucun produit';
 
   @override
@@ -4224,9 +4220,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get potSubtitle => 'Argent collecté et versements aux bénéficiaires';
-
-  @override
   String get potMyNumberWhere => 'Où recevoir votre cagnotte';
 
   @override
@@ -4354,20 +4347,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tout l\'équipement des boutiques partenaires, avec un plan de paiement clair.';
 
   @override
-  String get settingsIntro =>
-      'Votre groupe, votre compte et la façon dont DjanguiBook travaille pour vous.';
-
-  @override
   String settingsAppliesTo(String groupe) {
     return 'S\'applique à « $groupe »';
   }
 
   @override
   String get settingsAccountPayments => 'Compte et paiements';
-
-  @override
-  String get settingsAccountPaymentsSubtitle =>
-      'Vos coordonnées et où recevoir l\'argent';
 
   @override
   String get settingsPayoutNumber => 'Numéro de versement';
@@ -4386,9 +4371,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String settingsSignOutSubtitle(String email) {
     return 'Vous pourrez vous reconnecter avec $email';
   }
-
-  @override
-  String get settingsPreferencesSubtitle => 'Appliquées sur cet appareil';
 
   @override
   String get settingsLanguageAuto => 'Auto';
@@ -4758,10 +4740,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String purchasesShopPaidOf(String shop, String paid, String total) {
     return '$shop · $paid sur $total';
   }
-
-  @override
-  String get purchasesTableHint =>
-      'Cliquez sur un article pour voir son plan de paiement. Les paiements passent par Mobile Money et restent protégés jusqu\'à la confirmation de la boutique.';
 
   @override
   String get docPurchases => 'Relevé de mes achats';
@@ -5301,4 +5279,124 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get googleSimNote =>
       'Simulation du projet de développement : rien n\'est envoyé à Google. Le compte « Premier passage » repart de zéro à chaque réinitialisation de la démo.';
+
+  @override
+  String get settingsDeleteTypeWord => 'SUPPRIMER';
+
+  @override
+  String settingsDeleteTypeHint(String mot) {
+    return 'Pour confirmer, tapez $mot';
+  }
+
+  @override
+  String get settingsShopPayout => 'Compte de versement de la boutique';
+
+  @override
+  String tablePageRange(int debut, int fin, int total) {
+    return '$debut–$fin sur $total';
+  }
+
+  @override
+  String get tablePrevious => 'Page précédente';
+
+  @override
+  String get tableNext => 'Page suivante';
+
+  @override
+  String get ordersColClient => 'Client';
+
+  @override
+  String get ordersColProduct => 'Produit';
+
+  @override
+  String get ordersColTotal => 'Montant';
+
+  @override
+  String get ordersColPaid => 'Payé';
+
+  @override
+  String get ordersColStatus => 'Statut';
+
+  @override
+  String get ordersColNext => 'Suivi';
+
+  @override
+  String get ordersSearch => 'Client ou produit…';
+
+  @override
+  String get ordersAll => 'Toutes';
+
+  @override
+  String get ordersKpiToHandle => 'À traiter';
+
+  @override
+  String get ordersKpiActive => 'En cours';
+
+  @override
+  String get ordersKpiToCollect => 'Reste à encaisser';
+
+  @override
+  String get ordersKpiCollected => 'Encaissé';
+
+  @override
+  String get productsColPrice => 'Prix';
+
+  @override
+  String get productsColPlan => 'Plan de paiement';
+
+  @override
+  String get productsColAvailability => 'Disponibilité';
+
+  @override
+  String get productsOnSale => 'En vente';
+
+  @override
+  String get productsSearch => 'Rechercher un produit…';
+
+  @override
+  String get productsAll => 'Tous';
+
+  @override
+  String get productSectionInfo => 'Informations';
+
+  @override
+  String get productSectionPrice => 'Prix et plan de paiement';
+
+  @override
+  String get productPreviewTitle => 'Aperçu sur le marché';
+
+  @override
+  String productWarrantyBadge(int mois) {
+    return 'Garantie $mois mois';
+  }
+
+  @override
+  String get declColMember => 'Membre';
+
+  @override
+  String get declColTurn => 'Tour';
+
+  @override
+  String get declColDate => 'Payé le';
+
+  @override
+  String get declKpiToRemind => 'Sans déclaration';
+
+  @override
+  String get potColBeneficiary => 'Bénéficiaire';
+
+  @override
+  String get potColNumber => 'Numéro de versement';
+
+  @override
+  String get potColDate => 'Date';
+
+  @override
+  String get marketSortMonthly => 'Mensualité ↑';
+
+  @override
+  String get marketViewGrid => 'Grille';
+
+  @override
+  String get marketViewList => 'Liste';
 }

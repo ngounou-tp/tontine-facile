@@ -650,7 +650,7 @@ class _LienClair extends StatelessWidget {
     return TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(foregroundColor: context.encreMarqueDouce),
-      child: Text(libelle),
+      child: Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }

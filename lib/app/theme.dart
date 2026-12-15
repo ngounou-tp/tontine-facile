@@ -356,10 +356,18 @@ abstract final class AppTypography {
 
   /// Sur-titre en capitales (« TOUR 3 · EN COURS ») : l'espacement élargi
   /// compense la lecture plus difficile des capitales.
+  /// Libellé des boutons pleins et cerclés ; [boutonTexte] des boutons texte.
+  static const boutonLibelle = TextStyle(fontFamily: famille, fontSize: 15, fontWeight: FontWeight.w700, height: 20 / 15);
+  static const boutonTexte = TextStyle(fontFamily: famille, fontSize: 14, fontWeight: FontWeight.w700, height: 20 / 14);
+
   static const overline = TextStyle(fontFamily: famille, fontSize: 12, fontWeight: FontWeight.w700, height: 16 / 12, letterSpacing: 0.9, color: AppColors.slate);
 }
 
 abstract final class AppTheme {
+  static const _margeBouton = kIsWeb
+      ? EdgeInsets.symmetric(horizontal: AppSpacing.md + AppSpacing.xxs, vertical: AppSpacing.xs)
+      : EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs);
+
   static ThemeData get light {
     final base = ThemeData.light(useMaterial3: true);
     return base.copyWith(
@@ -432,26 +440,32 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      // Libellés de bouton sur une ligne : 15 px (14 pour les boutons texte),
+      // marges latérales resserrées sur le web où les boutons côtoient
+      // tableaux et filtres.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(48),
           shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontFamily: AppTypography.famille, fontSize: 16, fontWeight: FontWeight.w700),
+          padding: _margeBouton,
+          textStyle: AppTypography.boutonLibelle,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(48),
           shape: const StadiumBorder(),
+          padding: _margeBouton,
           side: const BorderSide(color: AppColors.line, width: 1.5),
-          textStyle: const TextStyle(fontFamily: AppTypography.famille, fontSize: 16, fontWeight: FontWeight.w700),
+          textStyle: AppTypography.boutonLibelle,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.indigo,
           shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontFamily: AppTypography.famille, fontSize: 15, fontWeight: FontWeight.w700),
+          padding: kIsWeb ? const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs) : null,
+          textStyle: AppTypography.boutonTexte,
         ),
       ),
       cardTheme: CardThemeData(

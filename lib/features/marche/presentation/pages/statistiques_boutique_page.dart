@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../shared/layout/disposition.dart';
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/tableau.dart' show InfoBulle;
 import '../../../../core/documents/documents_pdf.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
@@ -115,12 +116,15 @@ Future<void> _releveMensuel(BuildContext context, WidgetRef ref) async {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Text(l10n.shopStatementPickMonth, style: AppTypography.sectionTitle),
+            child: Row(
+              children: [
+                Flexible(child: Text(l10n.shopStatementPickMonth, style: AppTypography.sectionTitle)),
+                const SizedBox(width: AppSpacing.xs),
+                InfoBulle(l10n.shopStatementHelp),
+              ],
+            ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xxs, AppSpacing.md, AppSpacing.sm),
-            child: Text(l10n.shopStatementHelp, style: AppTypography.secondary),
-          ),
+          const SizedBox(height: AppSpacing.sm),
           for (final m in moisPossibles)
             ListTile(
               leading: const Icon(Icons.calendar_month_outlined),

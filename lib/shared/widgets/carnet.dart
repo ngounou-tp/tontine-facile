@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import 'tableau.dart';
 import '../layout/disposition.dart';
 
 /// Les trois écritures de l'interface, une par plateforme visée :
@@ -518,8 +519,12 @@ class PageCarnet extends StatelessWidget {
     this.entete,
     this.finEntete,
     this.titreBureau,
+    this.titreInfo,
     super.key,
   });
+
+  /// Explication de l'écran, lisible dans l'ⓘ à côté du titre (bureau).
+  final String? titreInfo;
 
   final String titre;
 
@@ -551,6 +556,10 @@ class PageCarnet extends StatelessWidget {
 
   /// Titre propre au bureau (l'accueil y porte le nom du groupe).
   final String? titreBureau;
+
+  /// Fil d'Ariane ou court libellé (« Réglages », « Marché / Électroménager ») :
+  /// affiché tel quel. Une phrase d'explication : rangée dans l'ⓘ du titre.
+  bool get _filAriane => surtitre!.contains(' / ') || surtitre!.length <= 32;
 
   void _retour(BuildContext context) {
     if (context.canPop()) {
@@ -587,7 +596,7 @@ class PageCarnet extends StatelessWidget {
               TextButton.icon(
                 onPressed: () => _retour(context),
                 icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
-                label: Text(retour!, style: AppTypography.body.copyWith(fontSize: 17, color: AppColors.indigo)),
+                label: Text(retour!, style: AppTypography.body.copyWith(fontSize: 17, color: AppColors.indigo), maxLines: 1, overflow: TextOverflow.ellipsis),
               )
             else if (entete != null)
               Expanded(child: Padding(padding: const EdgeInsets.only(left: AppSpacing.xs), child: entete!)),
@@ -598,7 +607,7 @@ class PageCarnet extends StatelessWidget {
                 child: Text(
                   a.libelle,
                   style: AppTypography.body.copyWith(fontSize: 17, color: AppColors.indigo, fontWeight: a.principale ? FontWeight.w600 : FontWeight.w400),
-                ),
+                maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ?finEntete,
           ],
@@ -716,7 +725,7 @@ class PageCarnet extends StatelessWidget {
                     textStyle: AppTypography.label.copyWith(fontWeight: FontWeight.w700),
                   ),
                   icon: Icon(a.icone, size: 18),
-                  label: Text(a.libelle),
+                  label: Text(a.libelle, maxLines: 1, overflow: TextOverflow.ellipsis),
                 )
               : OutlinedButton.icon(
                   onPressed: a.onTap,
@@ -730,7 +739,7 @@ class PageCarnet extends StatelessWidget {
                     textStyle: AppTypography.label.copyWith(fontWeight: FontWeight.w700),
                   ),
                   icon: Icon(a.icone, size: 18),
-                  label: Text(a.libelle),
+                  label: Text(a.libelle, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
         ),
     ];
@@ -752,10 +761,12 @@ class PageCarnet extends StatelessWidget {
                     onPressed: () => _retour(context),
                     style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 28)),
                     icon: const Icon(Icons.chevron_left_rounded, size: 18),
-                    label: Text(retour!, style: AppTypography.label.copyWith(color: AppColors.indigo)),
+                    label: Text(retour!, style: AppTypography.label.copyWith(color: AppColors.indigo), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
-              if (surtitre != null) Text(surtitre!, style: AppTypography.secondary.copyWith(fontSize: 13)),
+              // Fil d'Ariane (« Marché / Électroménager ») : affiché. Phrase
+              // d'explication : rangée dans l'ⓘ à côté du titre.
+              if (surtitre != null && _filAriane) Text(surtitre!, style: AppTypography.secondary.copyWith(fontSize: 13)),
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.lg),
                 child: Wrap(
@@ -763,15 +774,26 @@ class PageCarnet extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   runSpacing: AppSpacing.sm,
                   children: [
-                    Text.rich(
-                      TextSpan(
-                        text: titreBureau ?? titre,
-                        children: [
-                          if (compteur != null)
-                            TextSpan(text: ' $compteur', style: titreStyle.copyWith(color: AppColors.slate.withValues(alpha: 0.6))),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text.rich(
+                            TextSpan(
+                              text: titreBureau ?? titre,
+                              children: [
+                                if (compteur != null)
+                                  TextSpan(text: ' $compteur', style: titreStyle.copyWith(color: AppColors.slate.withValues(alpha: 0.6))),
+                              ],
+                            ),
+                            style: titreStyle,
+                          ),
+                        ),
+                        if (titreInfo != null || (surtitre != null && !_filAriane)) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          InfoBulle(titreInfo ?? surtitre!, taille: 20),
                         ],
-                      ),
-                      style: titreStyle,
+                      ],
                     ),
                     if (boutons.isNotEmpty) Row(mainAxisSize: MainAxisSize.min, children: boutons),
                   ],
@@ -828,7 +850,7 @@ class BoutonCarnet extends StatelessWidget {
       textStyle: AppTypography.bodyStrong.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
     );
     return icone == null
-        ? FilledButton(onPressed: onPressed, style: style, child: Text(libelle))
-        : FilledButton.icon(onPressed: onPressed, style: style, icon: Icon(icone), label: Text(libelle));
+        ? FilledButton(onPressed: onPressed, style: style, child: Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis))
+        : FilledButton.icon(onPressed: onPressed, style: style, icon: Icon(icone), label: Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis));
   }
 }
