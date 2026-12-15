@@ -173,12 +173,19 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
-  testWidgets('bureau : liste et déclaration choisie côte à côte', (tester) async {
+  testWidgets('bureau : tableau pleine largeur, le détail glisse depuis la droite', (tester) async {
     _taille(tester, const Size(1440, 1400), 1);
     await pumpPage(tester);
 
     expect(tester.takeException(), isNull);
     expect(find.byTooltip('Les versements que les membres déclarent avoir faits'), findsOneWidget);
+    // Tableau : membre, tour et bénéficiaire, montant, date, statut.
+    expect(find.text('Alice Pouth'), findsWidgets);
+    expect(find.text('Déclaration · Tour 2'), findsNothing);
+
+    // Une ligne ouverte : le panneau de détail.
+    await tester.tap(find.text('Alice Pouth').first);
+    await tester.pumpAndSettle();
     expect(find.text('Déclaration · Tour 2'), findsOneWidget);
     expect(find.text('En attente de validation'), findsOneWidget);
     expect(find.text('Ajoutée à la cagnotte du tour 2'), findsOneWidget);

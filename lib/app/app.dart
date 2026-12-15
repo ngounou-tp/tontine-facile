@@ -1,5 +1,7 @@
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,7 +54,7 @@ class DjanguiBookApp extends ConsumerWidget {
           // de test (projet Supabase de développement).
           // Une seule horloge pour le fond animé de toutes les pages, des
           // en-têtes et des boutons : rien ne saute d'un écran à l'autre.
-          final app = AuroraHorloge(child: child!);
+          final app = AuroraHorloge(child: _TexteWeb(child: child!));
           if (SupabaseConfig.estProduction) return app;
           return Banner(
             message: SupabaseConfig.environnement.toUpperCase(),
@@ -65,6 +67,25 @@ class DjanguiBookApp extends ConsumerWidget {
         routerConfig: router,
       ),
     );
+  }
+}
+
+/// Web : des textes un peu plus compacts (écran d'ordinateur lu de plus
+/// loin qu'un téléphone, interfaces denses comme les tableaux), en gardant
+/// le réglage de taille de l'utilisateur. 92 % sur grand écran, 96 % au
+/// téléphone ; les applications natives ne changent pas.
+class _TexteWeb extends StatelessWidget {
+  const _TexteWeb({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!kIsWeb) return child;
+    final mq = MediaQuery.of(context);
+    final facteur = mq.size.width >= AppBreakpoints.expanded ? 0.92 : 0.96;
+    final utilisateur = mq.textScaler.scale(16) / 16;
+    return MediaQuery(data: mq.copyWith(textScaler: TextScaler.linear(utilisateur * facteur)), child: child);
   }
 }
 

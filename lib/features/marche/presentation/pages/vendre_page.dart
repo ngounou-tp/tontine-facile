@@ -5,12 +5,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
-import '../../../../shared/widgets/tableau.dart' show InfoBulle;
+import '../../../../shared/widgets/tableau.dart' show ChampRecherche, InfoBulle;
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/partage.dart';
 import '../../../../domain/value_objects/numero_cameroun.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/carnet.dart';
+import '../../../../domain/entities/marche.dart';
+import '../../../../domain/enums/categorie_boutique.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/aurora.dart';
@@ -38,16 +41,19 @@ class VendrePage extends ConsumerStatefulWidget {
 
 class _VendrePageState extends ConsumerState<VendrePage> {
   final _nom = TextEditingController();
+  final _defilementProduits = ScrollController();
   final _telephone = TextEditingController();
   final _message = TextEditingController();
   String? _produitId;
   String? _erreurNom;
   String? _erreurTelephone;
   String? _erreurProduit;
+  var _recherche = '';
 
   @override
   void dispose() {
     _nom.dispose();
+    _defilementProduits.dispose();
     _telephone.dispose();
     _message.dispose();
     super.dispose();
@@ -101,8 +107,10 @@ class _VendrePageState extends ConsumerState<VendrePage> {
     final categorie = ref.watch(currentBoutiqueProvider).value?.categorie;
     final occupe = ref.watch(actionMarcheProvider).isLoading;
 
+    final bureau = context.styleAppli == StyleAppli.bureau;
     return Scaffold(
-      appBar: AppBar(flexibleSpace: const AuroraEnTete(), title: Text(l10n.saleNew)),
+      backgroundColor: bureau ? Colors.transparent : null,
+      appBar: bureau ? null : AppBar(flexibleSpace: const AuroraEnTete(), title: Text(l10n.saleNew)),
       body: SafeArea(
         child: produitsAsync.when(
           loading: () => const LoadingView(),
@@ -119,6 +127,9 @@ class _VendrePageState extends ConsumerState<VendrePage> {
               );
             }
             final choisi = produits.where((p) => p.id == _produitId).firstOrNull;
+            if (context.styleAppli == StyleAppli.bureau) {
+              return _bureau(context, l10n, produits, choisi, categorie, occupe);
+            }
             return ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
               children: [
@@ -196,12 +207,242 @@ class _VendrePageState extends ConsumerState<VendrePage> {
                   onPressed: occupe ? null : _creer,
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(l10n.saleCreateFootnote, style: AppTypography.micro, textAlign: TextAlign.center),
+                Align(child: InfoBulle(l10n.saleCreateFootnote)),
               ],
             );
           },
         ),
       ),
+    );
+  }
+
+  /// Bureau : le choix du produit et le client à gauche, le récapitulatif
+  /// (et l'envoi) à droite, toujours sous les yeux.
+  Widget _bureau(BuildContext context, AppLocalizations l10n, List<Produit> produits, Produit? choisi, CategorieBoutique? categorie, bool occupe) {
+    final q = _recherche.trim().toLowerCase();
+    final visibles = produits.where((p) => q.isEmpty || p.nom.toLowerCase().contains(q)).toList();
+    Widget carte({required Widget titre, required List<Widget> enfants}) => Container(
+          margin: const EdgeInsets.only(bottom: AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppSpacing.md),
+            border: Border.all(color: AppColors.line),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [titre, const SizedBox(height: AppSpacing.md), ...enfants]),
+        );
+    Widget etape(int n, String texte, {Widget? fin}) => Row(
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: AppColors.ink, shape: BoxShape.circle),
+              child: Text('$n', style: AppTypography.label.copyWith(color: AppColors.surface, fontSize: 13)),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text(texte, style: AppTypography.sectionTitle)),
+            ?fin,
+          ],
+        );
+    Widget tuile(Produit produit) {
+      final actif = produit.id == _produitId;
+      return Material(
+        color: actif ? AppColors.indigoSoft : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.sm),
+          side: BorderSide(color: actif ? AppColors.indigo : AppColors.line, width: actif ? 1.5 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppSpacing.sm),
+          onTap: () => setState(() {
+            _produitId = produit.id;
+            _erreurProduit = null;
+          }),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Row(
+              children: [
+                PhotoProduit(chemin: produit.cheminPhoto, graine: produit.nom, categorie: produit.categorie ?? categorie ?? CategorieBoutique.autre, taille: 40),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(produit.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.label),
+                      Text(formatAmount(produit.prix), maxLines: 1, style: AppTypography.secondary.copyWith(fontSize: 12.5)),
+                    ],
+                  ),
+                ),
+                Icon(actif ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: actif ? AppColors.indigo : AppColors.line),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final recap = Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.md),
+        border: Border.all(color: AppColors.line),
+        boxShadow: AppShadows.soft,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.saleSummary.toUpperCase(), style: AppTypography.overline),
+          const SizedBox(height: AppSpacing.sm),
+          if (choisi == null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+              child: Text(l10n.salePickProduct, style: AppTypography.secondary, textAlign: TextAlign.center),
+            )
+          else ...[
+            Row(
+              children: [
+                PhotoProduit(chemin: choisi.cheminPhoto, graine: choisi.nom, categorie: choisi.categorie ?? categorie ?? CategorieBoutique.autre, taille: 52),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: Text(choisi.nom, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong)),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(formatAmount(choisi.prix), style: AppTypography.amountXl.copyWith(fontSize: 28)),
+            Text(
+              choisi.periodicite.plan(l10n, choisi.echeances, formatAmount(choisi.montantEcheance)),
+              style: AppTypography.secondary.copyWith(color: AppColors.indigo),
+            ),
+            const Divider(height: AppSpacing.xl),
+            CarteConditions(conditions: choisi.conditions),
+          ],
+          if (_nom.text.trim().isNotEmpty || _telephone.text.trim().isNotEmpty) ...[
+            const Divider(height: AppSpacing.xl),
+            Row(
+              children: [
+                const Icon(Icons.person_outline_rounded, size: 20, color: AppColors.slate),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    [_nom.text.trim(), _telephone.text.trim()].where((t) => t.isNotEmpty).join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.body,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(label: l10n.saleCreate, icon: Icons.send_rounded, busy: occupe, onPressed: occupe ? null : _creer),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              InfoBulle(l10n.saleCreateFootnote),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    return PageCarnet(
+      titre: l10n.saleNew,
+      retour: l10n.shopOrdersTitle,
+      retourVers: AppRouter.commandesBoutiquePath,
+      titreInfo: l10n.saleIntro,
+      largeurMax: AppLayout.contentMax + 120,
+      enfants: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  carte(
+                    titre: etape(1, l10n.saleProduct, fin: ChampRecherche(indice: l10n.productsSearch, largeur: 260, onChanged: (v) => setState(() => _recherche = v))),
+                    enfants: [
+                      LayoutBuilder(builder: (context, contraintes) {
+                        final colonnes = contraintes.maxWidth >= 640 ? 3 : 2;
+                        // Quatre rangées au plus : l'étape « Client » reste
+                        // à l'écran, le catalogue défile dans sa carte.
+                        return ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 4 * 64 + 3 * AppSpacing.sm),
+                          child: Scrollbar(
+                            controller: _defilementProduits,
+                            thumbVisibility: true,
+                            child: SingleChildScrollView(
+                              controller: _defilementProduits,
+                              padding: const EdgeInsets.only(right: AppSpacing.sm),
+                              child: Column(
+                          children: [
+                            for (var i = 0; i < visibles.length; i += colonnes) ...[
+                              if (i > 0) const SizedBox(height: AppSpacing.sm),
+                              Row(
+                                children: [
+                                  for (var j = 0; j < colonnes; j++) ...[
+                                    if (j > 0) const SizedBox(width: AppSpacing.sm),
+                                    Expanded(child: i + j < visibles.length ? tuile(visibles[i + j]) : const SizedBox.shrink()),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                      if (_erreurProduit != null) FieldError(message: _erreurProduit),
+                    ],
+                  ),
+                  carte(
+                    titre: etape(2, l10n.saleCustomer),
+                    enfants: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: LabeledField(
+                              label: l10n.purchaseFullName,
+                              child: TextField(
+                                controller: _nom,
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                decoration: InputDecoration(errorText: _erreurNom),
+                                onChanged: (_) => setState(() {}),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: LabeledField(
+                              label: l10n.purchasePhone,
+                              help: l10n.salePhoneHelp,
+                              child: NumeroField(controller: _telephone, errorText: _erreurTelephone),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      LabeledField(
+                        label: l10n.purchaseMessage,
+                        child: TextField(controller: _message, maxLength: 280, maxLines: 3, minLines: 2),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(flex: 2, child: recap),
+          ],
+        ),
+      ],
     );
   }
 }

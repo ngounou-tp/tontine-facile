@@ -7198,18 +7198,6 @@ abstract class AppLocalizations {
   /// **'Équipement, boutique, ville…'**
   String get marketSearchProductsHint;
 
-  /// No description provided for @marketCategories.
-  ///
-  /// In fr, this message translates to:
-  /// **'Catégories'**
-  String get marketCategories;
-
-  /// No description provided for @marketMaxPrice.
-  ///
-  /// In fr, this message translates to:
-  /// **'Prix maximum'**
-  String get marketMaxPrice;
-
   /// No description provided for @marketColProduct.
   ///
   /// In fr, this message translates to:
@@ -7653,12 +7641,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Refuser…'**
   String get declRejectEllipsis;
-
-  /// No description provided for @declPickOne.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisissez une déclaration pour la voir ici.'**
-  String get declPickOne;
 
   /// No description provided for @notifSectionNew.
   ///
@@ -8560,12 +8542,6 @@ abstract class AppLocalizations {
   /// **'Livraison'**
   String get productSpecDelivery;
 
-  /// No description provided for @marketInStockOnly.
-  ///
-  /// In fr, this message translates to:
-  /// **'En stock uniquement'**
-  String get marketInStockOnly;
-
   /// No description provided for @demoAccounts.
   ///
   /// In fr, this message translates to:
@@ -8764,23 +8740,11 @@ abstract class AppLocalizations {
   /// **'Statut'**
   String get ordersColStatus;
 
-  /// No description provided for @ordersColNext.
-  ///
-  /// In fr, this message translates to:
-  /// **'Suivi'**
-  String get ordersColNext;
-
   /// No description provided for @ordersSearch.
   ///
   /// In fr, this message translates to:
   /// **'Client ou produit…'**
   String get ordersSearch;
-
-  /// No description provided for @ordersAll.
-  ///
-  /// In fr, this message translates to:
-  /// **'Toutes'**
-  String get ordersAll;
 
   /// No description provided for @ordersKpiToHandle.
   ///
@@ -8812,12 +8776,6 @@ abstract class AppLocalizations {
   /// **'Prix'**
   String get productsColPrice;
 
-  /// No description provided for @productsColPlan.
-  ///
-  /// In fr, this message translates to:
-  /// **'Plan de paiement'**
-  String get productsColPlan;
-
   /// No description provided for @productsColAvailability.
   ///
   /// In fr, this message translates to:
@@ -8835,12 +8793,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rechercher un produit…'**
   String get productsSearch;
-
-  /// No description provided for @productsAll.
-  ///
-  /// In fr, this message translates to:
-  /// **'Tous'**
-  String get productsAll;
 
   /// No description provided for @productSectionInfo.
   ///
@@ -8943,6 +8895,96 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir les comptes'**
   String get demoBannerAction;
+
+  /// No description provided for @panelClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get panelClose;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get filterAll;
+
+  /// No description provided for @filterSelectedCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} choisis'**
+  String filterSelectedCount(int count);
+
+  /// No description provided for @filterStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get filterStatus;
+
+  /// No description provided for @filterCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories'**
+  String get filterCategories;
+
+  /// No description provided for @filterPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix'**
+  String get filterPrice;
+
+  /// No description provided for @priceRangeUnder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moins de {montant}'**
+  String priceRangeUnder(String montant);
+
+  /// No description provided for @priceRangeBetween.
+  ///
+  /// In fr, this message translates to:
+  /// **'{min} à {max}'**
+  String priceRangeBetween(String min, String max);
+
+  /// No description provided for @priceRangeOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de {montant}'**
+  String priceRangeOver(String montant);
+
+  /// No description provided for @ordersColPayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement'**
+  String get ordersColPayment;
+
+  /// No description provided for @ordersColDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get ordersColDate;
+
+  /// No description provided for @ordersOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la commande'**
+  String get ordersOpen;
+
+  /// No description provided for @saleSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récapitulatif'**
+  String get saleSummary;
+
+  /// No description provided for @salePickProduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un produit à gauche.'**
+  String get salePickProduct;
+
+  /// No description provided for @navSectionExplore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer'**
+  String get navSectionExplore;
 }
 
 class _AppLocalizationsDelegate

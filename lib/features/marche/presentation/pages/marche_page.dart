@@ -24,6 +24,27 @@ enum _Vue { equipements, boutiques }
 
 enum _Tri { prixCroissant, prixDecroissant, mensualite }
 
+/// Tranches de prix du filtre (bureau), en FCFA.
+enum _TranchePrix {
+  moins50(0, 50000),
+  de50a150(50000, 150000),
+  de150a300(150000, 300000),
+  plus300(300000, null);
+
+  const _TranchePrix(this.min, this.max);
+
+  final int min;
+  final int? max;
+
+  bool contient(int prix) => prix >= min && (max == null || prix < max!);
+
+  String libelle(AppLocalizations l10n) => switch (this) {
+        moins50 => l10n.priceRangeUnder(formatAmount(50000)),
+        plus300 => l10n.priceRangeOver(formatAmount(300000)),
+        _ => l10n.priceRangeBetween(formatNumber(min), formatAmount(max!)),
+      };
+}
+
 /// « Ou 6 × 30 000/mois » : le plan d'un produit en une ligne.
 /// Catégorie d'un article : la sienne, à défaut celle de sa boutique (une
 /// boutique vend dans plusieurs catégories).
@@ -38,8 +59,9 @@ String texteCredit(AppLocalizations l10n, Produit p) => p.periodicite == Periodi
 ///
 /// * iOS / Android : recherche, « Équipements / Boutiques », catégories en
 ///   puces, liste d'équipements (prix comptant et plan à crédit).
-/// * Bureau : bannière de recherche, catégories et prix maximum à gauche,
-///   tableau des équipements à droite.
+/// * Bureau : bannière de recherche ; filtres déroulants (catégories, prix,
+///   disponibilité), tri et vue dans une barre d'outils ; vitrine en grille
+///   uniforme paginée ou tableau.
 class MarchePage extends ConsumerStatefulWidget {
   const MarchePage({super.key});
 
@@ -52,15 +74,14 @@ class _MarchePageState extends ConsumerState<MarchePage> {
   _Vue _vue = _Vue.equipements;
   _Tri _tri = _Tri.prixCroissant;
   CategorieBoutique? _categorie;
-  int? _prixMax;
 
-  /// Seulement ce qui peut être remis tout de suite.
-  var _enStockSeul = false;
-
-  /// Bureau : vitrine en grille (par défaut) ou tableau ; page affichée.
+  /// Bureau : vitrine en grille (par défaut) ou tableau ; page affichée ;
+  /// filtres déroulants à choix multiple (vide : tout).
   var _grille = true;
   var _page = 0;
-  static const _parPage = 12;
+  var _categoriesFiltre = <CategorieBoutique>{};
+  var _tranches = <_TranchePrix>{};
+  var _dispos = <DisponibiliteProduit>{};
 
   @override
   void dispose() {
@@ -127,10 +148,13 @@ class _MarchePageState extends ConsumerState<MarchePage> {
       for (final b in boutiques) ...b.categories,
     }.toList()
       ..sort((a, b) => a.index.compareTo(b.index));
+    final bureau = style == StyleAppli.bureau;
     final articles = catalogue
-        .where((a) => _categorie == null || categorieArticle(a) == _categorie)
-        .where((a) => _prixMax == null || a.produit.prix <= _prixMax!)
-        .where((a) => !_enStockSeul || a.produit.disponibilite == DisponibiliteProduit.enStock)
+        .where((a) => bureau
+            ? _categoriesFiltre.isEmpty || _categoriesFiltre.contains(categorieArticle(a))
+            : _categorie == null || categorieArticle(a) == _categorie)
+        .where((a) => !bureau || _tranches.isEmpty || _tranches.any((t) => t.contient(a.produit.prix)))
+        .where((a) => !bureau || _dispos.isEmpty || _dispos.contains(a.produit.disponibilite))
         .where((a) => _correspond('${a.produit.nom} ${a.boutique.nom} ${a.boutique.ville}'))
         .toList();
     switch (_tri) {
@@ -142,7 +166,9 @@ class _MarchePageState extends ConsumerState<MarchePage> {
         articles.sort((a, b) => a.produit.prix.compareTo(b.produit.prix));
     }
     final boutiquesVisibles = boutiques
-        .where((b) => _categorie == null || b.categories.contains(_categorie))
+        .where((b) => bureau
+            ? _categoriesFiltre.isEmpty || b.categories.any(_categoriesFiltre.contains)
+            : _categorie == null || b.categories.contains(_categorie))
         .where((b) => _correspond('${b.nom} ${b.lieu} ${b.description ?? ''}'))
         .toList();
 
@@ -162,12 +188,50 @@ class _MarchePageState extends ConsumerState<MarchePage> {
       label: Text(_tri == _Tri.prixDecroissant ? l10n.marketSortPriceDown : l10n.marketSortPriceUp, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
 
-    if (style == StyleAppli.bureau) {
-      final prixPlafond = catalogue.isEmpty ? 0 : catalogue.map((a) => a.produit.prix).reduce((a, b) => a > b ? a : b);
+    if (bureau) {
+      void filtrer(VoidCallback changement) => setState(() {
+            changement();
+            _page = 0;
+          });
+      final outils = Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          FiltreDeroulant<CategorieBoutique>(
+            libelle: l10n.filterCategories,
+            options: categories,
+            choisies: _categoriesFiltre,
+            compte: (c) => catalogue.where((a) => categorieArticle(a) == c).length,
+            etiquette: (c) => c.label(l10n),
+            onChanged: (c) => filtrer(() => _categoriesFiltre = c),
+          ),
+          if (_vue == _Vue.equipements) ...[
+            FiltreDeroulant<_TranchePrix>(
+              libelle: l10n.filterPrice,
+              options: _TranchePrix.values,
+              choisies: _tranches,
+              compte: (t) => catalogue.where((a) => t.contient(a.produit.prix)).length,
+              etiquette: (t) => t.libelle(l10n),
+              onChanged: (t) => filtrer(() => _tranches = t),
+            ),
+            FiltreDeroulant<DisponibiliteProduit>(
+              libelle: l10n.productsColAvailability,
+              options: DisponibiliteProduit.values,
+              choisies: _dispos,
+              compte: (d) => catalogue.where((a) => a.produit.disponibilite == d).length,
+              etiquette: (d) => d == DisponibiliteProduit.surCommande ? l10n.productAvailabilityOnOrder : l10n.productAvailabilityInStock,
+              onChanged: (d) => filtrer(() => _dispos = d),
+            ),
+          ],
+        ],
+      );
       return RefreshIndicator(
         onRefresh: rafraichir,
         child: PageCarnet(
           titre: l10n.marketTitle,
+          largeurMax: AppLayout.contentMax + 240,
+          finBureau: segment,
           enfants: [
             _Banniere(
               recherche: _recherche,
@@ -178,118 +242,82 @@ class _MarchePageState extends ConsumerState<MarchePage> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            // Grand écran : filtres à gauche. Écran moyen (fenêtre réduite,
-            // portable avec barre latérale) : les filtres passent en une ligne
-            // au-dessus, le tableau prend toute la largeur.
-            LayoutBuilder(
-              builder: (context, contraintes) {
-                final etroit = contraintes.maxWidth < 960;
-                Widget filtres({required bool enLigne}) => _FiltresLateraux(
-                      catalogue: catalogue,
-                      categories: categories,
-                      categorie: _categorie,
-                      onCategorie: (c) => setState(() {
-                        _page = 0;
-                        _categorie = c;
-                      }),
-                      prixPlafond: prixPlafond,
-                      prixMax: _prixMax,
-                      onPrixMax: (p) => setState(() {
-                        _page = 0;
-                        _prixMax = p;
-                      }),
-                      enStockSeul: _enStockSeul,
-                      onEnStockSeul: (v) => setState(() {
-                        _page = 0;
-                        _enStockSeul = v;
-                      }),
-                      enLigne: enLigne,
-                    );
-                final pages = (articles.length / _parPage).ceil().clamp(1, 1 << 20);
-                final page = _page.clamp(0, pages - 1);
-                final vitrine = articles.skip(page * _parPage).take(_parPage).toList();
-                final resultats = Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+            // Filtres à gauche, tri et vue à droite ; sur un écran plus
+            // étroit, le tri et la vue passent à la ligne au lieu d'écraser
+            // les filtres.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                outils,
+                if (_vue == _Vue.equipements)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        runSpacing: AppSpacing.sm,
-                        children: [
-                          segment,
-                          if (_vue == _Vue.equipements)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _MenuTri(
-                                  tri: _tri,
-                                  onChanged: (t) => setState(() {
-                                    _tri = t;
-                                    _page = 0;
-                                  }),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                _BasculeVue(grille: _grille, onChanged: (g) => setState(() => _grille = g)),
-                              ],
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      if (_vue == _Vue.equipements)
-                        if (articles.isEmpty)
-                          EmptyState(icon: Icons.search_off_rounded, message: l10n.marketNoProductResult, compact: true)
-                        else if (_grille) ...[
-                          GrilleAdaptative(
-                            largeurMinCase: 220,
-                            maxColonnes: 4,
-                            espacement: AppSpacing.md,
-                            children: [for (final a in vitrine) _CarteArticle(article: a)],
-                          ),
-                          if (articles.length > _parPage) ...[
-                            const SizedBox(height: AppSpacing.md),
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(AppSpacing.md),
-                                border: Border.all(color: AppColors.line),
-                              ),
-                              child: BarrePagination(
-                                page: page,
-                                taillePage: _parPage,
-                                total: articles.length,
-                                onPage: (p) => setState(() => _page = p),
-                              ),
-                            ),
-                          ],
-                        ] else
-                          _TableauArticles(articles: articles)
-                      else
-                        boutiquesVisibles.isEmpty
-                            ? EmptyState(icon: Icons.search_off_rounded, message: l10n.marketNoResult, compact: true)
-                            : GrilleAdaptative(
-                                largeurMinCase: 300,
-                                maxColonnes: 3,
-                                espacement: AppSpacing.sm,
-                                children: [for (final b in boutiquesVisibles) _CarteBoutique(boutique: b)],
-                              ),
+                      _MenuTri(tri: _tri, onChanged: (t) => filtrer(() => _tri = t)),
+                      const SizedBox(width: AppSpacing.sm),
+                      _BasculeVue(grille: _grille, onChanged: (g) => setState(() => _grille = g)),
                     ],
-                  );
-                if (etroit) {
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (_vue == _Vue.equipements)
+              if (articles.isEmpty)
+                EmptyState(icon: Icons.search_off_rounded, message: l10n.marketNoProductResult, compact: true)
+              else if (_grille)
+                // Grille uniforme : autant de colonnes que la largeur le permet
+                // (jusqu'à cinq), trois rangées pleines par page.
+                LayoutBuilder(builder: (context, contraintes) {
+                  const largeurMin = 210.0;
+                  const ecart = AppSpacing.md;
+                  final colonnes = ((contraintes.maxWidth + ecart) / (largeurMin + ecart)).floor().clamp(2, 5);
+                  final parPage = colonnes * 3;
+                  final pages = (articles.length / parPage).ceil().clamp(1, 1 << 20);
+                  final page = _page.clamp(0, pages - 1);
+                  final vitrine = articles.skip(page * parPage).take(parPage).toList();
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [filtres(enLigne: true), const SizedBox(height: AppSpacing.lg), resultats],
+                    children: [
+                      for (var i = 0; i < vitrine.length; i += colonnes) ...[
+                        if (i > 0) const SizedBox(height: ecart),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var j = 0; j < colonnes; j++) ...[
+                              if (j > 0) const SizedBox(width: ecart),
+                              Expanded(child: i + j < vitrine.length ? _CarteArticle(article: vitrine[i + j]) : const SizedBox.shrink()),
+                            ],
+                          ],
+                        ),
+                      ],
+                      if (articles.length > parPage) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(AppSpacing.md),
+                            border: Border.all(color: AppColors.line),
+                          ),
+                          child: BarrePagination(page: page, taillePage: parPage, total: articles.length, onPage: (p) => setState(() => _page = p)),
+                        ),
+                      ],
+                    ],
                   );
-                }
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(width: 240, child: filtres(enLigne: false)),
-                    const SizedBox(width: AppSpacing.lg),
-                    Expanded(child: resultats),
-                  ],
-                );
-              },
-            ),
+                })
+              else
+                _TableauArticles(articles: articles)
+            else
+              boutiquesVisibles.isEmpty
+                  ? EmptyState(icon: Icons.search_off_rounded, message: l10n.marketNoResult, compact: true)
+                  : GrilleAdaptative(
+                      largeurMinCase: 300,
+                      maxColonnes: 3,
+                      espacement: AppSpacing.sm,
+                      children: [for (final b in boutiquesVisibles) _CarteBoutique(boutique: b)],
+                    ),
           ],
         ),
       );
@@ -572,158 +600,6 @@ class _Banniere extends StatelessWidget {
   }
 }
 
-/// Colonne de gauche du bureau : catégories (avec leur nombre) et prix maximum.
-class _FiltresLateraux extends StatelessWidget {
-  const _FiltresLateraux({
-    required this.catalogue,
-    required this.categories,
-    required this.categorie,
-    required this.onCategorie,
-    required this.prixPlafond,
-    required this.prixMax,
-    required this.onPrixMax,
-    required this.enStockSeul,
-    required this.onEnStockSeul,
-    this.enLigne = false,
-  });
-
-  final bool enStockSeul;
-  final ValueChanged<bool> onEnStockSeul;
-
-  /// Écran moyen : catégories en puces sur une ligne, prix à côté.
-  final bool enLigne;
-
-  final List<ArticleMarche> catalogue;
-  final List<CategorieBoutique> categories;
-  final CategorieBoutique? categorie;
-  final ValueChanged<CategorieBoutique?> onCategorie;
-  final int prixPlafond;
-  final int? prixMax;
-  final ValueChanged<int?> onPrixMax;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final titre = AppTypography.overline.copyWith(fontSize: 12, letterSpacing: 0.6, fontWeight: FontWeight.w700);
-    Widget ligne(String libelle, int nombre, bool actif, VoidCallback onTap) => Material(
-          color: actif ? AppColors.sand : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppSpacing.xs),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppSpacing.xs),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-              child: Row(
-                children: [
-                  Expanded(child: Text(libelle, style: AppTypography.body.copyWith(fontWeight: actif ? FontWeight.w700 : FontWeight.w500))),
-                  Text('$nombre', style: AppTypography.secondary),
-                ],
-              ),
-            ),
-          ),
-        );
-    final valeur = (prixMax ?? prixPlafond).toDouble();
-    if (enLigne) {
-      Widget puce(String libelle, int nombre, bool actif, VoidCallback onTap) => ChoiceChip(
-            label: Text('$libelle  $nombre'),
-            selected: actif,
-            showCheckmark: false,
-            onSelected: (_) => onTap(),
-          );
-      return Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-          border: Border.all(color: AppColors.line),
-        ),
-        child: Wrap(
-          spacing: AppSpacing.lg,
-          runSpacing: AppSpacing.sm,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                puce(l10n.marketAllCategories, catalogue.length, categorie == null, () => onCategorie(null)),
-                for (final c in categories)
-                  puce(c.label(l10n), catalogue.where((a) => categorieArticle(a) == c).length, categorie == c,
-                      () => onCategorie(categorie == c ? null : c)),
-              ],
-            ),
-            FilterChip(
-              label: Text(l10n.marketInStockOnly),
-              selected: enStockSeul,
-              onSelected: onEnStockSeul,
-            ),
-            if (prixPlafond > 0)
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 360),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.marketMaxPrice.toUpperCase(), style: titre),
-                    const SizedBox(width: AppSpacing.xs),
-                    Flexible(
-                      child: Slider(
-                        value: valeur,
-                        min: 0,
-                        max: prixPlafond.toDouble(),
-                        divisions: 20,
-                        activeColor: AppColors.ink,
-                        inactiveColor: AppColors.sand,
-                        label: formatAmount(valeur.round()),
-                        onChanged: (v) => onPrixMax(v >= prixPlafond ? null : v.round()),
-                      ),
-                    ),
-                    Text(formatNumber(valeur.round()), style: AppTypography.amountInline.copyWith(fontWeight: FontWeight.w800)),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.marketCategories.toUpperCase(), style: titre),
-        const SizedBox(height: AppSpacing.xs),
-        ligne(l10n.marketAllCategories, catalogue.length, categorie == null, () => onCategorie(null)),
-        for (final c in categories)
-          ligne(c.label(l10n), catalogue.where((a) => categorieArticle(a) == c).length, categorie == c, () => onCategorie(categorie == c ? null : c)),
-        if (prixPlafond > 0) ...[
-          const SizedBox(height: AppSpacing.lg),
-          Text(l10n.marketMaxPrice.toUpperCase(), style: titre),
-          const SizedBox(height: AppSpacing.xs),
-          Text(formatAmount(valeur.round()), style: AppTypography.amountInline.copyWith(fontSize: 20, fontWeight: FontWeight.w800)),
-          Slider(
-            value: valeur,
-            min: 0,
-            max: prixPlafond.toDouble(),
-            divisions: 20,
-            activeColor: AppColors.ink,
-            inactiveColor: AppColors.sand,
-            label: formatAmount(valeur.round()),
-            onChanged: (v) => onPrixMax(v >= prixPlafond ? null : v.round()),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.sm),
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          value: enStockSeul,
-          onChanged: onEnStockSeul,
-          title: Text(l10n.marketInStockOnly, style: AppTypography.body),
-        ),
-      ],
-    );
-  }
-}
-
-/// Tableau des équipements (bureau, vue liste) : tableau partagé, trié,
-/// paginé.
 class _TableauArticles extends StatelessWidget {
   const _TableauArticles({required this.articles});
 
@@ -828,7 +704,7 @@ class _CarteArticleState extends State<_CarteArticle> {
             children: [
               Stack(
                 children: [
-                  PhotoProduit(chemin: p.cheminPhoto, graine: p.nom, categorie: categorieArticle(a), taille: double.infinity, hauteur: 160, rayon: 0),
+                  PhotoProduit(chemin: p.cheminPhoto, graine: p.nom, categorie: categorieArticle(a), taille: double.infinity, hauteur: 132, rayon: 0),
                   Positioned(
                     left: AppSpacing.sm,
                     top: AppSpacing.sm,
@@ -843,7 +719,7 @@ class _CarteArticleState extends State<_CarteArticle> {
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -937,7 +813,8 @@ class _MenuTri extends StatelessWidget {
   }
 }
 
-/// Grille ou liste.
+/// Grille ou liste : deux boutons libellés (icône et mot), l'actif en bleu
+/// nuit, l'autre bien lisible sur fond blanc.
 class _BasculeVue extends StatelessWidget {
   const _BasculeVue({required this.grille, required this.onChanged});
 
@@ -947,28 +824,38 @@ class _BasculeVue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    Widget bouton(bool valeur, IconData icone, String libelle) => Tooltip(
-          message: libelle,
+    Widget bouton(bool valeur, IconData icone, String libelle) {
+      final actif = grille == valeur;
+      return Tooltip(
+        message: libelle,
+        child: Material(
+          color: actif ? AppColors.ink : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppSpacing.xs),
           child: InkWell(
             borderRadius: BorderRadius.circular(AppSpacing.xs),
-            onTap: () => onChanged(valeur),
-            child: Container(
-              width: 36,
-              height: 32,
-              decoration: BoxDecoration(
-                color: grille == valeur ? AppColors.ink : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppSpacing.xs),
+            onTap: actif ? null : () => onChanged(valeur),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icone, size: 20, color: actif ? AppColors.surface : AppColors.ink),
+                  const SizedBox(width: AppSpacing.xxs + 2),
+                  Text(libelle, style: AppTypography.label.copyWith(fontSize: 13, color: actif ? AppColors.surface : AppColors.ink)),
+                ],
               ),
-              child: Icon(icone, size: 18, color: grille == valeur ? AppColors.surface : AppColors.slate),
             ),
           ),
-        );
+        ),
+      );
+    }
+
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.xxs),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.sm),
-        border: Border.all(color: AppColors.line),
+        border: Border.all(color: AppColors.slate.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -23,11 +23,15 @@ import '../../../../shared/widgets/chargeur_tontine.dart';
 /// Visuel d'un produit ou d'une boutique sans photo : une tuile teintée
 /// propre à son nom (toujours la même) et l'icône de sa catégorie.
 class VisuelProduit extends StatelessWidget {
-  const VisuelProduit({required this.graine, required this.categorie, this.taille = 56, this.rayon, super.key});
+  const VisuelProduit({required this.graine, required this.categorie, this.taille = 56, this.largeur, this.rayon, super.key});
 
   final String graine;
   final CategorieBoutique categorie;
   final double taille;
+
+  /// Bandeau plus large que haut (vignette d'une carte) : l'icône garde la
+  /// mesure de la hauteur, sans grossir avec la largeur.
+  final double? largeur;
   final double? rayon;
 
   /// (fond, encre) : des teintes du thème, jamais une couleur de statut.
@@ -42,14 +46,14 @@ class VisuelProduit extends StatelessWidget {
   Widget build(BuildContext context) {
     final (fond, encre) = _teintes[graine.codeUnits.fold(0, (a, b) => a + b) % _teintes.length];
     return Container(
-      width: taille,
+      width: largeur ?? taille,
       height: taille,
       decoration: BoxDecoration(
         color: fond,
         borderRadius: BorderRadius.circular(rayon ?? AppSpacing.controlRadius),
         border: fond == AppColors.field ? Border.all(color: AppColors.line) : null,
       ),
-      child: Icon(categorie.icone, color: encre, size: taille * 0.46),
+      child: Icon(categorie.icone, color: encre, size: largeur == null ? taille * 0.46 : taille * 0.34),
     );
   }
 }
@@ -377,15 +381,7 @@ class PhotoProduit extends ConsumerWidget {
     final h = hauteur ?? taille;
     Widget visuel() => taille.isFinite && h == taille
         ? VisuelProduit(graine: graine, categorie: categorie, taille: taille, rayon: rayon)
-        : SizedBox(
-            width: taille,
-            height: h,
-            child: FittedBox(
-              fit: BoxFit.cover,
-              clipBehavior: Clip.antiAlias,
-              child: VisuelProduit(graine: graine, categorie: categorie, taille: h, rayon: rayon),
-            ),
-          );
+        : VisuelProduit(graine: graine, categorie: categorie, taille: h, largeur: taille, rayon: rayon);
     final c = chemin;
     if (c == null) return visuel();
     final photo = ref.watch(photoProduitProvider(c)).value;

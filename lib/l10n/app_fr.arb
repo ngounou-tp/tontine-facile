@@ -2601,8 +2601,6 @@
   "marketPerMonth": "par mois",
   "marketPerWeek": "par semaine",
   "marketSearchProductsHint": "Équipement, boutique, ville…",
-  "marketCategories": "Catégories",
-  "marketMaxPrice": "Prix maximum",
   "marketColProduct": "Équipement",
   "marketColShop": "Boutique",
   "marketColCash": "Comptant",
@@ -2829,7 +2827,6 @@
   },
   "declApprovePayment": "Valider le versement",
   "declRejectEllipsis": "Refuser…",
-  "declPickOne": "Choisissez une déclaration pour la voir ici.",
   "notifSectionNew": "Nouveau",
   "notifSectionEarlier": "Plus tôt",
   "notifSectionToHandle": "À traiter",
@@ -3237,7 +3234,6 @@
   "productSpecsTitle": "Caractéristiques",
   "productSpecWarranty": "Garantie",
   "productSpecDelivery": "Livraison",
-  "marketInStockOnly": "En stock uniquement",
   "demoAccounts": "Comptes de démonstration",
   "demoAccountsIntro": "Données fictives, paiements simulés. Choisissez le parcours à tester : la connexion est immédiate.",
   "demoReset": "Réinitialiser la démo",
@@ -3305,19 +3301,15 @@
   "ordersColTotal": "Montant",
   "ordersColPaid": "Payé",
   "ordersColStatus": "Statut",
-  "ordersColNext": "Suivi",
   "ordersSearch": "Client ou produit…",
-  "ordersAll": "Toutes",
   "ordersKpiToHandle": "À traiter",
   "ordersKpiActive": "En cours",
   "ordersKpiToCollect": "Reste à encaisser",
   "ordersKpiCollected": "Encaissé",
   "productsColPrice": "Prix",
-  "productsColPlan": "Plan de paiement",
   "productsColAvailability": "Disponibilité",
   "productsOnSale": "En vente",
   "productsSearch": "Rechercher un produit…",
-  "productsAll": "Tous",
   "productSectionInfo": "Informations",
   "productSectionPrice": "Prix et plan de paiement",
   "productPreviewTitle": "Aperçu sur le marché",
@@ -3348,5 +3340,51 @@
   "marketViewList": "Liste",
   "demoBannerTitle": "Mode démo",
   "demoBannerText": "Testez chaque parcours avec un compte fictif.",
-  "demoBannerAction": "Voir les comptes"
+  "demoBannerAction": "Voir les comptes",
+  "panelClose": "Fermer",
+  "filterAll": "Tous",
+  "filterSelectedCount": "{count} choisis",
+  "@filterSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterStatus": "Statut",
+  "filterCategories": "Catégories",
+  "filterPrice": "Prix",
+  "priceRangeUnder": "Moins de {montant}",
+  "@priceRangeUnder": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "priceRangeBetween": "{min} à {max}",
+  "@priceRangeBetween": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "priceRangeOver": "Plus de {montant}",
+  "@priceRangeOver": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersColPayment": "Paiement",
+  "ordersColDate": "Date",
+  "ordersOpen": "Ouvrir la commande",
+  "saleSummary": "Récapitulatif",
+  "salePickProduct": "Choisissez un produit à gauche.",
+  "navSectionExplore": "Explorer"
 }

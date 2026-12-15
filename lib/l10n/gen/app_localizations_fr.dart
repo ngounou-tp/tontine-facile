@@ -4312,12 +4312,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get marketSearchProductsHint => 'Équipement, boutique, ville…';
 
   @override
-  String get marketCategories => 'Catégories';
-
-  @override
-  String get marketMaxPrice => 'Prix maximum';
-
-  @override
   String get marketColProduct => 'Équipement';
 
   @override
@@ -4609,9 +4603,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get declRejectEllipsis => 'Refuser…';
-
-  @override
-  String get declPickOne => 'Choisissez une déclaration pour la voir ici.';
 
   @override
   String get notifSectionNew => 'Nouveau';
@@ -5201,9 +5192,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productSpecDelivery => 'Livraison';
 
   @override
-  String get marketInStockOnly => 'En stock uniquement';
-
-  @override
   String get demoAccounts => 'Comptes de démonstration';
 
   @override
@@ -5318,13 +5306,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ordersColStatus => 'Statut';
 
   @override
-  String get ordersColNext => 'Suivi';
-
-  @override
   String get ordersSearch => 'Client ou produit…';
-
-  @override
-  String get ordersAll => 'Toutes';
 
   @override
   String get ordersKpiToHandle => 'À traiter';
@@ -5342,9 +5324,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productsColPrice => 'Prix';
 
   @override
-  String get productsColPlan => 'Plan de paiement';
-
-  @override
   String get productsColAvailability => 'Disponibilité';
 
   @override
@@ -5352,9 +5331,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get productsSearch => 'Rechercher un produit…';
-
-  @override
-  String get productsAll => 'Tous';
 
   @override
   String get productSectionInfo => 'Informations';
@@ -5408,4 +5384,57 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get demoBannerAction => 'Voir les comptes';
+
+  @override
+  String get panelClose => 'Fermer';
+
+  @override
+  String get filterAll => 'Tous';
+
+  @override
+  String filterSelectedCount(int count) {
+    return '$count choisis';
+  }
+
+  @override
+  String get filterStatus => 'Statut';
+
+  @override
+  String get filterCategories => 'Catégories';
+
+  @override
+  String get filterPrice => 'Prix';
+
+  @override
+  String priceRangeUnder(String montant) {
+    return 'Moins de $montant';
+  }
+
+  @override
+  String priceRangeBetween(String min, String max) {
+    return '$min à $max';
+  }
+
+  @override
+  String priceRangeOver(String montant) {
+    return 'Plus de $montant';
+  }
+
+  @override
+  String get ordersColPayment => 'Paiement';
+
+  @override
+  String get ordersColDate => 'Date';
+
+  @override
+  String get ordersOpen => 'Ouvrir la commande';
+
+  @override
+  String get saleSummary => 'Récapitulatif';
+
+  @override
+  String get salePickProduct => 'Choisissez un produit à gauche.';
+
+  @override
+  String get navSectionExplore => 'Explorer';
 }

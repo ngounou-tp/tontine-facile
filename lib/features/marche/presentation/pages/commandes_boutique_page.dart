@@ -8,7 +8,10 @@ import '../../../../app/theme.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../domain/entities/marche.dart';
+import '../../../../domain/value_objects/numero_cameroun.dart';
+import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/aurora.dart';
 import '../../../../shared/widgets/carnet.dart';
@@ -191,10 +194,11 @@ class _CommandesBureau extends ConsumerStatefulWidget {
   ConsumerState<_CommandesBureau> createState() => _CommandesBureauState();
 }
 
-enum _Filtre { aTraiter, enCours, terminees, toutes }
+enum _Filtre { aTraiter, enCours, terminees }
 
 class _CommandesBureauState extends ConsumerState<_CommandesBureau> {
-  var _filtre = _Filtre.aTraiter;
+  /// Vide : toutes les commandes.
+  var _filtres = <_Filtre>{};
   var _recherche = '';
 
   String? _raison(AppLocalizations l10n, Commande c) {
@@ -203,6 +207,108 @@ class _CommandesBureauState extends ConsumerState<_CommandesBureau> {
     if (c.aVerifier.isNotEmpty) return l10n.shopOrderReasonCheck(formatAmount(c.aVerifier.fold(0, (t, p) => t + p.montant)));
     if (c.statut == StatutCommande.soldee && c.remiseSignaleeLe == null) return l10n.shopOrderReasonHandover;
     return null;
+  }
+
+  /// Aperçu d'une commande dans le panneau latéral : l'essentiel, bien rangé,
+  /// et le lien vers la fiche complète.
+  Future<void> _apercu(BuildContext context, AppLocalizations l10n, Commande c) {
+    final raison = _raison(l10n, c);
+    final retard = c.statut == StatutCommande.enCours ? c.retard(DateTime.now()) : 0;
+    Widget ligne(String libelle, String valeur, {Color? couleur}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Row(
+            children: [
+              Expanded(child: Text(libelle, style: AppTypography.secondary)),
+              Text(valeur, style: AppTypography.bodyStrong.copyWith(color: couleur, fontFeatures: const [FontFeature.tabularFigures()])),
+            ],
+          ),
+        );
+    return ouvrirPanneauLateral(
+      context,
+      titre: l10n.shopOrderTitle,
+      contenu: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text(c.nomProduit, style: AppTypography.sectionTitle, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                    StatutCommandePill(statut: c.statut),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(formatAmount(c.total), style: AppTypography.amountXl.copyWith(fontSize: 30)),
+                Text(c.periodicite.plan(l10n, c.echeances, formatAmount(c.montantEcheance)), style: AppTypography.secondary.copyWith(color: AppColors.indigo)),
+                if (c.statut != StatutCommande.enAttente && c.statut != StatutCommande.refusee) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  ProgressionAchat.de(c),
+                ],
+              ],
+            ),
+          ),
+          if (raison != null || retard > 0) ...[
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: (retard > 0 && raison == null ? AppColors.danger : AppColors.indigo).withValues(alpha: 0.07),
+                borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.arrow_forward_rounded, size: 18, color: retard > 0 && raison == null ? AppColors.danger : AppColors.indigo),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      raison ?? l10n.shopOrderLate(formatAmount(retard)),
+                      style: AppTypography.label.copyWith(color: retard > 0 && raison == null ? AppColors.danger : AppColors.indigo),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          AppCard(
+            child: Column(
+              children: [
+                ligne(l10n.shopOrderCustomer, c.nomClient),
+                ligne(l10n.purchasePhone, NumeroCameroun.lire(c.telephoneClient)?.affiche ?? c.telephoneClient),
+                const Divider(height: AppSpacing.md),
+                ligne(l10n.ordersColPaid, formatAmount(c.paye), couleur: AppColors.success),
+                if (c.du > c.paye) ligne(l10n.ordersKpiToCollect, formatAmount(c.du - c.paye)),
+                ligne(l10n.ordersColDate, formatDate(c.creeLe)),
+              ],
+            ),
+          ),
+          if (c.message != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            AppCard(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.slate, size: 20),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: Text(c.message!, style: AppTypography.body)),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          AppButton(
+            label: l10n.ordersOpen,
+            icon: Icons.open_in_new_rounded,
+            onPressed: () {
+              Navigator.of(context).pop();
+              context.push(AppRouter.commandeBoutiquePath(c.id));
+            },
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -235,12 +341,13 @@ class _CommandesBureauState extends ConsumerState<_CommandesBureau> {
     final ouvertes = commandes.where((c) => c.statut.ouverte).toList();
     final resteAEncaisser = ouvertes.fold<int>(0, (t, c) => t + c.reste);
     final encaisse = commandes.fold<int>(0, (t, c) => t + c.paye);
-    final filtrees = switch (_filtre) {
-      _Filtre.aTraiter => aTraiter,
-      _Filtre.enCours => commandes.where((c) => !c.demandeActionBoutique && c.statut.ouverte).toList(),
-      _Filtre.terminees => commandes.where((c) => c.statut.terminee).toList(),
-      _Filtre.toutes => List.of(commandes),
-    }
+    _Filtre groupe(Commande c) => c.demandeActionBoutique
+        ? _Filtre.aTraiter
+        : c.statut.terminee
+            ? _Filtre.terminees
+            : _Filtre.enCours;
+    final filtrees = commandes
+        .where((c) => _filtres.isEmpty || _filtres.contains(groupe(c)))
         .where((c) {
           final q = _recherche.trim().toLowerCase();
           return q.isEmpty || c.nomClient.toLowerCase().contains(q) || c.nomProduit.toLowerCase().contains(q);
@@ -260,16 +367,17 @@ class _CommandesBureauState extends ConsumerState<_CommandesBureau> {
         const SizedBox(height: AppSpacing.lg),
         Row(
           children: [
-            SegmentCarnet<_Filtre>(
-              valeurs: _Filtre.values,
-              choisie: _filtre,
-              libelle: (f) => switch (f) {
-                _Filtre.aTraiter => l10n.shopOrdersToHandle(aTraiter.length),
+            FiltreDeroulant<_Filtre>(
+              libelle: l10n.filterStatus,
+              options: _Filtre.values,
+              choisies: _filtres,
+              compte: (f) => commandes.where((c) => groupe(c) == f).length,
+              etiquette: (f) => switch (f) {
+                _Filtre.aTraiter => l10n.ordersKpiToHandle,
                 _Filtre.enCours => l10n.shopOrdersActive,
                 _Filtre.terminees => l10n.shopOrdersClosed,
-                _Filtre.toutes => l10n.ordersAll,
               },
-              onChanged: (f) => setState(() => _filtre = f),
+              onChanged: (f) => setState(() => _filtres = f),
             ),
             const Spacer(),
             ChampRecherche(indice: l10n.ordersSearch, onChanged: (q) => setState(() => _recherche = q)),
@@ -278,67 +386,44 @@ class _CommandesBureauState extends ConsumerState<_CommandesBureau> {
         const SizedBox(height: AppSpacing.md),
         TableauDonnees<Commande>(
           lignes: filtrees,
-          onTap: (c) => context.push(AppRouter.commandeBoutiquePath(c.id)),
+          onTap: (c) => _apercu(context, l10n, c),
           vide: EmptyState(
             icon: Icons.inbox_outlined,
-            message: switch (_filtre) {
-              _Filtre.aTraiter => l10n.shopOrdersNothingToHandle,
-              _Filtre.terminees => l10n.shopOrdersNoneClosed,
-              _ => l10n.shopOrdersNoneActive,
-            },
+            message: _filtres.length == 1 && _filtres.first == _Filtre.aTraiter
+                ? l10n.shopOrdersNothingToHandle
+                : _filtres.length == 1 && _filtres.first == _Filtre.terminees
+                    ? l10n.shopOrdersNoneClosed
+                    : l10n.shopOrdersNoneActive,
           ),
           colonnes: [
             ColonneTableau(
               libelle: l10n.ordersColClient,
-              flex: 3,
+              flex: 5,
               tri: (a, b) => a.nomClient.compareTo(b.nomClient),
-              cellule: (c) => CelluleTitre(titre: c.nomClient, sousTitre: formatDate(c.creeLe), initiales: initialesDe(c.nomClient)),
+              cellule: (c) => CelluleTitre(titre: c.nomClient, sousTitre: c.nomProduit, initiales: initialesDe(c.nomClient)),
             ),
             ColonneTableau(
-              libelle: l10n.ordersColProduct,
-              flex: 3,
-              tri: (a, b) => a.nomProduit.compareTo(b.nomProduit),
-              cellule: (c) => Text(c.nomProduit, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.body.copyWith(fontSize: 14.5)),
-            ),
-            ColonneTableau(
-              libelle: l10n.ordersColTotal,
-              flex: 2,
-              alignement: Alignment.centerRight,
-              marge: const EdgeInsets.only(right: AppSpacing.lg),
-              tri: (a, b) => a.total.compareTo(b.total),
-              cellule: (c) => Text(formatAmount(c.total), style: AppTypography.amountInline.copyWith(fontSize: 14.5)),
-            ),
-            ColonneTableau(
-              libelle: l10n.ordersColPaid,
-              flex: 3,
+              libelle: l10n.ordersColPayment,
+              flex: 4,
+              marge: const EdgeInsets.only(right: AppSpacing.xl),
               tri: (a, b) => (a.du == 0 ? 0 : a.paye / a.du).compareTo(b.du == 0 ? 0 : b.paye / b.du),
               cellule: (c) => CelluleProgression(
                 valeur: c.paye,
                 total: c.du,
-                texte: '${formatNumber(c.paye)} / ${formatNumber(c.du)}',
+                texte: '${formatNumber(c.paye)} / ${formatAmount(c.du)}',
                 couleur: c.statut == StatutCommande.litige ? AppColors.danger : AppColors.success,
               ),
             ),
             ColonneTableau(
               libelle: l10n.ordersColStatus,
-              largeur: 150,
-              alignement: Alignment.center,
+              largeur: 160,
               cellule: (c) => StatutCommandePill(statut: c.statut),
             ),
             ColonneTableau(
-              libelle: l10n.ordersColNext,
-              flex: 3,
-              cellule: (c) {
-                final raison = _raison(l10n, c);
-                final retard = c.statut == StatutCommande.enCours ? c.retard(DateTime.now()) : 0;
-                if (raison != null) {
-                  return Text(raison, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.label.copyWith(color: AppColors.indigo, fontSize: 13));
-                }
-                if (retard > 0) {
-                  return Text(l10n.shopOrderLate(formatAmount(retard)), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.label.copyWith(color: AppColors.danger, fontSize: 13));
-                }
-                return Text('—', style: AppTypography.secondary);
-              },
+              libelle: l10n.ordersColDate,
+              largeur: 120,
+              tri: (a, b) => a.creeLe.compareTo(b.creeLe),
+              cellule: (c) => Text(formatDate(c.creeLe), style: AppTypography.secondary.copyWith(fontSize: 13.5)),
             ),
           ],
         ),

@@ -133,3 +133,20 @@ final preuveProvider = FutureProvider.family<Preuve?, String>((ref, preuveId) as
   if (tontineId == null) return null;
   return ref.watch(tontineRepositoryProvider).getPreuve(tontineId, preuveId);
 });
+
+/// Mes noms encore à déclarer pour le tour en cours : pas encore soldés, et
+/// sans déclaration en attente pour ce tour. Vide : le bouton « Déclarer ma
+/// cotisation » disparaît jusqu'au tour suivant (une déclaration refusée
+/// peut être refaite ; un versement partiel validé laisse déclarer le reste).
+final nomsADeclarerProvider = Provider<List<Nom>>((ref) {
+  final tour = ref.watch(tourActuelProvider);
+  final membreId = ref.watch(sessionProvider).value?.profil?.membreId;
+  if (tour == null || membreId == null) return const [];
+  final declarations = ref.watch(declarationsProvider).value ?? const [];
+  return [
+    for (final etat in ref.watch(nomsNonSoldesTourActuelProvider))
+      if (etat.nom.parts.any((p) => p.membreId == membreId) &&
+          !declarations.any((d) => d.tourId == tour.id && d.nomId == etat.nom.id && d.statut == StatutDeclaration.enAttente))
+        etat.nom,
+  ];
+});

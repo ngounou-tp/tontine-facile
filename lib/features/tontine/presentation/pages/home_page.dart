@@ -87,12 +87,17 @@ class _Accueil extends ConsumerWidget {
 
     // Déclarer : son propre nom (membre du groupe), sinon saisir les
     // cotisations du tour (bureau sans nom).
+    // Seulement s'il reste un de ses noms à déclarer pour ce tour : déjà
+    // déclaré ou payé, le bouton revient au tour suivant.
     final mesNoms = noms.where((n) => n.parts.any((p) => p.membreId == profil?.membreId)).toList();
-    final VoidCallback? declarer = mesNoms.length == 1
-        ? () => context.push('${AppRouter.espaceMembrePath}/declarer/${mesNoms.first.id}')
-        : mesNoms.length > 1
-            ? () => context.go(AppRouter.espaceMembrePath)
-            : isAdmin && tourActuel != null
+    final aDeclarer = ref.watch(nomsADeclarerProvider);
+    final VoidCallback? declarer = mesNoms.isNotEmpty
+        ? (aDeclarer.isEmpty
+            ? null
+            : aDeclarer.length == 1
+                ? () => context.push('${AppRouter.espaceMembrePath}/declarer/${aDeclarer.first.id}')
+                : () => context.go(AppRouter.espaceMembrePath))
+        : isAdmin && tourActuel != null
                 ? () => context.push('${AppRouter.cotisationsPath}/${tourActuel.id}')
                 : null;
     final VoidCallback? inviter = isAdmin ? () => context.push('${AppRouter.membresPath}/ajouter') : null;

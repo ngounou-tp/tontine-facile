@@ -127,20 +127,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('ordinateur : le groupe à gauche, « partout » et le compte en haut, pastille des notifications', (tester) async {
+  testWidgets('ordinateur : les espaces à gauche, groupes et réglages dans le menu du compte, pastille des notifications', (tester) async {
     final router = await afficher(tester, const Size(1440, 900), AppRouter.marchePath);
     expect(find.byType(BarreOnglets), findsNothing);
     expect(find.byType(NavigationRail), findsNothing);
-    // Les quatre sections du client : trois à gauche, les groupes en haut.
-    for (final libelle in ['Marché', 'Mes achats', 'Notifications', 'Mes groupes']) {
+    // Le client : marché, achats et notifications à gauche ; groupes et
+    // réglages derrière le menu du compte.
+    for (final libelle in ['Marché', 'Mes achats', 'Notifications']) {
       expect(find.text(libelle), findsWidgets, reason: libelle);
     }
+    expect(find.text('Mes groupes'), findsNothing);
     expect(find.byTooltip('Mon compte'), findsOneWidget);
     await tester.tap(find.byTooltip('Mon compte'));
     await tester.pumpAndSettle();
-    expect(find.text('Changer de groupe'), findsOneWidget);
+    expect(find.text('Mes groupes'), findsOneWidget);
+    expect(find.text('Réglages'), findsOneWidget);
     expect(find.text('Se déconnecter'), findsOneWidget);
-    await tester.tapAt(const Offset(700, 600));
+    await tester.tap(find.text('Mes groupes'));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AppRouter.groupesPath);
+    router.go(AppRouter.marchePath);
     await tester.pumpAndSettle();
     expect(find.text('3'), findsOneWidget);
 

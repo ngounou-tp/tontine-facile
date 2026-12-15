@@ -214,8 +214,9 @@ class _TableauDonneesState<T> extends State<TableauDonnees<T>> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       decoration: BoxDecoration(
         // En-tête teinté, distinct de la page comme des lignes.
-        color: Color.alphaBlend(AppColors.line.withValues(alpha: 0.45), AppColors.surface),
-        border: const Border(bottom: BorderSide(color: AppColors.line)),
+        // En-tête bleu nuit de la marque, libellés clairs.
+        color: AppColors.ink,
+        border: const Border(bottom: BorderSide(color: AppColors.ink)),
       ),
       child: Row(
         children: [
@@ -294,7 +295,7 @@ class _EnTeteColonne extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppTypography.overline.copyWith(fontSize: 11.5, color: actif ? AppColors.ink : AppColors.slate);
+    final style = AppTypography.overline.copyWith(fontSize: 11.5, color: actif ? AppColors.surface : AppColors.onInkMuted);
     final texte = Text(libelle.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
     if (onTap == null) return texte;
     return InkWell(
@@ -310,7 +311,7 @@ class _EnTeteColonne extends StatelessWidget {
             Icon(
               actif ? (croissant ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded) : Icons.unfold_more_rounded,
               size: 14,
-              color: actif ? AppColors.ink : AppColors.slate.withValues(alpha: 0.6),
+              color: actif ? AppColors.accent : AppColors.onInkMuted.withValues(alpha: 0.6),
             ),
           ],
         ),
@@ -574,4 +575,172 @@ class BarrePagination extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Filtre déroulant à choix multiple (bureau) : « Statut : Tous ▾ ». Le menu
+/// reste ouvert pendant qu'on coche ; « Tous » vide le choix. Ensemble vide :
+/// aucun filtre. Tout cocher revient à « Tous ».
+class FiltreDeroulant<T> extends StatelessWidget {
+  const FiltreDeroulant({
+    required this.libelle,
+    required this.options,
+    required this.choisies,
+    required this.etiquette,
+    required this.onChanged,
+    this.compte,
+    super.key,
+  });
+
+  final String libelle;
+  final List<T> options;
+  final Set<T> choisies;
+  final String Function(T option) etiquette;
+  final ValueChanged<Set<T>> onChanged;
+
+  /// Nombre d'éléments par option, affiché à droite (facultatif).
+  final int Function(T option)? compte;
+
+  void _basculer(T option) {
+    final suivantes = {...choisies};
+    if (!suivantes.remove(option)) suivantes.add(option);
+    onChanged(suivantes.length == options.length ? <T>{} : suivantes);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final valeur = choisies.isEmpty
+        ? l10n.filterAll
+        : choisies.length == 1
+            ? etiquette(choisies.first)
+            : l10n.filterSelectedCount(choisies.length);
+    Widget ligne(String texte, int? nombre) => ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 180),
+          child: Row(
+            children: [
+              Expanded(child: Text(texte, style: AppTypography.body.copyWith(fontSize: 14))),
+              if (nombre != null) ...[
+                const SizedBox(width: AppSpacing.md),
+                Text('$nombre', style: AppTypography.secondary.copyWith(fontSize: 13, fontFeatures: const [FontFeature.tabularFigures()])),
+              ],
+            ],
+          ),
+        );
+    return MenuAnchor(
+      alignmentOffset: const Offset(0, 4),
+      menuChildren: [
+        CheckboxMenuButton(
+          value: choisies.isEmpty,
+          closeOnActivate: false,
+          onChanged: (_) => onChanged(<T>{}),
+          child: ligne(l10n.filterAll, null),
+        ),
+        const Divider(height: 1),
+        for (final o in options)
+          CheckboxMenuButton(
+            value: choisies.contains(o),
+            closeOnActivate: false,
+            onChanged: (_) => _basculer(o),
+            child: ligne(etiquette(o), compte?.call(o)),
+          ),
+      ],
+      builder: (context, controleur, _) {
+        final filtre = choisies.isNotEmpty;
+        return Material(
+          color: filtre ? AppColors.indigoSoft : AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.sm),
+            side: BorderSide(color: filtre ? AppColors.indigo.withValues(alpha: 0.5) : AppColors.slate.withValues(alpha: 0.35)),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppSpacing.sm),
+            onTap: () => controleur.isOpen ? controleur.close() : controleur.open(),
+            child: SizedBox(
+              height: 40,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('$libelle : ', maxLines: 1, style: AppTypography.secondary.copyWith(fontSize: 13.5)),
+                    Flexible(
+                      child: Text(
+                        valeur,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.label.copyWith(fontSize: 13.5, color: filtre ? AppColors.indigo : AppColors.ink),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Icon(Icons.expand_more_rounded, size: 18, color: filtre ? AppColors.indigo : AppColors.slate),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Panneau de détail qui glisse depuis la droite, par-dessus un tableau
+/// (bureau) : titre, bouton de fermeture, contenu défilant.
+Future<void> ouvrirPanneauLateral(BuildContext context, {required String titre, required Widget contenu, double largeur = 480}) {
+  final l10n = context.l10n;
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: l10n.panelClose,
+    barrierColor: AppColors.ink.withValues(alpha: 0.28),
+    transitionDuration: AppMotion.medium,
+    transitionBuilder: (_, animation, _, enfant) => SlideTransition(
+      position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: AppMotion.drawer)),
+      child: enfant,
+    ),
+    pageBuilder: (contexte, _, _) => Align(
+      alignment: Alignment.centerRight,
+      child: DecoratedBox(
+        // Ombre douce plutôt qu'une élévation : un bord net, sans barre sombre.
+        decoration: const BoxDecoration(
+          color: AppColors.canvas,
+          border: Border(left: BorderSide(color: AppColors.line)),
+          boxShadow: AppShadows.floating,
+        ),
+        child: Material(
+        type: MaterialType.transparency,
+        child: SizedBox(
+          width: largeur,
+          height: double.infinity,
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.xs, 0),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.sectionTitle)),
+                      IconButton(
+                        tooltip: l10n.panelClose,
+                        onPressed: () => Navigator.of(contexte).pop(),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+                    child: contenu,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      ),
+    ),
+  );
 }

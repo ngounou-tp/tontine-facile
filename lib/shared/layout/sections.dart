@@ -100,6 +100,20 @@ class NavigationEspace {
 
   List<SectionNavigation> get toutes => [...principales, ...generales];
 
+  static const _cheminsCompte = {AppRouter.notificationsPath, AppRouter.groupesPath, AppRouter.reglagesPath};
+
+  /// Sur grand écran, sous le groupe dans la barre latérale : les espaces où
+  /// l'on se rend (marché, achats, cagnotte…).
+  List<SectionNavigation> get explorer => [for (final s in generales) if (!_cheminsCompte.contains(s.chemin)) s];
+
+  /// Sur grand écran, dans le menu du compte : groupes, réglages,
+  /// notifications — ce qu'on ouvre de temps en temps.
+  List<SectionNavigation> get compte => [for (final s in generales) if (_cheminsCompte.contains(s.chemin)) s];
+
+  /// Les notifications ont leur cloche dans la barre du haut, sauf si la
+  /// barre latérale les porte déjà.
+  bool get clocheEnHaut => !principales.any((s) => s.chemin == AppRouter.notificationsPath);
+
   /// Section allumée pour [emplacement] (la correspondance la plus précise).
   SectionNavigation? active(String emplacement) {
     SectionNavigation? retenue;

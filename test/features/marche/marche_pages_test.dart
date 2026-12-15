@@ -115,13 +115,22 @@ void main() {
   }
 
   group('client', () {
-    testWidgets('bureau : bannière, catégories à gauche, vitrine en grille ou tableau', (tester) async {
+    testWidgets('bureau : bannière, filtres déroulants, vitrine en grille ou tableau', (tester) async {
       await pump(tester, AppRouter.marchePath, taille: const Size(1440, 1000));
 
       expect(tester.takeException(), isNull);
       expect(find.text('Achetez maintenant, payez petit à petit'), findsOneWidget);
-      expect(find.text('CATÉGORIES'), findsOneWidget);
-      expect(find.text('PRIX MAXIMUM'), findsOneWidget);
+      // Filtres en menus déroulants à choix multiples, « Tous » par défaut.
+      expect(find.text('Catégories : '), findsOneWidget);
+      expect(find.text('Prix : '), findsOneWidget);
+      await toucher(tester, find.text('Prix : '));
+      expect(find.text('Tous'), findsWidgets);
+      await toucher(tester, find.textContaining('Moins de'));
+      expect(find.text('Téléviseur 43 pouces'), findsNothing, reason: 'filtré');
+      await tester.tap(find.textContaining('Moins de').last);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
       // Vitrine : carte du produit, prix comptant et plan à crédit.
       expect(find.text('Téléviseur 43 pouces'), findsOneWidget);
       expect(find.textContaining('6 × ${formatNumber(40000)}'), findsOneWidget);
@@ -139,9 +148,8 @@ void main() {
       await pump(tester, AppRouter.marchePath, taille: const Size(1100, 900));
 
       expect(tester.takeException(), isNull);
-      // Plus de colonne de filtres : les catégories passent en puces.
-      expect(find.text('CATÉGORIES'), findsNothing);
-      expect(find.byType(ChoiceChip), findsWidgets);
+      expect(find.text('Catégories : '), findsOneWidget);
+      expect(find.byTooltip('Liste'), findsOneWidget);
       expect(find.text('Téléviseur 43 pouces'), findsOneWidget);
       expect(find.textContaining('6 × ${formatNumber(40000)}'), findsOneWidget);
     });

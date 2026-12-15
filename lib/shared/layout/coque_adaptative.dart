@@ -57,6 +57,7 @@ class CoqueAdaptative extends ConsumerWidget {
       AppRouter.produitsBoutiquePath,
       AppRouter.nouveauProduitPath,
       AppRouter.commandesBoutiquePath,
+      AppRouter.nouvelleVentePath,
     };
     if (larges.contains(emplacement)) return true;
     // Fiche d'une commande (suivi à gauche, actions à droite) et fiche
@@ -98,7 +99,7 @@ class CoqueAdaptative extends ConsumerWidget {
             _Rail(navigation: navigation, active: active)
           else
             _BarreLaterale(navigation: navigation, active: active),
-          // À gauche, le groupe ; en haut, ce qui vaut partout et le compte.
+          // À gauche, le groupe et les espaces ; en haut, la cloche et le compte.
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -361,13 +362,10 @@ class _FeuillePlus extends ConsumerWidget {
 
 // -------------------------------------------------------- barre du haut
 
-/// Barre du haut (tablette, ordinateur, web) : ce qui vaut partout —
-/// cagnotte, marché, achats, notifications, groupes — et le compte. La
-/// barre latérale garde le groupe affiché ; ici, on ne change pas de groupe
-/// par accident, mais tout reste à un clic.
-///
-/// Libellés visibles dès qu'il y a la place ; en dessous, des icônes avec
-/// infobulle (rien ne se cache derrière un menu).
+/// Barre du haut (tablette, ordinateur, web), sur un orangé pâle : la
+/// section ouverte à gauche ; à droite, la cloche des notifications et le
+/// menu du compte (groupes, réglages, déconnexion). Les espaces où l'on se
+/// rend — marché, achats, cagnotte — sont dans la barre latérale.
 class _BarreHaute extends ConsumerWidget {
   const _BarreHaute({required this.navigation, required this.active});
 
@@ -379,128 +377,88 @@ class _BarreHaute extends ConsumerWidget {
     final l10n = context.l10n;
     final nonLues = ref.watch(notificationsNonLuesProvider);
     final email = ref.watch(sessionProvider).value?.utilisateur.email ?? '';
-    final sections = navigation.generales;
+    final section = active;
+    final cloche = navigation.clocheEnHaut
+        ? navigation.generales.where((s) => s.chemin == AppRouter.notificationsPath).firstOrNull
+        : null;
     return Container(
       height: 60,
-      decoration: const BoxDecoration(
-        color: AppColors.canvas,
-        border: Border(bottom: BorderSide(color: AppColors.line)),
+      decoration: BoxDecoration(
+        color: AppColors.accentSoft,
+        border: Border(bottom: BorderSide(color: AppColors.accent.withValues(alpha: 0.35))),
       ),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: LayoutBuilder(
-        builder: (context, contraintes) {
-          // Place d'un lien avec son libellé : environ 150 px.
-          final avecLibelles = contraintes.maxWidth >= sections.length * 150 + 220;
-          return Row(
-            children: [
+        builder: (context, contraintes) => Row(
+          children: [
+            if (section != null) ...[
+              Icon(section.iconeActive, size: 19, color: AppColors.ink),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final s in sections)
-                        _LienHaut(
-                          section: s,
-                          libelle: s.libelle(l10n),
-                          actif: s.chemin == active?.chemin,
-                          avecLibelle: avecLibelles,
-                          pastille: s.chemin == AppRouter.notificationsPath ? nonLues : 0,
-                        ),
-                    ],
-                  ),
+                child: Text(
+                  section.libelle(l10n),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.label.copyWith(color: AppColors.ink, fontWeight: FontWeight.w700),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              _MenuCompte(email: email, large: contraintes.maxWidth >= 900),
+            ] else
+              const Spacer(),
+            if (cloche != null) ...[
+              _Cloche(section: cloche, nonLues: nonLues, active: cloche.chemin == section?.chemin),
+              const SizedBox(width: AppSpacing.xs),
             ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _LienHaut extends StatefulWidget {
-  const _LienHaut({required this.section, required this.libelle, required this.actif, required this.avecLibelle, this.pastille = 0});
-
-  final SectionNavigation section;
-  final String libelle;
-  final bool actif;
-  final bool avecLibelle;
-  final int pastille;
-
-  @override
-  State<_LienHaut> createState() => _LienHautState();
-}
-
-class _LienHautState extends State<_LienHaut> {
-  var _survol = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final actif = widget.actif;
-    final couleur = actif ? AppColors.ink : AppColors.slate;
-    final icone = Badge(
-      isLabelVisible: widget.pastille > 0,
-      backgroundColor: AppColors.danger,
-      textColor: AppColors.surface,
-      label: Text(widget.pastille > 99 ? '99+' : '${widget.pastille}'),
-      child: Icon(actif ? widget.section.iconeActive : widget.section.icone, size: 20, color: actif ? AppColors.indigo : couleur),
-    );
-    final contenu = AnimatedContainer(
-      duration: AppMotion.fast,
-      curve: AppMotion.easeOut,
-      height: 40,
-      margin: const EdgeInsets.only(right: AppSpacing.xxs),
-      padding: EdgeInsets.symmetric(horizontal: widget.avecLibelle ? AppSpacing.sm : AppSpacing.xs + AppSpacing.xxs),
-      decoration: BoxDecoration(
-        color: actif ? AppColors.surface : (_survol ? AppColors.sand.withValues(alpha: 0.6) : Colors.transparent),
-        borderRadius: BorderRadius.circular(AppSpacing.sm),
-        border: Border.all(color: actif ? AppColors.line : Colors.transparent),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          icone,
-          if (widget.avecLibelle) ...[
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              widget.libelle,
-              style: AppTypography.label.copyWith(color: couleur, fontWeight: actif ? FontWeight.w700 : FontWeight.w500),
+            _MenuCompte(
+              email: email,
+              large: contraintes.maxWidth >= 900,
+              sections: [for (final s in navigation.compte) if (s != cloche) s],
+              active: section,
             ),
           ],
-        ],
-      ),
-    );
-    return Semantics(
-      selected: actif,
-      button: true,
-      label: widget.avecLibelle ? null : widget.libelle,
-      child: Tooltip(
-        message: widget.avecLibelle ? '' : widget.libelle,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => setState(() => _survol = true),
-          onExit: (_) => setState(() => _survol = false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              if (!actif) context.go(widget.section.chemin);
-            },
-            child: contenu,
-          ),
         ),
       ),
     );
   }
 }
 
-/// Le compte, à droite de la barre du haut : e-mail, groupes, déconnexion.
+/// Les notifications, d'un clic : la cloche et le nombre de non-lues.
+class _Cloche extends StatelessWidget {
+  const _Cloche({required this.section, required this.nonLues, required this.active});
+
+  final SectionNavigation section;
+  final int nonLues;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: section.libelle(context.l10n),
+      onPressed: active ? null : () => context.go(section.chemin),
+      style: IconButton.styleFrom(
+        backgroundColor: active ? AppColors.surface : Colors.transparent,
+        disabledBackgroundColor: AppColors.surface,
+        hoverColor: AppColors.accent.withValues(alpha: 0.18),
+      ),
+      icon: Badge(
+        isLabelVisible: nonLues > 0,
+        backgroundColor: AppColors.danger,
+        textColor: AppColors.surface,
+        label: Text(nonLues > 99 ? '99+' : '$nonLues'),
+        child: Icon(active ? section.iconeActive : section.icone, size: 22, color: AppColors.ink),
+      ),
+    );
+  }
+}
+
+/// Le compte, à droite de la barre du haut : e-mail, groupes, réglages,
+/// déconnexion.
 class _MenuCompte extends ConsumerWidget {
-  const _MenuCompte({required this.email, required this.large});
+  const _MenuCompte({required this.email, required this.large, required this.sections, required this.active});
 
   final String email;
   final bool large;
+  final List<SectionNavigation> sections;
+  final SectionNavigation? active;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -512,9 +470,7 @@ class _MenuCompte extends ConsumerWidget {
       color: AppColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius)),
       onSelected: (choix) async {
-        if (choix == 'groupes') {
-          context.go(AppRouter.groupesPath);
-        } else if (choix == 'deconnexion') {
+        if (choix == 'deconnexion') {
           final ok = await confirmer(
             context,
             titre: l10n.settingsSignOutTitle,
@@ -522,6 +478,8 @@ class _MenuCompte extends ConsumerWidget {
             libelleConfirmation: l10n.commonSignOut,
           );
           if (ok) await ref.read(authControllerProvider.notifier).deconnecter();
+        } else if (choix != active?.chemin) {
+          context.go(choix);
         }
       },
       itemBuilder: (_) => [
@@ -536,20 +494,28 @@ class _MenuCompte extends ConsumerWidget {
           ),
         ),
         const PopupMenuDivider(),
-        PopupMenuItem<String>(
-          value: 'groupes',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.swap_horiz_rounded),
-            title: Text(l10n.navSwitchGroup),
+        for (final s in sections)
+          PopupMenuItem<String>(
+            value: s.chemin,
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(s.chemin == active?.chemin ? s.iconeActive : s.icone,
+                  color: s.chemin == active?.chemin ? AppColors.indigo : AppColors.slate),
+              title: Text(
+                s.libelle(l10n),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: s.chemin == active?.chemin ? FontWeight.w700 : FontWeight.w500),
+              ),
+            ),
           ),
-        ),
+        if (sections.isNotEmpty) const PopupMenuDivider(),
         PopupMenuItem<String>(
           value: 'deconnexion',
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.logout_rounded, color: AppColors.danger),
-            title: Text(l10n.commonSignOut, style: const TextStyle(color: AppColors.danger)),
+            title: Text(l10n.commonSignOut, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.danger)),
           ),
         ),
       ],
@@ -559,7 +525,7 @@ class _MenuCompte extends ConsumerWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AppColors.line),
+          border: Border.all(color: AppColors.accent.withValues(alpha: 0.45)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -577,7 +543,7 @@ class _MenuCompte extends ConsumerWidget {
               ),
             ],
             const SizedBox(width: AppSpacing.xxs),
-            const Icon(Icons.expand_more_rounded, size: 18, color: AppColors.slate),
+            const Icon(Icons.menu_rounded, size: 18, color: AppColors.slate),
           ],
         ),
       ),
@@ -596,8 +562,8 @@ class _Rail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    // Le groupe seulement : ce qui vaut partout est dans la barre du haut.
-    final sections = navigation.principales;
+    // Le groupe, puis les espaces où l'on se rend ; le compte est en haut.
+    final sections = [...navigation.principales, ...navigation.explorer];
     final index = active == null ? null : sections.indexWhere((s) => s.chemin == active!.chemin);
     return SizedBox(
       width: AppLayout.railWidth,
@@ -715,6 +681,11 @@ class _BarreLaterale extends ConsumerWidget {
                   children: [
                     if (profil != null) _TitreGroupe(l10n.navSectionGroup),
                     for (final s in navigation.principales) element(s),
+                    if (navigation.explorer.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      _TitreGroupe(l10n.navSectionExplore),
+                      for (final s in navigation.explorer) element(s),
+                    ],
                   ],
                 ),
               ),

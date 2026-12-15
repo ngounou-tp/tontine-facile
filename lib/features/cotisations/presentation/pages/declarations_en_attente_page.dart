@@ -55,7 +55,86 @@ class DeclarationsEnAttentePage extends ConsumerStatefulWidget {
 
 class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttentePage> {
   _Onglet _onglet = _Onglet.enAttente;
-  String? _choisie;
+
+  /// Bureau : statuts filtrés (vide : tous).
+  var _statuts = <StatutDeclaration>{};
+
+  /// Bureau : le détail d'une déclaration glisse depuis la droite, par-dessus
+  /// le tableau ; il suit la déclaration en direct (validée, refusée).
+  Future<void> _ouvrirPanneau(
+    BuildContext context,
+    String declarationId, {
+    required Membre? Function(String) membre,
+    required Nom? Function(String) nom,
+    required Tour? Function(String) tour,
+    required bool isAdmin,
+  }) {
+    final l10n = context.l10n;
+    return showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: l10n.panelClose,
+      barrierColor: AppColors.ink.withValues(alpha: 0.28),
+      transitionDuration: AppMotion.medium,
+      transitionBuilder: (_, animation, _, enfant) => SlideTransition(
+        position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: AppMotion.drawer)),
+        child: enfant,
+      ),
+      pageBuilder: (contexte, _, _) => Align(
+        alignment: Alignment.centerRight,
+        child: Material(
+          color: AppColors.canvas,
+          elevation: 12,
+          child: SizedBox(
+            width: 480,
+            height: double.infinity,
+            child: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.xs, 0),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(l10n.navDeclarations, style: AppTypography.sectionTitle)),
+                        IconButton(
+                          tooltip: l10n.panelClose,
+                          onPressed: () => Navigator.of(contexte).pop(),
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+                      child: Consumer(
+                        builder: (_, ref, _) {
+                          final d = (ref.watch(declarationsProvider).value ?? const <Declaration>[])
+                              .where((x) => x.id == declarationId)
+                              .firstOrNull;
+                          if (d == null) return const SizedBox.shrink();
+                          return _Panneau(
+                            key: ValueKey('${d.id}-${d.statut}'),
+                            declaration: d,
+                            membre: membre(d.membreId),
+                            nom: nom(d.nomId),
+                            tour: tour(d.tourId),
+                            isAdmin: isAdmin,
+                            occupe: ref.watch(declarationControllerProvider).isLoading,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +174,6 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
     final isAdmin = ref.watch(isAdminProvider);
     final occupe = ref.watch(declarationControllerProvider).isLoading;
     final tourActuel = ref.watch(tourActuelProvider);
-    final monMembreId = ref.watch(sessionProvider).value?.profil?.membreId;
 
     Membre? membre(String id) => membres.where((m) => m.id == id).firstOrNull;
     Tour? tour(String id) => tours.where((t) => t.id == id).firstOrNull;
@@ -110,17 +188,25 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
           if (!enAttente.any((d) => d.membreId == part.membreId && d.tourId == tourActuel?.id)) part.membreId,
     };
 
-    // Déclarer : son propre nom, sinon l'espace membre s'il en a plusieurs.
-    final mesNoms = noms.where((n) => n.parts.any((p) => p.membreId == monMembreId)).toList();
-    final VoidCallback? declarer = tourActuel == null || mesNoms.isEmpty
+    // Déclarer : seulement s'il reste un de ses noms à déclarer pour le tour
+    // en cours (déjà déclaré ou payé : le bouton revient au tour suivant).
+    final aDeclarer = ref.watch(nomsADeclarerProvider);
+    final VoidCallback? declarer = aDeclarer.isEmpty
         ? null
-        : mesNoms.length == 1
-            ? () => context.push('${AppRouter.espaceMembrePath}/declarer/${mesNoms.first.id}')
+        : aDeclarer.length == 1
+            ? () => context.push('${AppRouter.espaceMembrePath}/declarer/${aDeclarer.first.id}')
             : () => context.go(AppRouter.espaceMembrePath);
 
     // Groupes par tour, le plus récent en tête ; les plus récentes d'abord.
-    final filtrees = declarations.where((d) => d.statut == _onglet.statut).toList()
-      ..sort((a, b) => b.datePaiement.compareTo(a.datePaiement));
+    final bureau = style == StyleAppli.bureau;
+    final filtrees = declarations
+        .where((d) => bureau ? (_statuts.isEmpty || _statuts.contains(d.statut)) : d.statut == _onglet.statut)
+        .toList()
+      // Bureau : les déclarations en attente d'abord, puis les plus récentes.
+      ..sort((a, b) {
+        final attente = (b.statut == StatutDeclaration.enAttente ? 1 : 0) - (a.statut == StatutDeclaration.enAttente ? 1 : 0);
+        return attente != 0 ? attente : b.datePaiement.compareTo(a.datePaiement);
+      });
     final parTour = <String, List<Declaration>>{};
     for (final d in filtrees) {
       parTour.putIfAbsent(d.tourId, () => []).add(d);
@@ -128,8 +214,6 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
     final groupes = parTour.entries.toList()
       ..sort((a, b) => (tour(b.key)?.position ?? -1).compareTo(tour(a.key)?.position ?? -1));
 
-    final bureau = style == StyleAppli.bureau;
-    final choisie = bureau ? (filtrees.where((d) => d.id == _choisie).firstOrNull ?? filtrees.firstOrNull) : null;
 
     final segment = SegmentCarnet<_Onglet>(
       valeurs: _Onglet.values,
@@ -164,12 +248,10 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
             child: _CarteDeclaration(
               declaration: d,
               membre: membre(d.membreId),
-              choisie: choisie?.id == d.id,
+              choisie: false,
               actions: isAdmin && !bureau && d.statut == StatutDeclaration.enAttente,
               occupe: occupe,
-              onTap: bureau
-                  ? () => setState(() => _choisie = d.id)
-                  : () => context.go('${AppRouter.declarationsPath}/${d.id}'),
+              onTap: () => context.go('${AppRouter.declarationsPath}/${d.id}'),
               onValider: () => validerDeclaration(context, ref, d),
               onRefuser: () => refuserDeclaration(context, ref, d),
             ),
@@ -218,7 +300,17 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
             ),
           ]),
           const SizedBox(height: AppSpacing.lg),
-          Align(alignment: Alignment.centerLeft, child: segment),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FiltreDeroulant<StatutDeclaration>(
+              libelle: l10n.filterStatus,
+              options: StatutDeclaration.values,
+              choisies: _statuts,
+              compte: (st) => declarations.where((d) => d.statut == st).length,
+              etiquette: (st) => _statut(l10n, st).label,
+              onChanged: (st) => setState(() => _statuts = st),
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,8 +322,7 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
                   children: [
                     TableauDonnees<Declaration>(
                       lignes: filtrees,
-                      onTap: (d) => setState(() => _choisie = d.id),
-                      estChoisie: (d) => d.id == choisie?.id,
+                      onTap: (d) => _ouvrirPanneau(context, d.id, membre: membre, nom: nom, tour: tour, isAdmin: isAdmin),
                       vide: declarations.isEmpty
                           ? EmptyState(icon: Icons.receipt_long_outlined, title: l10n.declNone, message: l10n.declNoneMessage)
                           : EmptyState(compact: true, icon: Icons.inbox_outlined, message: l10n.declNoneInTab),
@@ -242,11 +333,20 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
                           tri: (a, b) => (membre(a.membreId)?.nomComplet ?? '').compareTo(membre(b.membreId)?.nomComplet ?? ''),
                           cellule: (d) {
                             final m = membre(d.membreId)?.nomComplet ?? l10n.unknownMember;
+                            return CelluleTitre(titre: m, sousTitre: nom(d.nomId)?.libelle, initiales: initialesDe(m));
+                          },
+                        ),
+                        ColonneTableau(
+                          libelle: l10n.declColTurn,
+                          flex: 3,
+                          tri: (a, b) => (tour(a.tourId)?.position ?? 0).compareTo(tour(b.tourId)?.position ?? 0),
+                          cellule: (d) {
                             final t = tour(d.tourId);
-                            return CelluleTitre(
-                              titre: m,
-                              sousTitre: [if (t != null) '${l10n.declColTurn} ${t.position}', ?nom(d.nomId)?.libelle].join(' · '),
-                              initiales: initialesDe(m),
+                            return Text(
+                              t == null ? l10n.unknownTurn : l10n.declGroupTitle(t.position, beneficiaireDuTour(t, noms, membres, l10n)),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.body.copyWith(fontSize: 14),
                             );
                           },
                         ),
@@ -274,7 +374,7 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
                         ),
                       ],
                     ),
-                    if (_onglet == _Onglet.enAttente && tourActuel != null && nonDeclares.isNotEmpty) ...[
+                    if ((_statuts.isEmpty || _statuts.contains(StatutDeclaration.enAttente)) && tourActuel != null && nonDeclares.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.md),
                       _ARelancer(
                         texte: l10n.declNotYetDeclared(nonDeclares.length, tourActuel.position),
@@ -283,21 +383,6 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
                     ],
                   ],
                 ),
-              ),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                flex: 4,
-                child: choisie == null
-                    ? _Cadre(child: Text(l10n.declPickOne, style: AppTypography.secondary))
-                    : _Panneau(
-                        key: ValueKey(choisie.id),
-                        declaration: choisie,
-                        membre: membre(choisie.membreId),
-                        nom: nom(choisie.nomId),
-                        tour: tour(choisie.tourId),
-                        isAdmin: isAdmin,
-                        occupe: occupe,
-                      ),
               ),
             ],
           ),

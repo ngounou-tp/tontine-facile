@@ -520,6 +520,7 @@ class PageCarnet extends StatelessWidget {
     this.finEntete,
     this.titreBureau,
     this.titreInfo,
+    this.finBureau,
     super.key,
   });
 
@@ -553,6 +554,10 @@ class PageCarnet extends StatelessWidget {
 
   /// Élément à droite de l'en-tête au téléphone (cloche des notifications).
   final Widget? finEntete;
+
+  /// Au bureau, à droite du titre (bascule « Équipements / Boutiques » du
+  /// marché) : libère la ligne des filtres.
+  final Widget? finBureau;
 
   /// Titre propre au bureau (l'accueil y porte le nom du groupe).
   final String? titreBureau;
@@ -795,7 +800,8 @@ class PageCarnet extends StatelessWidget {
                         ],
                       ],
                     ),
-                    if (boutons.isNotEmpty) Row(mainAxisSize: MainAxisSize.min, children: boutons),
+                    if (boutons.isNotEmpty || finBureau != null)
+                      Row(mainAxisSize: MainAxisSize.min, children: [?finBureau, ...boutons]),
                   ],
                 ),
               ),

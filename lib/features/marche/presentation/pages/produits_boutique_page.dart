@@ -8,6 +8,7 @@ import '../../../../app/theme.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/aurora.dart';
@@ -128,7 +129,7 @@ class ProduitsBoutiquePage extends ConsumerWidget {
 }
 
 
-enum _FiltreProduits { tous, enVente, retires }
+enum _FiltreProduits { enVente, retires }
 
 /// Bureau : chiffres, filtre et recherche, tableau paginé du catalogue.
 class _ProduitsBureau extends ConsumerStatefulWidget {
@@ -139,8 +140,67 @@ class _ProduitsBureau extends ConsumerStatefulWidget {
 }
 
 class _ProduitsBureauState extends ConsumerState<_ProduitsBureau> {
-  var _filtre = _FiltreProduits.tous;
+  var _filtres = <_FiltreProduits>{};
+  var _dispos = <DisponibiliteProduit>{};
   var _recherche = '';
+
+  /// Aperçu d'un produit dans le panneau latéral, avec le lien vers sa fiche.
+  Future<void> _apercu(BuildContext context, AppLocalizations l10n, Produit p, CategorieBoutique categorie) {
+    Widget ligne(String libelle, String valeur) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Text(libelle, style: AppTypography.secondary)),
+              const SizedBox(width: AppSpacing.md),
+              Flexible(child: Text(valeur, textAlign: TextAlign.end, style: AppTypography.bodyStrong)),
+            ],
+          ),
+        );
+    return ouvrirPanneauLateral(
+      context,
+      titre: l10n.shopProductsTitle,
+      contenu: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+            child: PhotoProduit(chemin: p.cheminPhoto, graine: p.nom, categorie: categorie, taille: double.infinity, hauteur: 200, rayon: 0),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(p.nom, style: AppTypography.screenTitle),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(formatAmount(p.prix), style: AppTypography.amountXl.copyWith(fontSize: 28)),
+          Text(p.periodicite.plan(l10n, p.echeances, formatAmount(p.montantEcheance)), style: AppTypography.secondary.copyWith(color: AppColors.indigo)),
+          const SizedBox(height: AppSpacing.md),
+          AppCard(
+            child: Column(
+              children: [
+                ligne(l10n.productFieldCategory, categorie.label(l10n)),
+                ligne(l10n.productsColAvailability, p.disponibilite == DisponibiliteProduit.surCommande ? l10n.productAvailabilityOnOrder : l10n.productAvailabilityInStock),
+                if (p.garantieMois != null && p.garantieMois! > 0) ligne(l10n.productFieldWarranty, l10n.productWarrantyBadge(p.garantieMois!)),
+                if (p.livraison != null) ligne(l10n.productFieldDelivery, p.livraison!),
+                ligne(l10n.ordersColStatus, p.actif ? l10n.productsOnSale : l10n.shopProductHidden),
+              ],
+            ),
+          ),
+          if (p.description != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(p.description!, style: AppTypography.body),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          AppButton(
+            label: l10n.shopProductEdit,
+            icon: Icons.edit_outlined,
+            onPressed: () {
+              Navigator.of(context).pop();
+              context.push(AppRouter.produitPath(p.id));
+            },
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -162,11 +222,8 @@ class _ProduitsBureauState extends ConsumerState<_ProduitsBureau> {
             final surCommande = produits.where((p) => p.actif && p.disponibilite == DisponibiliteProduit.surCommande).length;
             final q = _recherche.trim().toLowerCase();
             final lignes = produits
-                .where((p) => switch (_filtre) {
-                      _FiltreProduits.tous => true,
-                      _FiltreProduits.enVente => p.actif,
-                      _FiltreProduits.retires => !p.actif,
-                    })
+                .where((p) => _filtres.isEmpty || _filtres.contains(p.actif ? _FiltreProduits.enVente : _FiltreProduits.retires))
+                .where((p) => _dispos.isEmpty || _dispos.contains(p.disponibilite))
                 .where((p) => q.isEmpty || p.nom.toLowerCase().contains(q))
                 .toList()
               ..sort((a, b) {
@@ -184,15 +241,22 @@ class _ProduitsBureauState extends ConsumerState<_ProduitsBureau> {
                 const SizedBox(height: AppSpacing.lg),
                 Row(
                   children: [
-                    SegmentCarnet<_FiltreProduits>(
-                      valeurs: _FiltreProduits.values,
-                      choisie: _filtre,
-                      libelle: (f) => switch (f) {
-                        _FiltreProduits.tous => l10n.productsAll,
-                        _FiltreProduits.enVente => l10n.productsOnSale,
-                        _FiltreProduits.retires => l10n.shopProductHidden,
-                      },
-                      onChanged: (f) => setState(() => _filtre = f),
+                    FiltreDeroulant<_FiltreProduits>(
+                      libelle: l10n.filterStatus,
+                      options: _FiltreProduits.values,
+                      choisies: _filtres,
+                      compte: (f) => produits.where((p) => p.actif == (f == _FiltreProduits.enVente)).length,
+                      etiquette: (f) => f == _FiltreProduits.enVente ? l10n.productsOnSale : l10n.shopProductHidden,
+                      onChanged: (f) => setState(() => _filtres = f),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    FiltreDeroulant<DisponibiliteProduit>(
+                      libelle: l10n.productsColAvailability,
+                      options: DisponibiliteProduit.values,
+                      choisies: _dispos,
+                      compte: (d) => produits.where((p) => p.disponibilite == d).length,
+                      etiquette: (d) => d == DisponibiliteProduit.surCommande ? l10n.productAvailabilityOnOrder : l10n.productAvailabilityInStock,
+                      onChanged: (d) => setState(() => _dispos = d),
                     ),
                     const Spacer(),
                     ChampRecherche(indice: l10n.productsSearch, onChanged: (v) => setState(() => _recherche = v)),
@@ -201,7 +265,7 @@ class _ProduitsBureauState extends ConsumerState<_ProduitsBureau> {
                 const SizedBox(height: AppSpacing.md),
                 TableauDonnees<Produit>(
                   lignes: lignes,
-                  onTap: (p) => context.push(AppRouter.produitPath(p.id)),
+                  onTap: (p) => _apercu(context, l10n, p, p.categorie ?? categorieBoutique),
                   vide: EmptyState(
                     icon: Icons.inventory_2_outlined,
                     title: l10n.shopProductsEmptyTitle,
@@ -212,7 +276,7 @@ class _ProduitsBureauState extends ConsumerState<_ProduitsBureau> {
                   colonnes: [
                     ColonneTableau(
                       libelle: l10n.ordersColProduct,
-                      flex: 4,
+                      flex: 6,
                       tri: (a, b) => a.nom.toLowerCase().compareTo(b.nom.toLowerCase()),
                       cellule: (p) => Opacity(
                         opacity: p.actif ? 1 : 0.55,
@@ -221,7 +285,10 @@ class _ProduitsBureauState extends ConsumerState<_ProduitsBureau> {
                             PhotoProduit(chemin: p.cheminPhoto, graine: p.nom, categorie: p.categorie ?? categorieBoutique, taille: 40),
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
-                              child: CelluleTitre(titre: p.nom, sousTitre: (p.categorie ?? categorieBoutique).label(l10n)),
+                              child: CelluleTitre(
+                                titre: p.nom,
+                                sousTitre: p.periodicite.plan(l10n, p.echeances, formatAmount(p.montantEcheance)),
+                              ),
                             ),
                           ],
                         ),
@@ -236,27 +303,14 @@ class _ProduitsBureauState extends ConsumerState<_ProduitsBureau> {
                       cellule: (p) => Text(formatAmount(p.prix), style: AppTypography.amountInline.copyWith(fontSize: 14.5)),
                     ),
                     ColonneTableau(
-                      libelle: l10n.productsColPlan,
-                      flex: 3,
-                      cellule: (p) => Text(
-                        p.periodicite.plan(l10n, p.echeances, formatAmount(p.montantEcheance)),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.body.copyWith(fontSize: 14, color: AppColors.indigo),
-                      ),
-                    ),
-                    ColonneTableau(
-                      libelle: l10n.productsColAvailability,
-                      largeur: 150,
-                      cellule: (p) => AppPill(
-                        label: p.disponibilite == DisponibiliteProduit.surCommande ? l10n.productAvailabilityOnOrder : l10n.productAvailabilityInStock,
-                        tone: p.disponibilite == DisponibiliteProduit.surCommande ? AppTone.info : AppTone.success,
-                      ),
-                    ),
-                    ColonneTableau(
                       libelle: l10n.ordersColStatus,
-                      largeur: 120,
-                      cellule: (p) => AppPill(label: p.actif ? l10n.productsOnSale : l10n.shopProductHidden, tone: p.actif ? AppTone.success : AppTone.neutral),
+                      largeur: 150,
+                      cellule: (p) => p.actif
+                          ? AppPill(
+                              label: p.disponibilite == DisponibiliteProduit.surCommande ? l10n.productAvailabilityOnOrder : l10n.productAvailabilityInStock,
+                              tone: p.disponibilite == DisponibiliteProduit.surCommande ? AppTone.info : AppTone.success,
+                            )
+                          : AppPill(label: l10n.shopProductHidden),
                     ),
                   ],
                 ),

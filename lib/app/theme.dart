@@ -293,6 +293,9 @@ abstract final class AppMotion {
   /// Déplacement d'un élément déjà à l'écran.
   static const easeInOut = Cubic(0.77, 0, 0.175, 1);
 
+  /// Panneau ou feuille qui glisse depuis un bord (courbe des tiroirs iOS).
+  static const drawer = Cubic(0.32, 0.72, 0, 1);
+
   /// Retour au repos après un appui (bouton, carte).
   static const press = Duration(milliseconds: 120);
 
@@ -357,8 +360,9 @@ abstract final class AppTypography {
   /// Sur-titre en capitales (« TOUR 3 · EN COURS ») : l'espacement élargi
   /// compense la lecture plus difficile des capitales.
   /// Libellé des boutons pleins et cerclés ; [boutonTexte] des boutons texte.
-  static const boutonLibelle = TextStyle(fontFamily: famille, fontSize: 15, fontWeight: FontWeight.w700, height: 20 / 15);
-  static const boutonTexte = TextStyle(fontFamily: famille, fontSize: 14, fontWeight: FontWeight.w700, height: 20 / 14);
+  /// Web : un cran plus petit (la mise à l'échelle des textes s'y ajoute).
+  static const boutonLibelle = TextStyle(fontFamily: famille, fontSize: kIsWeb ? 14.5 : 15, fontWeight: FontWeight.w700, height: 20 / 15);
+  static const boutonTexte = TextStyle(fontFamily: famille, fontSize: kIsWeb ? 13.5 : 14, fontWeight: FontWeight.w700, height: 20 / 14);
 
   static const overline = TextStyle(fontFamily: famille, fontSize: 12, fontWeight: FontWeight.w700, height: 16 / 12, letterSpacing: 0.9, color: AppColors.slate);
 }
