@@ -14,10 +14,10 @@ import '../../../../domain/value_objects/numero_cameroun.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/fade_slide_in.dart';
 import '../../../../shared/widgets/labeled_field.dart';
-import '../../../../shared/widgets/step_header.dart';
+import '../../../../shared/widgets/assistant.dart';
+import '../../../../shared/layout/disposition.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
 import '../../application/boutique_providers.dart';
@@ -25,12 +25,10 @@ import '../widgets/boutique_carte.dart';
 import '../widgets/categorie_grid.dart';
 import '../widgets/numero_field.dart';
 import '../widgets/operateur_selector.dart';
-import '../../../../shared/widgets/aurora.dart';
 
 /// Villes proposées d'un geste ; toute autre ville se tape librement.
 const _villesFrequentes = ['Douala', 'Yaoundé', 'Bafoussam', 'Bamenda', 'Garoua', 'Kribi', 'Limbé'];
 
-const _nombreEtapes = 4;
 const _longueurMaxDescription = 280;
 
 enum _Etape { identite, contact, versement, verification }
@@ -54,11 +52,8 @@ class CreerBoutiquePage extends ConsumerStatefulWidget {
 class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
   var _etape = _Etape.identite;
 
-  /// +1 en avançant, -1 en revenant : le contenu glisse dans le sens du
-  /// parcours.
-  var _sens = 1;
-
-  /// Étapes où l'on a déjà tenté de continuer : leurs erreurs s'affichent.
+  /// Étapes déjà quittées : leurs erreurs s'affichent. On circule librement
+  /// ([AssistantCreation]) ; la boutique ne s'ouvre qu'une fois tout correct.
   final _tentees = <_Etape>{};
 
   final _nom = TextEditingController();
@@ -117,33 +112,25 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
   bool _etapeValide(_Etape etape) => switch (etape) {
     _Etape.identite => _erreurNom == null && _erreurCategorie == null,
     _Etape.contact => _erreurVille == null && _erreurTelephone == null && _erreurProprietaire == null,
-    _Etape.versement => _erreurOperateur == null && _erreurNumeroVersement == null && _erreurTitulaire == null,
+    // Facultatif : complet, ou remis à plus tard.
+    _Etape.versement => _versementPlusTard || _versementComplet,
     _Etape.verification => true,
   };
+
+  bool get _versementComplet => _erreurOperateur == null && _erreurNumeroVersement == null && _erreurTitulaire == null;
 
   // --- Navigation ----------------------------------------------------------
 
   void _allerA(_Etape etape) {
-    FocusScope.of(context).unfocus();
+    if (etape == _etape) return;
     setState(() {
-      _sens = etape.index >= _etape.index ? 1 : -1;
+      _tentees.add(_etape);
+      // En quittant le contact : le versement reprend son numéro et son nom.
+      if (_etape == _Etape.contact) _preparerVersement();
+      // Un versement complet l'emporte sur « plus tard ».
+      if (_etape == _Etape.versement && _versementComplet) _versementPlusTard = false;
       _etape = etape;
     });
-  }
-
-  Future<void> _continuer() async {
-    if (_etape == _Etape.verification) {
-      await _ouvrir();
-      return;
-    }
-    if (!_etapeValide(_etape)) {
-      setState(() => _tentees.add(_etape));
-      HapticFeedback.selectionClick();
-      return;
-    }
-    if (_etape == _Etape.contact) _preparerVersement();
-    if (_etape == _Etape.versement) _versementPlusTard = false;
-    _allerA(_Etape.values[_etape.index + 1]);
   }
 
   /// Le plus souvent, le commerçant encaisse sur le numéro de sa boutique
@@ -163,19 +150,13 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
   }
 
   void _plusTard() {
-    _versementPlusTard = true;
     _allerA(_Etape.verification);
+    // Après la navigation : quitter le versement (pré-rempli, donc complet)
+    // annulerait sinon le choix « plus tard ».
+    setState(() => _versementPlusTard = true);
   }
 
-  void _retour() {
-    if (_etape == _Etape.identite) {
-      context.go(ref.read(sessionProvider).value?.profil == null ? AppRouter.choixPath : AppRouter.groupesPath);
-      return;
-    }
-    // Depuis la vérification, « retour » ramène là où l'on était vraiment :
-    // l'étape versement a pu être passée.
-    _allerA(_Etape.values[_etape.index - 1]);
-  }
+  void _quitter() => context.go(ref.read(sessionProvider).value?.profil == null ? AppRouter.choixPath : AppRouter.groupesPath);
 
   // --- Ouverture -----------------------------------------------------------
 
@@ -245,101 +226,29 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
       );
     }
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (aQuitte, _) {
-        if (!aQuitte && !occupe) _retour();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          flexibleSpace: const AuroraEnTete(),
-          automaticallyImplyLeading: false,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            tooltip: _etape == _Etape.identite ? l10n.commonBack : l10n.createPreviousStep,
-            onPressed: occupe ? null : _retour,
-          ),
-          title: Text(l10n.shopCreateTitle),
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              _Centre(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
-                  // Seule la jauge reste fixe : le titre défile avec l'étape,
-                  // pour laisser la place au formulaire sur un petit écran.
-                  child: StepProgress(etape: _etape.index, total: _nombreEtapes),
-                ),
-              ),
-              Expanded(child: _contenuAnime()),
-              _BarreActions(
-                principal: AppButton(
-                  label: _etape == _Etape.verification ? l10n.shopSubmit : l10n.commonNext,
-                  icon: _etape == _Etape.verification ? Icons.storefront_outlined : null,
-                  variant: AppButtonVariant.accent,
-                  busy: occupe,
-                  onPressed: _continuer,
-                ),
-                secondaire: _etape == _Etape.versement
-                    ? AppButton(label: l10n.shopPayoutSkip, variant: AppButtonVariant.tertiary, onPressed: _plusTard)
-                    : null,
-              ),
-            ],
-          ),
-        ),
-      ),
+    return AssistantCreation(
+      titre: l10n.shopCreateTitle,
+      etapes: [
+        EtapeAssistant(titre: l10n.shopStepIdentity, sousTitre: l10n.shopStepIdentitySubtitle, valide: _etapeValide(_Etape.identite)),
+        EtapeAssistant(titre: l10n.shopStepContact, sousTitre: l10n.shopStepContactSubtitle, valide: _etapeValide(_Etape.contact)),
+        EtapeAssistant(titre: l10n.shopStepPayout, sousTitre: l10n.shopStepPayoutSubtitle, valide: _etapeValide(_Etape.versement)),
+        EtapeAssistant(titre: l10n.shopStepReview, sousTitre: l10n.shopStepReviewSubtitle, valide: true),
+      ],
+      etape: _etape.index,
+      visitees: {for (final e in _tentees) e.index},
+      onAllerA: (i) => _allerA(_Etape.values[i]),
+      onQuitter: _quitter,
+      contenu: _contenuEtape(),
+      libelleEnvoi: l10n.shopSubmit,
+      iconeEnvoi: Icons.storefront_outlined,
+      onEnvoyer: _ouvrir,
+      occupe: occupe,
+      actionSecondaire: _etape == _Etape.versement
+          ? AppButton(label: l10n.shopPayoutSkip, variant: AppButtonVariant.tertiary, onPressed: occupe ? null : _plusTard)
+          : null,
+      // La carte de la boutique, en direct, à côté du formulaire.
+      apercu: BoutiqueCarte(nom: _nom.text, categorie: _categorie, ville: _ville.text, telephone: _numeroContact),
     );
-  }
-
-  Widget _contenuAnime() {
-    final reduire = MediaQuery.disableAnimationsOf(context);
-    return AnimatedSwitcher(
-      duration: reduire ? Duration.zero : AppMotion.medium,
-      switchInCurve: AppMotion.easeOut,
-      switchOutCurve: AppMotion.easeOut,
-      transitionBuilder: (enfant, animation) {
-        final entrant = enfant.key == ValueKey(_etape);
-        // L'étape qui arrive vient du côté où l'on va ; celle qui part s'efface
-        // vers le côté d'où l'on vient. Petit décalage : on suit, on ne voyage pas.
-        final depart = Offset(0.06 * _sens * (entrant ? 1 : -1), 0);
-        return FadeTransition(
-          opacity: animation,
-          child: reduire
-              ? enfant
-              : SlideTransition(
-                  position: Tween(begin: depart, end: Offset.zero).animate(animation),
-                  child: enfant,
-                ),
-        );
-      },
-      layoutBuilder: (courant, precedents) =>
-          Stack(fit: StackFit.expand, children: [...precedents, ?courant]),
-      child: KeyedSubtree(
-        key: ValueKey(_etape),
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.lg),
-          child: _Centre(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [_titreEtape(), const SizedBox(height: AppSpacing.lg), _contenuEtape()],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _titreEtape() {
-    final l10n = context.l10n;
-    final (titre, sousTitre) = switch (_etape) {
-      _Etape.identite => (l10n.shopStepIdentity, l10n.shopStepIdentitySubtitle),
-      _Etape.contact => (l10n.shopStepContact, l10n.shopStepContactSubtitle),
-      _Etape.versement => (l10n.shopStepPayout, l10n.shopStepPayoutSubtitle),
-      _Etape.verification => (l10n.shopStepReview, l10n.shopStepReviewSubtitle),
-    };
-    return StepTitle(etape: _etape.index, total: _nombreEtapes, titre: titre, sousTitre: sousTitre);
   }
 
   Widget _contenuEtape() => switch (_etape) {
@@ -354,8 +263,6 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BoutiqueCarte(nom: _nom.text, categorie: _categorie, ville: _ville.text),
-        const SizedBox(height: AppSpacing.lg),
         LabeledField(
           label: l10n.shopFieldName,
           child: TextField(
@@ -528,58 +435,47 @@ class _CreerBoutiquePageState extends ConsumerState<CreerBoutiquePage> {
 
   Widget _etapeVerification() {
     final l10n = context.l10n;
-    final boutique = _boutique();
-    final versement = boutique.versement;
+    final telephone = _numeroContact;
+    final complet = _versementComplet && !_versementPlusTard;
+    String? si(bool ok, String valeur) => ok ? valeur : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FadeSlideIn(
-          index: 0,
-          child: BoutiqueCarte(
-            nom: boutique.nom,
-            categorie: boutique.categorie,
-            ville: boutique.ville,
-            telephone: boutique.telephoneContact,
-            etiquette: l10n.roleOwner,
+        // Au téléphone, l'aperçu de la boutique se montre ici (sur grand
+        // écran, il est déjà à côté du formulaire).
+        if (!context.disposition.aPlusieursColonnes) ...[
+          FadeSlideIn(
+            index: 0,
+            child: BoutiqueCarte(nom: _nom.text, categorie: _categorie, ville: _ville.text, telephone: telephone, etiquette: l10n.roleOwner),
           ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        _LigneRecap(
+          libelle: l10n.shopFieldName,
+          valeur: si(_etapeValide(_Etape.identite), '${_nom.text.trim()} · ${_categorie?.label(l10n) ?? ''}'),
+          onModifier: () => _allerA(_Etape.identite),
         ),
-        const SizedBox(height: AppSpacing.md),
-        FadeSlideIn(
-          index: 1,
-          child: AppCard(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-            child: Column(
-              children: [
-                _LigneRecap(
-                  libelle: l10n.shopFieldName,
-                  valeur: '${boutique.nom} · ${boutique.categorie.label(l10n)}',
-                  onModifier: () => _allerA(_Etape.identite),
-                ),
-                const Divider(),
-                _LigneRecap(
-                  libelle: l10n.shopHomeContact,
-                  valeur: '${boutique.ville}\n+237 ${boutique.telephoneContact.affiche}',
-                  onModifier: () => _allerA(_Etape.contact),
-                ),
-                const Divider(),
-                _LigneRecap(
-                  libelle: l10n.roleOwner,
-                  valeur: _proprietaire.text.trim(),
-                  onModifier: () => _allerA(_Etape.contact),
-                ),
-                const Divider(),
-                _LigneRecap(
-                  libelle: l10n.payoutTitle,
-                  valeur: versement == null
-                      ? l10n.shopReviewPayoutLater
-                      : '${versement.operateur.label(l10n)}\n${versement.numero.masque} · ${versement.titulaire}',
-                  attention: versement == null,
-                  pastille: versement?.operateur,
-                  onModifier: () => _allerA(_Etape.versement),
-                ),
-              ],
-            ),
-          ),
+        const Divider(),
+        _LigneRecap(
+          libelle: l10n.shopHomeContact,
+          valeur: si(_erreurVille == null && telephone != null, '${_ville.text.trim()}\n+237 ${telephone?.affiche ?? ''}'),
+          onModifier: () => _allerA(_Etape.contact),
+        ),
+        const Divider(),
+        _LigneRecap(
+          libelle: l10n.roleOwner,
+          valeur: si(_erreurProprietaire == null, _proprietaire.text.trim()),
+          onModifier: () => _allerA(_Etape.contact),
+        ),
+        const Divider(),
+        _LigneRecap(
+          libelle: l10n.payoutTitle,
+          valeur: complet
+              ? '${_operateur!.label(l10n)}\n${_numeroPaiement!.masque} · ${_titulaire.text.trim()}'
+              : (_versementPlusTard ? l10n.shopReviewPayoutLater : null),
+          attention: _versementPlusTard,
+          pastille: complet ? _operateur : null,
+          onModifier: () => _allerA(_Etape.versement),
         ),
       ],
     );
@@ -613,10 +509,9 @@ class _Centre extends StatelessWidget {
 /// bouton principal reste au même endroit d'une étape à l'autre, sous le
 /// pouce.
 class _BarreActions extends StatelessWidget {
-  const _BarreActions({required this.principal, this.secondaire});
+  const _BarreActions({required this.principal});
 
   final Widget principal;
-  final Widget? secondaire;
 
   @override
   Widget build(BuildContext context) {
@@ -631,7 +526,7 @@ class _BarreActions extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [principal, ?secondaire],
+            children: [principal],
           ),
         ),
       ),
@@ -662,9 +557,9 @@ class _PastilleChoix extends StatelessWidget {
             curve: AppMotion.easeOut,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 6),
             decoration: BoxDecoration(
-              color: choisie ? AppColors.indigo : AppColors.surface,
+              color: choisie ? AppColors.ink : AppColors.surface,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: choisie ? AppColors.indigo : AppColors.line),
+              border: Border.all(color: choisie ? AppColors.ink : AppColors.line),
             ),
             child: Text(
               label,
@@ -749,7 +644,9 @@ class _LigneRecap extends StatelessWidget {
   });
 
   final String libelle;
-  final String valeur;
+
+  /// `null` : à compléter.
+  final String? valeur;
   final VoidCallback onModifier;
   final bool attention;
   final OperateurMobileMoney? pastille;
@@ -778,10 +675,12 @@ class _LigneRecap extends StatelessWidget {
                     ],
                     Expanded(
                       child: Text(
-                        valeur,
-                        style: attention
-                            ? AppTypography.body.copyWith(color: AppColors.warningInk)
-                            : AppTypography.body,
+                        valeur ?? context.l10n.wizardMissing,
+                        style: valeur == null
+                            ? AppTypography.body.copyWith(color: AppColors.danger, fontWeight: FontWeight.w600)
+                            : attention
+                                ? AppTypography.body.copyWith(color: AppColors.warningInk)
+                                : AppTypography.body,
                       ),
                     ),
                   ],

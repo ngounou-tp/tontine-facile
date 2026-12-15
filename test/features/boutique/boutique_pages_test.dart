@@ -94,27 +94,35 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), 'Électro Akwa');
     await toucher(tester, find.text('Électroménager'));
     await toucher(tester, bouton('Suivant'));
-    expect(find.text('Étape 2 sur 4'), findsOneWidget);
+    expect(find.text('2/4'), findsOneWidget);
 
     await toucher(tester, find.text('Douala'));
     await tester.enterText(find.byType(TextField).at(1), '677123456');
     await tester.enterText(find.byType(TextField).at(2), 'Mireille Ngo');
     await toucher(tester, bouton('Suivant'));
-    expect(find.text('Étape 3 sur 4'), findsOneWidget);
+    expect(find.text('3/4'), findsOneWidget);
   }
 
   group('ouverture de boutique', () {
-    testWidgets("n'avance pas sans nom ni catégorie, et le dit sous chaque champ", (tester) async {
+    testWidgets("on circule librement ; l'étape quittée montre ses erreurs et l'ouverture reste bloquée", (tester) async {
       await pump(tester, AppRouter.creerBoutiquePath);
-
-      expect(find.text('Étape 1 sur 4'), findsOneWidget);
-      expect(find.text('Ex. Électro Akwa'), findsWidgets, reason: "l'aperçu montre un exemple");
+      expect(find.text('1/4'), findsOneWidget);
 
       await toucher(tester, bouton('Suivant'));
+      expect(find.text('2/4'), findsOneWidget);
 
-      expect(find.text('Étape 1 sur 4'), findsOneWidget);
+      await toucher(tester, find.byTooltip('Étape précédente'));
+      expect(find.text('1/4'), findsOneWidget);
       expect(find.text("Donnez un nom d'au moins 2 lettres."), findsOneWidget);
       expect(find.text('Choisissez ce que vous vendez.'), findsOneWidget);
+
+      for (var i = 0; i < 3; i++) {
+        await toucher(tester, bouton('Suivant'));
+      }
+      expect(find.text('4/4'), findsOneWidget);
+      expect(find.text('Pour terminer, complétez :'), findsOneWidget);
+      expect(tester.widget<AppButton>(bouton('Ouvrir ma boutique')).onPressed, isNull);
+      expect(boutiques.boutiques, isEmpty);
     });
 
     testWidgets("l'aperçu suit la saisie", (tester) async {
@@ -123,8 +131,11 @@ void main() {
       await tester.enterText(find.byType(TextField).at(0), 'Électro Akwa');
       await toucher(tester, find.text('Téléphonie'));
 
-      // Le nom apparaît deux fois : dans le champ et sur la carte d'aperçu.
-      expect(find.text('Électro Akwa'), findsNWidgets(2));
+      // Au téléphone, la carte d'aperçu est au récapitulatif.
+      for (var i = 0; i < 3; i++) {
+        await toucher(tester, bouton('Suivant'));
+      }
+      expect(find.text('Électro Akwa'), findsWidgets);
       expect(find.text('ÉA'), findsOneWidget);
     });
 
@@ -175,7 +186,7 @@ void main() {
 
       await toucher(tester, find.text('Modifier').first);
 
-      expect(find.text('Étape 1 sur 4'), findsOneWidget);
+      expect(find.text('1/4'), findsOneWidget);
     });
 
     testWidgets('retour depuis la première étape : vers le choix du parcours', (tester) async {

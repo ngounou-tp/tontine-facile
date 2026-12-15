@@ -6,6 +6,8 @@ import '../../../../domain/enums/occurrence_mensuelle.dart';
 import '../../../../domain/value_objects/regle_periodicite.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/assistant.dart' show ChoixCartes;
+import '../../../../shared/widgets/labeled_field.dart';
 
 enum _TypePeriodicite {
   tousLesNJours,
@@ -39,11 +41,15 @@ _TypePeriodicite _typeDe(ReglePeriodicite regle) => switch (regle) {
 /// une règle valide — en particulier, ne construit jamais
 /// `ReglePeriodicite.tousLesNJours` avec une valeur ≤ 0, ce qui déclencherait
 /// l'assertion du constructeur.
+///
+/// Toutes les options sont visibles d'emblée (cartes, puces) : aucune liste
+/// déroulante ne cache le choix. [onValide] dit si la saisie forme une règle.
 class PeriodiciteField extends StatefulWidget {
-  const PeriodiciteField({required this.initialValue, required this.onChanged, super.key});
+  const PeriodiciteField({required this.initialValue, required this.onChanged, this.onValide, super.key});
 
   final ReglePeriodicite initialValue;
   final ValueChanged<ReglePeriodicite> onChanged;
+  final ValueChanged<bool>? onValide;
 
   @override
   State<PeriodiciteField> createState() => _PeriodiciteFieldState();
@@ -94,6 +100,7 @@ class _PeriodiciteFieldState extends State<PeriodiciteField> {
         ReglePeriodicite.chaqueMoisSemaine(_occurrence, _jourSemaine),
     };
     if (regle != null) widget.onChanged(regle);
+    widget.onValide?.call(regle != null);
   }
 
   ReglePeriodicite? _tousLesNJours() {
@@ -110,110 +117,135 @@ class _PeriodiciteFieldState extends State<PeriodiciteField> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(context.l10n.fieldFrequency, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(l10n.fieldFrequency, style: AppTypography.label),
         const SizedBox(height: AppSpacing.xs),
-        DropdownButtonFormField<_TypePeriodicite>(
-          initialValue: _type,
-          isExpanded: true,
-          items: [
+        ChoixCartes<_TypePeriodicite>(
+          options: [
             for (final t in _TypePeriodicite.values)
-              DropdownMenuItem(
-                value: t,
-                child: Text(t.label(context.l10n), overflow: TextOverflow.ellipsis),
-              ),
+              (valeur: t, titre: t.label(l10n), texte: null, icone: _icone(t)),
           ],
+          valeur: _type,
           onChanged: (t) {
-            if (t == null) return;
             setState(() => _type = t);
             _emettre();
           },
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.lg),
         ..._champsSpecifiques(),
       ],
     );
   }
 
+  static IconData _icone(_TypePeriodicite t) => switch (t) {
+        _TypePeriodicite.tousLesNJours => Icons.repeat_rounded,
+        _TypePeriodicite.chaqueSemaine => Icons.view_week_outlined,
+        _TypePeriodicite.toutesLesDeuxSemaines => Icons.date_range_outlined,
+        _TypePeriodicite.chaqueMoisJourFixe => Icons.calendar_month_outlined,
+        _TypePeriodicite.chaqueMoisSemaine => Icons.event_repeat_outlined,
+      };
+
   List<Widget> _champsSpecifiques() {
+    final l10n = context.l10n;
     switch (_type) {
       case _TypePeriodicite.tousLesNJours:
-        return [_champEntier(context.l10n.fieldDaysBetweenDueDates, _joursController)];
+        return [_champEntier(l10n.fieldDaysBetweenDueDates, _joursController, (n) => n > 0, l10n.periodErrorDays)];
       case _TypePeriodicite.chaqueSemaine:
       case _TypePeriodicite.toutesLesDeuxSemaines:
         return [_champJourSemaine()];
       case _TypePeriodicite.chaqueMoisJourFixe:
-        return [_champEntier(context.l10n.fieldDayOfMonth, _jourMoisController)];
+        return [_champEntier(l10n.fieldDayOfMonth, _jourMoisController, (n) => n >= 1 && n <= 31, l10n.periodErrorDayOfMonth)];
       case _TypePeriodicite.chaqueMoisSemaine:
-        return [_champOccurrence(), const SizedBox(height: AppSpacing.md), _champJourSemaine()];
+        return [_champOccurrence(), const SizedBox(height: AppSpacing.lg), _champJourSemaine()];
     }
   }
 
-  Widget _champEntier(String label, TextEditingController controller) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: AppSpacing.xs),
-        TextFormField(
+  Widget _champEntier(String label, TextEditingController controller, bool Function(int) accepte, String erreur) {
+    final n = int.tryParse(controller.text);
+    final invalide = n == null || !accepte(n);
+    return LabeledField(
+      label: label,
+      // Un nombre court : un champ court, pas toute la largeur de la carte.
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: SizedBox(
+        width: 200,
+        child: TextFormField(
           controller: controller,
           keyboardType: TextInputType.number,
-          onChanged: (_) => _emettre(),
+          decoration: InputDecoration(errorText: invalide ? erreur : null),
+          onChanged: (_) {
+            setState(() {});
+            _emettre();
+          },
         ),
-      ],
+      ),
+      ),
     );
   }
 
   Widget _champJourSemaine() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(context.l10n.fieldWeekday, style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: AppSpacing.xs),
-        DropdownButtonFormField<JourSemaine>(
-          initialValue: _jourSemaine,
-          isExpanded: true,
-          items: [
-            for (final j in JourSemaine.values)
-              DropdownMenuItem(
-                value: j,
-                child: Text(j.label(context.l10n), overflow: TextOverflow.ellipsis),
-              ),
-          ],
-          onChanged: (j) {
-            if (j == null) return;
-            setState(() => _jourSemaine = j);
-            _emettre();
-          },
-        ),
-      ],
+    final l10n = context.l10n;
+    return LabeledField(
+      label: l10n.fieldWeekday,
+      child: _Puces<JourSemaine>(
+        valeurs: JourSemaine.values,
+        libelle: (j) => j.label(l10n),
+        valeur: _jourSemaine,
+        onChanged: (j) {
+          setState(() => _jourSemaine = j);
+          _emettre();
+        },
+      ),
     );
   }
 
   Widget _champOccurrence() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final l10n = context.l10n;
+    return LabeledField(
+      label: l10n.fieldOccurrenceInMonth,
+      child: _Puces<OccurrenceMensuelle>(
+        valeurs: OccurrenceMensuelle.values,
+        libelle: (o) => o.label(l10n),
+        valeur: _occurrence,
+        onChanged: (o) {
+          setState(() => _occurrence = o);
+          _emettre();
+        },
+      ),
+    );
+  }
+}
+
+/// Puces de choix, toutes visibles : le choix courant en encre.
+class _Puces<T> extends StatelessWidget {
+  const _Puces({required this.valeurs, required this.libelle, required this.valeur, required this.onChanged});
+
+  final List<T> valeurs;
+  final String Function(T) libelle;
+  final T valeur;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
       children: [
-        Text(context.l10n.fieldOccurrenceInMonth, style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: AppSpacing.xs),
-        DropdownButtonFormField<OccurrenceMensuelle>(
-          initialValue: _occurrence,
-          isExpanded: true,
-          items: [
-            for (final o in OccurrenceMensuelle.values)
-              DropdownMenuItem(
-                value: o,
-                child: Text(o.label(context.l10n), overflow: TextOverflow.ellipsis),
-              ),
-          ],
-          onChanged: (o) {
-            if (o == null) return;
-            setState(() => _occurrence = o);
-            _emettre();
-          },
-        ),
+        for (final v in valeurs)
+          ChoiceChip(
+            label: Text(libelle(v)),
+            selected: v == valeur,
+            showCheckmark: false,
+            selectedColor: AppColors.ink,
+            backgroundColor: AppColors.surface,
+            side: BorderSide(color: v == valeur ? AppColors.ink : AppColors.line),
+            labelStyle: AppTypography.label.copyWith(color: v == valeur ? AppColors.surface : AppColors.ink, fontWeight: FontWeight.w600),
+            onSelected: (_) => onChanged(v),
+          ),
       ],
     );
   }

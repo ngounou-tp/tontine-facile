@@ -5127,4 +5127,59 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get welcomeStart => 'Commencer';
+
+  @override
+  String get wizardSteps => 'Étapes';
+
+  @override
+  String get wizardStepDone => 'Terminé';
+
+  @override
+  String get wizardStepToComplete => 'À compléter';
+
+  @override
+  String get wizardStepTodo => 'À remplir';
+
+  @override
+  String get wizardPrevious => 'Précédent';
+
+  @override
+  String get wizardMissing => 'À compléter';
+
+  @override
+  String get createStepGroupSubtitle =>
+      'Le nom du groupe, le montant et la première échéance.';
+
+  @override
+  String get createStepFrequencySubtitle =>
+      'À quel rythme les membres cotisent.';
+
+  @override
+  String get createStepPenaltySubtitle =>
+      'Ce qui s\'applique quand un membre paie en retard.';
+
+  @override
+  String get createStepSharesSubtitle =>
+      'Comment un nom se partage entre plusieurs membres.';
+
+  @override
+  String get createStepConfirmSubtitle =>
+      'Vérifiez tout avant de créer la tontine.';
+
+  @override
+  String get wizardIncompleteLead => 'Pour terminer, complétez :';
+
+  @override
+  String get periodErrorDays => 'Indiquez un nombre de jours (1 ou plus).';
+
+  @override
+  String get periodErrorDayOfMonth => 'Indiquez un jour entre 1 et 31.';
+
+  @override
+  String get landingPhotoMeetingAlt =>
+      'Trois femmes discutent autour d\'un café : leur réunion de tontine.';
+
+  @override
+  String get landingPhotoPaymentAlt =>
+      'Deux clients sourient en payant sur leur téléphone.';
 }

@@ -1412,5 +1412,21 @@
   "declareSendShort": "Send",
   "declareValidationNote": "A committee member will validate your declaration. You'll be told as soon as it's added to the pot.",
   "welcomeReady": "Your account is ready",
-  "welcomeStart": "Get started"
+  "welcomeStart": "Get started",
+  "wizardSteps": "Steps",
+  "wizardStepDone": "Done",
+  "wizardStepToComplete": "To complete",
+  "wizardStepTodo": "To fill in",
+  "wizardPrevious": "Previous",
+  "wizardMissing": "To complete",
+  "createStepGroupSubtitle": "Group name, amount and first due date.",
+  "createStepFrequencySubtitle": "How often members contribute.",
+  "createStepPenaltySubtitle": "What applies when a member pays late.",
+  "createStepSharesSubtitle": "How a name is shared between several members.",
+  "createStepConfirmSubtitle": "Check everything before creating the tontine.",
+  "wizardIncompleteLead": "To finish, complete:",
+  "periodErrorDays": "Enter a number of days (1 or more).",
+  "periodErrorDayOfMonth": "Enter a day between 1 and 31.",
+  "landingPhotoMeetingAlt": "Three women chat over coffee at their tontine meeting.",
+  "landingPhotoPaymentAlt": "Two customers smile as they pay on their phones."
 }

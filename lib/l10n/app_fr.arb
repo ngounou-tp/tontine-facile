@@ -3216,5 +3216,21 @@
   "declareSendShort": "Envoyer",
   "declareValidationNote": "Un membre du bureau validera votre déclaration. Vous serez prévenu dès qu'elle est ajoutée à la cagnotte.",
   "welcomeReady": "Votre compte est prêt",
-  "welcomeStart": "Commencer"
+  "welcomeStart": "Commencer",
+  "wizardSteps": "Étapes",
+  "wizardStepDone": "Terminé",
+  "wizardStepToComplete": "À compléter",
+  "wizardStepTodo": "À remplir",
+  "wizardPrevious": "Précédent",
+  "wizardMissing": "À compléter",
+  "createStepGroupSubtitle": "Le nom du groupe, le montant et la première échéance.",
+  "createStepFrequencySubtitle": "À quel rythme les membres cotisent.",
+  "createStepPenaltySubtitle": "Ce qui s'applique quand un membre paie en retard.",
+  "createStepSharesSubtitle": "Comment un nom se partage entre plusieurs membres.",
+  "createStepConfirmSubtitle": "Vérifiez tout avant de créer la tontine.",
+  "wizardIncompleteLead": "Pour terminer, complétez :",
+  "periodErrorDays": "Indiquez un nombre de jours (1 ou plus).",
+  "periodErrorDayOfMonth": "Indiquez un jour entre 1 et 31.",
+  "landingPhotoMeetingAlt": "Trois femmes discutent autour d'un café : leur réunion de tontine.",
+  "landingPhotoPaymentAlt": "Deux clients sourient en payant sur leur téléphone."
 }

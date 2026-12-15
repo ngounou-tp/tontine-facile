@@ -8439,6 +8439,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Commencer'**
   String get welcomeStart;
+
+  /// No description provided for @wizardSteps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étapes'**
+  String get wizardSteps;
+
+  /// No description provided for @wizardStepDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get wizardStepDone;
+
+  /// No description provided for @wizardStepToComplete.
+  ///
+  /// In fr, this message translates to:
+  /// **'À compléter'**
+  String get wizardStepToComplete;
+
+  /// No description provided for @wizardStepTodo.
+  ///
+  /// In fr, this message translates to:
+  /// **'À remplir'**
+  String get wizardStepTodo;
+
+  /// No description provided for @wizardPrevious.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précédent'**
+  String get wizardPrevious;
+
+  /// No description provided for @wizardMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'À compléter'**
+  String get wizardMissing;
+
+  /// No description provided for @createStepGroupSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom du groupe, le montant et la première échéance.'**
+  String get createStepGroupSubtitle;
+
+  /// No description provided for @createStepFrequencySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À quel rythme les membres cotisent.'**
+  String get createStepFrequencySubtitle;
+
+  /// No description provided for @createStepPenaltySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui s\'applique quand un membre paie en retard.'**
+  String get createStepPenaltySubtitle;
+
+  /// No description provided for @createStepSharesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment un nom se partage entre plusieurs membres.'**
+  String get createStepSharesSubtitle;
+
+  /// No description provided for @createStepConfirmSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez tout avant de créer la tontine.'**
+  String get createStepConfirmSubtitle;
+
+  /// No description provided for @wizardIncompleteLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour terminer, complétez :'**
+  String get wizardIncompleteLead;
+
+  /// No description provided for @periodErrorDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un nombre de jours (1 ou plus).'**
+  String get periodErrorDays;
+
+  /// No description provided for @periodErrorDayOfMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un jour entre 1 et 31.'**
+  String get periodErrorDayOfMonth;
+
+  /// No description provided for @landingPhotoMeetingAlt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trois femmes discutent autour d\'un café : leur réunion de tontine.'**
+  String get landingPhotoMeetingAlt;
+
+  /// No description provided for @landingPhotoPaymentAlt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux clients sourient en payant sur leur téléphone.'**
+  String get landingPhotoPaymentAlt;
 }
 
 class _AppLocalizationsDelegate

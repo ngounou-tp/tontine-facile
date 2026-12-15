@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tontinefacile/data/services/inscription_service.dart';
 import 'package:tontinefacile/features/auth/application/auth_providers.dart';
 import 'package:tontinefacile/features/tontine/presentation/pages/creer_tontine_page.dart';
+import 'package:tontinefacile/shared/widgets/app_button.dart';
 
 import '../../support/fakes.dart';
 
@@ -58,22 +59,37 @@ void main() {
   testWidgets('affiche la première étape du formulaire', (tester) async {
     await pumpPage(tester);
 
-    expect(find.text('Étape 1 sur 5'), findsOneWidget);
+    expect(find.text('1/5'), findsOneWidget);
     expect(find.text('Le groupe'), findsOneWidget);
     expect(find.text('Suivant'), findsOneWidget);
   });
 
   testWidgets(
-    'bloque le passage à l\'étape suivante tant que les champs obligatoires '
-    'sont vides',
+    'on circule librement, mais la création reste bloquée tant que le groupe est incomplet',
     (tester) async {
       await pumpPage(tester);
 
+      // « Suivant » avance même avec des champs vides…
       await tester.tap(find.text('Suivant'));
       await tester.pumpAndSettle();
+      expect(find.text('2/5'), findsOneWidget);
 
-      expect(find.text('Étape 1 sur 5'), findsOneWidget);
-      expect(find.textContaining('nom du groupe'), findsOneWidget);
+      // … et l'étape quittée montre ses erreurs quand on y revient.
+      await tester.tap(find.byTooltip('Étape précédente'));
+      await tester.pumpAndSettle();
+      expect(find.text('1/5'), findsOneWidget);
+      expect(find.text('Le nom du groupe doit contenir au moins 2 caractères.'), findsOneWidget);
+
+      // Au récapitulatif : « Créer » est inactif, et l'on sait quoi compléter.
+      for (var i = 0; i < 4; i++) {
+        await tester.tap(find.text('Suivant'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('5/5'), findsOneWidget);
+      expect(find.text('Pour terminer, complétez :'), findsOneWidget);
+      final creer = tester.widget<AppButton>(find.widgetWithText(AppButton, 'Créer la tontine'));
+      expect(creer.onPressed, isNull);
+      expect(tontines.saved, isEmpty);
     },
   );
 
@@ -93,22 +109,13 @@ void main() {
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Suivant'));
-      await tester.pumpAndSettle();
-      expect(find.text('Étape 2 sur 5'), findsOneWidget);
-
-      await tester.tap(find.text('Suivant'));
-      await tester.pumpAndSettle();
-      expect(find.text('Étape 3 sur 5'), findsOneWidget);
-
-      await tester.tap(find.text('Suivant'));
-      await tester.pumpAndSettle();
-      expect(find.text('Étape 4 sur 5'), findsOneWidget);
-
-      await tester.tap(find.text('Suivant'));
-      await tester.pumpAndSettle();
-      expect(find.text('Étape 5 sur 5'), findsOneWidget);
+      for (final attendu in ['2/5', '3/5', '4/5', '5/5']) {
+        await tester.tap(find.text('Suivant'));
+        await tester.pumpAndSettle();
+        expect(find.text(attendu), findsOneWidget);
+      }
       expect(find.text('Confirmation'), findsOneWidget);
+      expect(find.text('Pour terminer, complétez :'), findsNothing);
 
       await tester.tap(find.text('Créer la tontine'));
       await tester.pumpAndSettle();

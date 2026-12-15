@@ -5080,4 +5080,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeStart => 'Get started';
+
+  @override
+  String get wizardSteps => 'Steps';
+
+  @override
+  String get wizardStepDone => 'Done';
+
+  @override
+  String get wizardStepToComplete => 'To complete';
+
+  @override
+  String get wizardStepTodo => 'To fill in';
+
+  @override
+  String get wizardPrevious => 'Previous';
+
+  @override
+  String get wizardMissing => 'To complete';
+
+  @override
+  String get createStepGroupSubtitle =>
+      'Group name, amount and first due date.';
+
+  @override
+  String get createStepFrequencySubtitle => 'How often members contribute.';
+
+  @override
+  String get createStepPenaltySubtitle =>
+      'What applies when a member pays late.';
+
+  @override
+  String get createStepSharesSubtitle =>
+      'How a name is shared between several members.';
+
+  @override
+  String get createStepConfirmSubtitle =>
+      'Check everything before creating the tontine.';
+
+  @override
+  String get wizardIncompleteLead => 'To finish, complete:';
+
+  @override
+  String get periodErrorDays => 'Enter a number of days (1 or more).';
+
+  @override
+  String get periodErrorDayOfMonth => 'Enter a day between 1 and 31.';
+
+  @override
+  String get landingPhotoMeetingAlt =>
+      'Three women chat over coffee at their tontine meeting.';
+
+  @override
+  String get landingPhotoPaymentAlt =>
+      'Two customers smile as they pay on their phones.';
 }

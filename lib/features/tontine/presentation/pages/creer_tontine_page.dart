@@ -12,8 +12,8 @@ import '../../../../domain/entities/tontine.dart';
 import '../../../../domain/enums/mode_parts.dart';
 import '../../../../domain/enums/regle_penalite.dart';
 import '../../../../domain/value_objects/regle_periodicite.dart';
-import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/step_header.dart';
+import '../../../../shared/widgets/assistant.dart';
+import '../../../../shared/widgets/labeled_field.dart';
 import '../../../../shared/state/flash_message.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAuth;
@@ -24,7 +24,6 @@ import '../widgets/periodicite_field.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/aurora.dart';
 
 List<String> _titresEtapes(AppLocalizations l10n) => [
       l10n.createStepGroup,
@@ -40,6 +39,9 @@ const _nombreEtapes = 5;
 /// première échéance ; périodicité ; pénalité et délai de grâce ; mode de
 /// répartition des parts ; confirmation.
 ///
+/// On circule librement d'une étape à l'autre ([AssistantCreation]) ; la
+/// tontine ne se crée qu'une fois toutes les étapes correctes.
+///
 /// À la création, [CreationTontineController.creerTontine] délègue à
 /// `InscriptionService.creerTontinePourAdmin`, qui crée la tontine, le
 /// membre de l'administratrice, son invitation auto-réclamée et son profil
@@ -53,6 +55,10 @@ class CreerTontinePage extends ConsumerStatefulWidget {
 
 class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
   var _etape = 0;
+
+  /// Étapes déjà quittées : leurs erreurs s'affichent.
+  final _visitees = <int>{};
+  var _periodiciteValide = true;
 
   final _nomGroupe = TextEditingController();
   final _nomAdmin = TextEditingController();
@@ -69,6 +75,17 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
   ModeParts _modeParts = ModeParts.montantFixe;
 
   @override
+  void initState() {
+    super.initState();
+    // La validité des étapes suit la saisie.
+    for (final champ in [_nomGroupe, _nomAdmin, _montant, _nombreDeNoms]) {
+      champ.addListener(_rafraichir);
+    }
+  }
+
+  void _rafraichir() => setState(() {});
+
+  @override
   void dispose() {
     _nomGroupe.dispose();
     _nomAdmin.dispose();
@@ -76,6 +93,21 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
     _nombreDeNoms.dispose();
     super.dispose();
   }
+
+  bool get _erreursGroupe => _visitees.contains(0);
+  String? get _erreurNomGroupe => _nomGroupe.text.trim().length < 2 ? context.l10n.createErrorGroupName : null;
+  String? get _erreurNomAdmin => _nomAdmin.text.trim().isEmpty ? context.l10n.createErrorFullName : null;
+  String? get _erreurMontant {
+    final montant = int.tryParse(_montant.text);
+    return montant == null || montant <= 0 ? context.l10n.createErrorAmount : null;
+  }
+
+  String? get _erreurNombreDeNoms {
+    final n = int.tryParse(_nombreDeNoms.text);
+    return n == null || n <= 0 ? context.l10n.createErrorNamesCount : null;
+  }
+
+  String? get _erreurDate => _datePremiereEcheance == null ? context.l10n.createErrorFirstDueDate : null;
 
   String? _erreurEtapeGroupe() {
     if (_nomGroupe.text.trim().length < 2) {
@@ -120,24 +152,14 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
     if (date != null) setState(() => _datePremiereEcheance = date);
   }
 
-  Future<void> _suivant() async {
-    final erreur = switch (_etape) {
-      0 => _erreurEtapeGroupe(),
-      2 => _erreurEtapePenalite(),
-      _ => null,
-    };
-    if (erreur != null) {
-      _message(erreur);
-      return;
-    }
-    if (_etape == _nombreEtapes - 1) {
-      await _creer();
-      return;
-    }
-    setState(() => _etape += 1);
-  }
+  void _allerA(int etape) => setState(() {
+        _visitees.add(_etape);
+        _etape = etape;
+      });
 
-  void _precedent() => setState(() => _etape -= 1);
+  void _quitter() => context.go(
+        ref.read(sessionProvider).value?.profil == null ? AppRouter.choixPath : AppRouter.groupesPath,
+      );
 
   Future<void> _creer() async {
     try {
@@ -201,69 +223,35 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
   @override
   Widget build(BuildContext context) {
     final busy = ref.watch(creationTontineControllerProvider).isLoading;
-    final dernierePage = _etape == _nombreEtapes - 1;
     final l10n = context.l10n;
-
-    return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: const AuroraEnTete(),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: _etape > 0 ? l10n.createPreviousStep : l10n.commonBack,
-          onPressed: busy
-              ? null
-              : (_etape > 0
-                  ? _precedent
-                  : () => context.go(
-                        ref.read(sessionProvider).value?.profil == null
-                            ? AppRouter.choixPath
-                            : AppRouter.groupesPath,
-                      )),
-        ),
-        automaticallyImplyLeading: false,
-        title: Text(l10n.createTitle),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
-              child: StepHeader(
-                etape: _etape,
-                total: _nombreEtapes,
-                titre: _titresEtapes(l10n)[_etape],
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _contenuEtape(),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
-                  child: AppButton(
-                    label: dernierePage ? l10n.createSubmit : l10n.commonNext,
-                    variant: AppButtonVariant.accent,
-                    busy: busy,
-                    onPressed: busy ? null : _suivant,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+    final titres = _titresEtapes(l10n);
+    final sousTitres = [
+      l10n.createStepGroupSubtitle,
+      l10n.createStepFrequencySubtitle,
+      l10n.createStepPenaltySubtitle,
+      l10n.createStepSharesSubtitle,
+      l10n.createStepConfirmSubtitle,
+    ];
+    final valides = [_erreurEtapeGroupe() == null, _periodiciteValide, _erreurEtapePenalite() == null, true, true];
+    return AssistantCreation(
+      titre: l10n.createTitle,
+      etapes: [
+        for (var i = 0; i < _nombreEtapes; i++) EtapeAssistant(titre: titres[i], sousTitre: sousTitres[i], valide: valides[i]),
+      ],
+      etape: _etape,
+      visitees: _visitees,
+      onAllerA: _allerA,
+      onQuitter: _quitter,
+      contenu: _contenuEtape(),
+      libelleEnvoi: l10n.createSubmit,
+      iconeEnvoi: Icons.check_rounded,
+      onEnvoyer: _creer,
+      occupe: busy,
+      apercu: _Apercu(
+        nom: _nomGroupe.text.trim(),
+        montant: int.tryParse(_montant.text),
+        noms: int.tryParse(_nombreDeNoms.text),
+        periodicite: periodiciteLabel(_periodicite, l10n),
       ),
     );
   }
@@ -273,7 +261,8 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
       0 => _etapeGroupe(),
       1 => PeriodiciteField(
           initialValue: _periodicite,
-          onChanged: (regle) => _periodicite = regle,
+          onChanged: (regle) => setState(() => _periodicite = regle),
+          onValide: (valide) => setState(() => _periodiciteValide = valide),
         ),
       2 => PenaliteField(
           initialValue: (
@@ -281,11 +270,12 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
             valeurPenalite: _valeurPenalite,
             delaiGraceJours: _delaiGraceJours,
           ),
-          onChanged: (valeur) {
+          afficherErreurs: _visitees.contains(2),
+          onChanged: (valeur) => setState(() {
             _reglePenalite = valeur.regle;
             _valeurPenalite = valeur.valeurPenalite;
             _delaiGraceJours = valeur.delaiGraceJours;
-          },
+          }),
         ),
       3 => ModePartsSelector(
           value: _modeParts,
@@ -297,130 +287,201 @@ class _CreerTontinePageState extends ConsumerState<CreerTontinePage> {
 
   Widget _etapeGroupe() {
     final l10n = context.l10n;
+    String? erreur(String? message) => _erreursGroupe ? message : null;
+    final erreurDate = erreur(_erreurDate);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.fieldGroupName, style: AppTypography.label),
-        const SizedBox(height: AppSpacing.xs),
-        TextFormField(
-          controller: _nomGroupe,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(hintText: l10n.fieldGroupNameHint),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(l10n.fieldYourFullName, style: AppTypography.label),
-        const SizedBox(height: AppSpacing.xs),
-        TextFormField(
-          controller: _nomAdmin,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(hintText: l10n.fieldFullNameHint),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(l10n.fieldAmountPerName, style: AppTypography.label),
-        const SizedBox(height: AppSpacing.xs),
-        TextFormField(
-          controller: _montant,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            hintText: l10n.fieldAmountHint,
-            suffixText: AppConstants.currency,
+        LabeledField(
+          label: l10n.fieldGroupName,
+          child: TextFormField(
+            controller: _nomGroupe,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(hintText: l10n.fieldGroupNameHint, errorText: erreur(_erreurNomGroupe)),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(l10n.fieldNamesCount, style: AppTypography.label),
-        const SizedBox(height: AppSpacing.xs),
-        TextFormField(
-          controller: _nombreDeNoms,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(hintText: '20'),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          l10n.fieldNamesCountHelp,
-          style: AppTypography.secondary,
+        LabeledField(
+          label: l10n.fieldYourFullName,
+          child: TextFormField(
+            controller: _nomAdmin,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(hintText: l10n.fieldFullNameHint, errorText: erreur(_erreurNomAdmin)),
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(l10n.fieldFirstDueDate, style: AppTypography.label),
-        const SizedBox(height: AppSpacing.xs),
-        InkWell(
-          borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
-          onTap: _choisirDate,
-          child: Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              border: Border.all(color: AppColors.line),
-              borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.calendar_today_outlined, color: AppColors.slate, size: 18),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    _datePremiereEcheance == null
-                        ? l10n.fieldChooseDate
-                        : formatDate(_datePremiereEcheance!),
-                    style: _datePremiereEcheance == null
-                        ? AppTypography.body.copyWith(color: AppColors.slate)
-                        : AppTypography.body,
-                  ),
+        // Montant et nombre de noms côte à côte quand la place le permet.
+        LayoutBuilder(
+          builder: (context, contraintes) {
+            final montant = LabeledField(
+              label: l10n.fieldAmountPerName,
+              child: TextFormField(
+                controller: _montant,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  hintText: l10n.fieldAmountHint,
+                  suffixText: AppConstants.currency,
+                  errorText: erreur(_erreurMontant),
                 ),
-                const Icon(Icons.expand_more, color: AppColors.slate),
-              ],
+              ),
+            );
+            final noms = LabeledField(
+              label: l10n.fieldNamesCount,
+              help: l10n.fieldNamesCountHelp,
+              child: TextFormField(
+                controller: _nombreDeNoms,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(hintText: '20', errorText: erreur(_erreurNombreDeNoms)),
+              ),
+            );
+            if (contraintes.maxWidth < 480) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [montant, const SizedBox(height: AppSpacing.md), noms]);
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Expanded(child: montant), const SizedBox(width: AppSpacing.md), Expanded(child: noms)],
+            );
+          },
+        ),
+        const SizedBox(height: AppSpacing.md),
+        LabeledField(
+          label: l10n.fieldFirstDueDate,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
+            onTap: _choisirDate,
+            child: Container(
+              height: 56,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                border: Border.all(color: erreurDate == null ? AppColors.line : AppColors.danger),
+                borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.calendar_today_outlined, color: AppColors.slate, size: 18),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      _datePremiereEcheance == null ? l10n.fieldChooseDate : formatDate(_datePremiereEcheance!),
+                      style: _datePremiereEcheance == null ? AppTypography.body.copyWith(color: AppColors.slate) : AppTypography.body,
+                    ),
+                  ),
+                  const Icon(Icons.expand_more, color: AppColors.slate),
+                ],
+              ),
             ),
           ),
         ),
+        FieldError(message: erreurDate),
       ],
     );
   }
 
   Widget _etapeConfirmation() {
     final l10n = context.l10n;
-    final libellePeriodicite = periodiciteLabel(_periodicite, l10n);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _ligneRecap(l10n.recapGroup, _nomGroupe.text.trim()),
-            _ligneRecap(l10n.recapAdmin, _nomAdmin.text.trim()),
-            _ligneRecap(
-              l10n.fieldAmountPerName,
-              int.tryParse(_montant.text) == null ? '${_montant.text} ${AppConstants.currency}' : formatAmount(int.parse(_montant.text)),
-            ),
-            _ligneRecap(l10n.fieldNamesCount, _nombreDeNoms.text),
-            _ligneRecap(
-              l10n.recapFirstDueDate,
-              _datePremiereEcheance == null ? '—' : formatDate(_datePremiereEcheance!),
-            ),
-            _ligneRecap(l10n.fieldFrequency, libellePeriodicite),
-            _ligneRecap(l10n.recapPenalty, _reglePenalite.label(l10n)),
-            if (_reglePenalite != ReglePenalite.aucune)
-              _ligneRecap(l10n.recapPenaltyValue, '${_valeurPenalite ?? '—'}'),
-            _ligneRecap(l10n.recapGraceDays, l10n.recapGraceDaysValue(_delaiGraceJours)),
-            _ligneRecap(l10n.createStepShares, _modeParts.label(l10n)),
-          ],
-        ),
-      ),
+    final montant = int.tryParse(_montant.text);
+    String? ou(bool ok, String valeur) => ok ? valeur : null;
+    final lignes = <(String, String?, int)>[
+      (l10n.recapGroup, ou(_erreurNomGroupe == null, _nomGroupe.text.trim()), 0),
+      (l10n.recapAdmin, ou(_erreurNomAdmin == null, _nomAdmin.text.trim()), 0),
+      (l10n.fieldAmountPerName, montant == null || montant <= 0 ? null : formatAmount(montant), 0),
+      (l10n.fieldNamesCount, ou(_erreurNombreDeNoms == null, _nombreDeNoms.text), 0),
+      (l10n.recapFirstDueDate, _datePremiereEcheance == null ? null : formatDate(_datePremiereEcheance!), 0),
+      (l10n.fieldFrequency, ou(_periodiciteValide, periodiciteLabel(_periodicite, l10n)), 1),
+      (l10n.recapPenalty, _reglePenalite.label(l10n), 2),
+      if (_reglePenalite != ReglePenalite.aucune)
+        (l10n.recapPenaltyValue, _valeurPenalite == null || _valeurPenalite! <= 0 ? null : '$_valeurPenalite', 2),
+      (l10n.recapGraceDays, l10n.recapGraceDaysValue(_delaiGraceJours), 2),
+      (l10n.createStepShares, _modeParts.label(l10n), 3),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, (libelle, valeur, etape)) in lignes.indexed) ...[
+          if (i > 0) const Divider(height: 1, color: AppColors.line),
+          _LigneRecap(libelle: libelle, valeur: valeur, onModifier: () => _allerA(etape)),
+        ],
+      ],
     );
   }
+}
 
-  Widget _ligneRecap(String label, String valeur) {
+/// Une ligne du récapitulatif : libellé, valeur (ou « À compléter »),
+/// « Modifier » qui ramène à l'étape.
+class _LigneRecap extends StatelessWidget {
+  const _LigneRecap({required this.libelle, required this.valeur, required this.onModifier});
+
+  final String libelle;
+  final String? valeur;
+  final VoidCallback onModifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(label, style: AppTypography.secondary)),
+          Expanded(flex: 2, child: Text(libelle, style: AppTypography.secondary)),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            flex: 2,
-            child: Text(valeur, textAlign: TextAlign.right, style: AppTypography.body),
+            flex: 3,
+            child: Text(
+              valeur ?? l10n.wizardMissing,
+              textAlign: TextAlign.end,
+              style: valeur == null
+                  ? AppTypography.body.copyWith(color: AppColors.danger, fontWeight: FontWeight.w600)
+                  : AppTypography.body.copyWith(fontWeight: FontWeight.w600),
+            ),
           ),
+          TextButton(
+            onPressed: onModifier,
+            style: TextButton.styleFrom(minimumSize: const Size(48, 40), padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs)),
+            child: Text(l10n.commonEdit),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Aperçu en direct (grand écran, sous les étapes) : la tontine telle
+/// qu'elle se dessine — son nom, la cagnotte d'un tour, le rythme.
+class _Apercu extends StatelessWidget {
+  const _Apercu({required this.nom, required this.montant, required this.noms, required this.periodicite});
+
+  final String nom;
+  final int? montant;
+  final int? noms;
+  final String periodicite;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cagnotte = montant != null && noms != null && montant! > 0 && noms! > 0 ? montant! * noms! : null;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.canvas,
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(nom.isEmpty ? l10n.fieldGroupNameHint : nom, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: AppTypography.sectionTitle.copyWith(color: nom.isEmpty ? AppColors.slate : AppColors.ink)),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(periodicite, style: AppTypography.secondary),
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.potTitle, style: AppTypography.micro),
+          Text(cagnotte == null ? '—' : formatAmount(cagnotte), style: AppTypography.amount.copyWith(fontWeight: FontWeight.w800)),
+          if (montant != null && noms != null && montant! > 0 && noms! > 0)
+            Text('${noms!} × ${formatAmount(montant!)}', style: AppTypography.secondary),
         ],
       ),
     );

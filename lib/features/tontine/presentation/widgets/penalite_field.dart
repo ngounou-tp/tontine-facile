@@ -4,6 +4,8 @@ import '../../../../app/theme.dart';
 import '../../../../domain/enums/regle_penalite.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/assistant.dart' show ChoixCartes;
+import '../../../../shared/widgets/labeled_field.dart';
 
 /// Valeur portée par [PenaliteField] : la règle, sa valeur (montant ou
 /// pourcentage selon la règle — `null` tant que non renseignée ou que la
@@ -23,11 +25,15 @@ typedef PenaliteValue = ({
 /// Gère son propre état interne à partir de [initialValue] ; appelle
 /// [onChanged] à chaque saisie, même incomplète — la validation finale (avant
 /// de passer à l'étape suivante) reste à la charge de l'écran appelant.
+///
+/// Les trois règles sont visibles en cartes ; [afficherErreurs] montre les
+/// erreurs sous les champs (étape déjà quittée).
 class PenaliteField extends StatefulWidget {
-  const PenaliteField({required this.initialValue, required this.onChanged, super.key});
+  const PenaliteField({required this.initialValue, required this.onChanged, this.afficherErreurs = false, super.key});
 
   final PenaliteValue initialValue;
   final ValueChanged<PenaliteValue> onChanged;
+  final bool afficherErreurs;
 
   @override
   State<PenaliteField> createState() => _PenaliteFieldState();
@@ -65,49 +71,76 @@ class _PenaliteFieldState extends State<PenaliteField> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final valeur = int.tryParse(_valeurController.text);
+    final delai = int.tryParse(_delaiController.text);
+    final erreurValeur = widget.afficherErreurs && _regle != ReglePenalite.aucune && (valeur == null || valeur <= 0)
+        ? l10n.createErrorPenaltyValue
+        : null;
+    final erreurDelai = widget.afficherErreurs && (delai == null || delai < 0 || delai > 30) ? l10n.createErrorGraceDays : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(context.l10n.fieldPenaltyRule, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(l10n.fieldPenaltyRule, style: AppTypography.label),
         const SizedBox(height: AppSpacing.xs),
-        DropdownButtonFormField<ReglePenalite>(
-          initialValue: _regle,
-          isExpanded: true,
-          items: [
+        ChoixCartes<ReglePenalite>(
+          colonnes: 3,
+          options: [
             for (final r in ReglePenalite.values)
-              DropdownMenuItem(
-                value: r,
-                child: Text(r.label(context.l10n), overflow: TextOverflow.ellipsis),
+              (
+                valeur: r,
+                titre: r.label(l10n),
+                texte: null,
+                icone: switch (r) {
+                  ReglePenalite.aucune => Icons.block_rounded,
+                  ReglePenalite.forfaitaire => Icons.payments_outlined,
+                  _ => Icons.percent_rounded,
+                },
               ),
           ],
+          valeur: _regle,
           onChanged: (r) {
-            if (r == null) return;
             setState(() => _regle = r);
             _emettre();
           },
         ),
-        if (_regle != ReglePenalite.aucune) ...[
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            _regle == ReglePenalite.forfaitaire
-                ? context.l10n.fieldPenaltyAmount
-                : context.l10n.fieldPenaltyPercent,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          TextFormField(
-            controller: _valeurController,
-            keyboardType: TextInputType.number,
-            onChanged: (_) => _emettre(),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.md),
-        Text(context.l10n.fieldGraceDays, style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: AppSpacing.xs),
-        TextFormField(
-          controller: _delaiController,
-          keyboardType: TextInputType.number,
-          onChanged: (_) => _emettre(),
+        const SizedBox(height: AppSpacing.lg),
+        Wrap(
+          spacing: AppSpacing.md,
+          runSpacing: AppSpacing.md,
+          children: [
+            if (_regle != ReglePenalite.aucune)
+              SizedBox(
+                width: 240,
+                child: LabeledField(
+                  label: _regle == ReglePenalite.forfaitaire ? l10n.fieldPenaltyAmount : l10n.fieldPenaltyPercent,
+                  child: TextFormField(
+                    controller: _valeurController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(errorText: erreurValeur, suffixText: _regle == ReglePenalite.forfaitaire ? 'FCFA' : '%'),
+                    onChanged: (_) {
+                      setState(() {});
+                      _emettre();
+                    },
+                  ),
+                ),
+              ),
+            SizedBox(
+              width: 240,
+              child: LabeledField(
+                label: l10n.fieldGraceDays,
+                child: TextFormField(
+                  controller: _delaiController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(errorText: erreurDelai),
+                  onChanged: (_) {
+                    setState(() {});
+                    _emettre();
+                  },
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
