@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,7 +74,8 @@ class _InscriptionPageState extends ConsumerState<InscriptionPage> {
     return AuthScaffold(
       titre: l10n.signupTitle,
       sousTitre: l10n.signupSubtitle,
-      onRetour: () => context.go(AppRouter.connexionPath),
+      // Web : retour à la page d'accueil publique ; téléphone : à la connexion.
+      onRetour: () => context.go(kIsWeb ? AppRouter.rootPath : AppRouter.connexionPath),
       pied: TextButton(
         onPressed: busy ? null : () => context.go(AppRouter.connexionPath),
         child: Text(l10n.signupHaveAccount),

@@ -103,6 +103,8 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
     return AuthScaffold(
       titre: l10n.loginTitle,
       sousTitre: l10n.loginSubtitle,
+      // Web : retour à la page d'accueil publique (le téléphone n'en a pas).
+      onRetour: kIsWeb ? () => context.go(AppRouter.rootPath) : null,
       pied: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
