@@ -5080,7 +5080,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeStart => 'Get started';
-
-  @override
-  String get welcomeBuyPrompt => 'Here to buy?';
 }

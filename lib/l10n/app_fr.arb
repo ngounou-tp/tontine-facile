@@ -3216,6 +3216,5 @@
   "declareSendShort": "Envoyer",
   "declareValidationNote": "Un membre du bureau validera votre déclaration. Vous serez prévenu dès qu'elle est ajoutée à la cagnotte.",
   "welcomeReady": "Votre compte est prêt",
-  "welcomeStart": "Commencer",
-  "welcomeBuyPrompt": "Vous venez pour acheter ?"
+  "welcomeStart": "Commencer"
 }

@@ -1412,6 +1412,5 @@
   "declareSendShort": "Send",
   "declareValidationNote": "A committee member will validate your declaration. You'll be told as soon as it's added to the pot.",
   "welcomeReady": "Your account is ready",
-  "welcomeStart": "Get started",
-  "welcomeBuyPrompt": "Here to buy?"
+  "welcomeStart": "Get started"
 }

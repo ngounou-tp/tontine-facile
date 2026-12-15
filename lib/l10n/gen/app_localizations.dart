@@ -8439,12 +8439,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Commencer'**
   String get welcomeStart;
-
-  /// No description provided for @welcomeBuyPrompt.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous venez pour acheter ?'**
-  String get welcomeBuyPrompt;
 }
 
 class _AppLocalizationsDelegate

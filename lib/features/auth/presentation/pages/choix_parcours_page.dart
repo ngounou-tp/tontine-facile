@@ -30,7 +30,8 @@ import '../../application/auth_controller.dart';
 class ChoixParcoursPage extends ConsumerWidget {
   const ChoixParcoursPage({super.key});
 
-  /// Clé de la zone des portes au téléphone (tests : elle ne défile pas).
+  /// Clé de la zone qui défilerait si les portes ne tenaient pas (tests :
+  /// elle ne défile pas, au téléphone comme sur grand écran).
   static const clePortes = ValueKey('bienvenue-portes');
 
   @override
@@ -54,6 +55,12 @@ class ChoixParcoursPage extends ConsumerWidget {
         titre: l10n.welcomeJoinTitle,
         texte: l10n.welcomeJoinDescription,
         onTap: () => context.go(AppRouter.rejoindrePath),
+      ),
+      _Porte(
+        motif: _Motif.achat,
+        titre: l10n.welcomeBuyTitle,
+        texte: l10n.welcomeBuyDescription,
+        onTap: () => context.go(AppRouter.marchePath),
       ),
     ];
     void deconnecter() => ref.read(authControllerProvider.notifier).deconnecter();
@@ -90,7 +97,14 @@ class _GrandEcran extends StatelessWidget {
       avecTours: false,
       child: SafeArea(
         child: LayoutBuilder(
-          builder: (context, contraintes) => SingleChildScrollView(
+          builder: (context, contraintes) {
+            // La page tient dans la fenêtre : les portes prennent la hauteur
+            // qui reste sous le titre (entre 320 et 470 px), et se resserrent
+            // sur un écran bas (portable 1366 × 768).
+            final bas = contraintes.maxHeight < 820;
+            final hauteurPortes = (contraintes.maxHeight - (bas ? 250 : 330)).clamp(320.0, 470.0);
+            return SingleChildScrollView(
+            key: ChoixParcoursPage.clePortes,
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: contraintes.maxHeight),
               child: Padding(
@@ -104,7 +118,7 @@ class _GrandEcran extends StatelessWidget {
                         _LienClair(libelle: l10n.commonSignOut, onTap: onDeconnecter),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.xxl),
+                    SizedBox(height: bas ? AppSpacing.md : AppSpacing.xxl),
                     FadeSlideIn(index: 0, child: _Eyebrow(texte: l10n.welcomeReady)),
                     const SizedBox(height: AppSpacing.md),
                     FadeSlideIn(
@@ -116,7 +130,7 @@ class _GrandEcran extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: AppTypography.pageTitle.copyWith(
                             color: AppColors.surface,
-                            fontSize: 44,
+                            fontSize: bas ? 36 : 44,
                             height: 1.1,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -1.3,
@@ -129,30 +143,29 @@ class _GrandEcran extends StatelessWidget {
                       index: 2,
                       child: Text(l10n.welcomeSubtitle, textAlign: TextAlign.center, style: AppTypography.onBrand.copyWith(fontSize: 18)),
                     ),
-                    const SizedBox(height: AppSpacing.xxl),
+                    SizedBox(height: bas ? AppSpacing.lg : AppSpacing.xxl),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1040),
+                      constraints: const BoxConstraints(maxWidth: 1240),
                       // Trois portes de même hauteur : une rangée d'arches égales.
                       child: SizedBox(
-                        height: 470,
+                        height: hauteurPortes,
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             for (var i = 0; i < portes.length; i++) ...[
-                              if (i > 0) const SizedBox(width: AppSpacing.lg),
-                              Expanded(child: FadeSlideIn(index: 3 + i, child: _PorteArche(porte: portes[i]))),
+                              if (i > 0) const SizedBox(width: AppSpacing.md + AppSpacing.xxs),
+                              Expanded(child: FadeSlideIn(index: 3 + i, child: _PorteArche(porte: portes[i], compacte: hauteurPortes < 420))),
                             ],
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xl),
-                    FadeSlideIn(index: 6, child: _Acheter(clair: true)),
                   ],
                 ),
               ),
             ),
-          ),
+          );
+          },
         ),
       ),
     );
@@ -163,9 +176,12 @@ class _GrandEcran extends StatelessWidget {
 /// titre, la phrase et « Commencer ». Au survol, elle monte de quelques
 /// pixels et son motif avance d'un cran ; à l'appui, elle s'enfonce à peine.
 class _PorteArche extends StatefulWidget {
-  const _PorteArche({required this.porte});
+  const _PorteArche({required this.porte, this.compacte = false});
 
   final _Porte porte;
+
+  /// Écran bas : motif plus petit, marges resserrées.
+  final bool compacte;
 
   @override
   State<_PorteArche> createState() => _PorteArcheState();
@@ -220,17 +236,22 @@ class _PorteArcheState extends State<_PorteArche> {
                       ),
                       shadows: _survol ? AppShadows.hover : AppShadows.soft,
                     ),
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xl, AppSpacing.lg, AppSpacing.lg),
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.md + AppSpacing.xxs,
+                      widget.compacte ? AppSpacing.lg : AppSpacing.xl,
+                      AppSpacing.md + AppSpacing.xxs,
+                      widget.compacte ? AppSpacing.md : AppSpacing.lg,
+                    ),
                     child: Column(
                       children: [
-                        SizedBox(height: largeur * 0.12),
-                        SizedBox.square(dimension: 96, child: _MotifPorte(motif: p.motif, avance: _survol)),
-                        const SizedBox(height: AppSpacing.lg),
+                        SizedBox(height: largeur * (widget.compacte ? 0.06 : 0.12)),
+                        SizedBox.square(dimension: widget.compacte ? 72 : 96, child: _MotifPorte(motif: p.motif, avance: _survol)),
+                        SizedBox(height: widget.compacte ? AppSpacing.sm : AppSpacing.lg),
                         Text(p.titre, textAlign: TextAlign.center, style: AppTypography.sectionTitle.copyWith(fontSize: 20)),
                         const SizedBox(height: AppSpacing.xs),
                         Text(p.texte, textAlign: TextAlign.center, style: AppTypography.body.copyWith(color: AppColors.slate, height: 1.5)),
                         const Spacer(),
-                        const SizedBox(height: AppSpacing.lg),
+                        SizedBox(height: widget.compacte ? AppSpacing.sm : AppSpacing.lg),
                         AnimatedContainer(
                           duration: AppMotion.medium,
                           curve: AppMotion.easeOut,
@@ -358,11 +379,6 @@ class _Telephone extends StatelessWidget {
                       ),
                           ),
                         ),
-                        // Acheter : à portée du pouce, sous les portes.
-                        Padding(
-                          padding: EdgeInsets.only(bottom: serre ? AppSpacing.sm : AppSpacing.md + AppSpacing.xs, top: serre ? 0 : AppSpacing.xs),
-                          child: FadeSlideIn(index: 6, child: _Acheter(clair: false)),
-                        ),
                       ],
                     ),
                   ),
@@ -392,7 +408,7 @@ class _TuilePorteState extends State<_TuilePorte> {
   @override
   Widget build(BuildContext context) {
     final p = widget.porte;
-    final arche = widget.serre ? 48.0 : 56.0;
+    final arche = widget.serre ? 42.0 : 56.0;
     return Semantics(
       button: true,
       label: p.titre,
@@ -409,7 +425,9 @@ class _TuilePorteState extends State<_TuilePorte> {
           duration: AppMotion.press,
           curve: AppMotion.easeOut,
           child: Container(
-            padding: EdgeInsets.all(widget.serre ? AppSpacing.sm : AppSpacing.md),
+            padding: widget.serre
+                ? const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs + AppSpacing.xxs)
+                : const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
@@ -432,13 +450,15 @@ class _TuilePorteState extends State<_TuilePorte> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(p.titre, style: AppTypography.bodyStrong.copyWith(fontSize: 17)),
+                      Text(p.titre, style: AppTypography.bodyStrong.copyWith(fontSize: widget.serre ? 16 : 17)),
                       const SizedBox(height: 2),
                       Text(
                         p.texte,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.secondary.copyWith(height: 1.4),
+                        // Petit écran : un corps plus petit, pour que la phrase
+                        // tienne entière sans faire défiler la page.
+                        style: AppTypography.secondary.copyWith(height: widget.serre ? 1.3 : 1.4, fontSize: widget.serre ? 12.5 : null),
                       ),
                     ],
                   ),
@@ -473,8 +493,9 @@ class _Porte {
 /// Ce que chaque porte dessine, dans la langue du cercle de la marque :
 /// le cercle complet et son tour (une tontine), un plan découpé en
 /// échéances dont deux sont payées (une boutique), un point qui entre dans
-/// le cercle (rejoindre un groupe).
-enum _Motif { cercle, echeances, entree }
+/// le cercle (rejoindre un groupe), un sac où tombe le tour (acheter à
+/// crédit).
+enum _Motif { cercle, echeances, entree, achat }
 
 class _MotifPorte extends StatelessWidget {
   const _MotifPorte({required this.motif, this.sombre = false, this.avance = false});
@@ -562,6 +583,26 @@ class _PeintreMotif extends CustomPainter {
           ..strokeWidth = point * 0.6
           ..strokeCap = StrokeCap.round;
         canvas.drawLine(dehors, Offset.lerp(dehors, place, 0.2 + 0.6 * avance)!, trace);
+      case _Motif.achat:
+        // Un sac aux bords pointillés (le trait de la marque), son anse, et
+        // le point safran qui y tombe au survol.
+        final largeur = r * 1.8;
+        final corps = Rect.fromCenter(center: c + Offset(0, r * 0.32), width: largeur, height: r * 1.2);
+        final contour = Path()..addRRect(RRect.fromRectAndRadius(corps, Radius.circular(point * 2.2)));
+        for (final mesure in contour.computeMetrics()) {
+          for (var d = 0.0; d < mesure.length; d += point * 3.1) {
+            pinceau.color = repos;
+            canvas.drawCircle(mesure.getTangentForOffset(d)!.position, point * 0.9, pinceau);
+          }
+        }
+        final anse = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = point * 1.4
+          ..strokeCap = StrokeCap.round
+          ..color = repos;
+        canvas.drawArc(Rect.fromCenter(center: Offset(c.dx, corps.top), width: largeur * 0.5, height: r * 1.1), math.pi, math.pi, false, anse);
+        pinceau.color = AppColors.accent;
+        canvas.drawCircle(Offset.lerp(Offset(c.dx, corps.top - r * 0.55), corps.center, avance)!, point * 1.35, pinceau);
     }
   }
 
@@ -594,46 +635,6 @@ class _Eyebrow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Acheter à crédit : n'engage à rien, une ligne sous les portes.
-class _Acheter extends StatelessWidget {
-  const _Acheter({required this.clair});
-
-  /// Sur la nuit (grand écran) ou sur le papier (téléphone).
-  final bool clair;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final encre = clair ? AppColors.surface : AppColors.ink;
-    return Center(
-      child: Tooltip(
-        message: l10n.welcomeBuyDescription,
-        child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: () => context.go(AppRouter.marchePath),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.xs,
-            children: [
-              Icon(Icons.shopping_bag_outlined, size: 18, color: clair ? AppColors.accent : AppColors.indigo),
-              Text(l10n.welcomeBuyPrompt, style: AppTypography.label.copyWith(color: clair ? AppColors.onInkMuted : AppColors.slate)),
-              Text(
-                l10n.welcomeBuyTitle,
-                style: AppTypography.label.copyWith(color: encre, fontWeight: FontWeight.w700, decoration: TextDecoration.underline, decorationColor: encre.withValues(alpha: 0.4)),
-              ),
-              Icon(Icons.arrow_forward_rounded, size: 16, color: encre),
-            ],
-          ),
-        ),
-        ),
-      ),
     );
   }
 }

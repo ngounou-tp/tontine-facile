@@ -5127,7 +5127,4 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get welcomeStart => 'Commencer';
-
-  @override
-  String get welcomeBuyPrompt => 'Vous venez pour acheter ?';
 }
