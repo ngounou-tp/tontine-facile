@@ -477,11 +477,28 @@ class IllustrationCercle extends StatelessWidget {
 /// Une collecte en cours, avec les vrais composants de l'app : une carte
 /// posée sur une seconde carte de verre (profondeur), et la notification
 /// d'un paiement qui arrive.
+///
+/// [scenario] (0 → 1, page d'accueil) raconte l'arrivée du paiement de
+/// Fatou : la collecte passe de 25 000 à 37 500 FCFA, la jauge avance, son
+/// « En retard » devient « Payé » et la notification apparaît. Sans
+/// scénario : l'état final, immobile.
 class IllustrationCollecte extends StatelessWidget {
-  const IllustrationCollecte({super.key});
+  const IllustrationCollecte({this.scenario, super.key});
+
+  final Animation<double>? scenario;
 
   @override
   Widget build(BuildContext context) {
+    final s = scenario;
+    if (s == null) return _construire(context, 1);
+    return AnimatedBuilder(animation: s, builder: (context, _) => _construire(context, s.value));
+  }
+
+  Widget _construire(BuildContext context, double t) {
+    // Le paiement arrive entre 55 % et 90 % du scénario.
+    final arrivee = Curves.easeOut.transform(((t - 0.55) / 0.35).clamp(0.0, 1.0));
+    final collecte = (25000 + 12500 * arrivee) ~/ 500 * 500;
+    final paye = t >= 0.8;
     // La pile prend la taille de la carte ; la marge garde la place des
     // éléments qui débordent (carte de verre, notification).
     return Padding(
@@ -507,14 +524,26 @@ class IllustrationCollecte extends StatelessWidget {
                 children: [
                   Text(context.l10n.onboardingCollectOverline, style: AppTypography.overline),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(formatAmount(37500), style: AppTypography.amountXl.copyWith(fontSize: 30)),
+                  Text(formatAmount(collecte), style: AppTypography.amountXl.copyWith(fontSize: 30)),
                   Text(context.l10n.tourCollectedOf(formatAmount(50000)), style: AppTypography.secondary),
                   const SizedBox(height: AppSpacing.md),
-                  const AppProgressBar(value: 0.75, color: AppColors.accent),
+                  AppProgressBar(value: 0.5 + 0.25 * arrivee, color: AppColors.accent),
                   const SizedBox(height: AppSpacing.md),
                   _LigneMembre(nom: 'Aïcha Ndiaye', pastille: AppPill(label: context.l10n.statusPaid, tone: AppTone.success)),
                   _LigneMembre(nom: 'Rose Domche', pastille: AppPill(label: context.l10n.statusPaid, tone: AppTone.success)),
-                  _LigneMembre(nom: 'Fatou Diallo', pastille: AppPill(label: context.l10n.statusLate, tone: AppTone.danger)),
+                  _LigneMembre(
+                    nom: 'Fatou Diallo',
+                    pastille: AnimatedSwitcher(
+                      duration: AppMotion.medium,
+                      transitionBuilder: (enfant, animation) => FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(scale: Tween<double>(begin: 0.9, end: 1).animate(animation), child: enfant),
+                      ),
+                      child: paye
+                          ? AppPill(key: const ValueKey('paye'), label: context.l10n.statusPaid, tone: AppTone.success)
+                          : AppPill(key: const ValueKey('retard'), label: context.l10n.statusLate, tone: AppTone.danger),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -522,19 +551,30 @@ class IllustrationCollecte extends StatelessWidget {
           Positioned(
             left: -16,
             bottom: -22,
-            child: _Entree(
+            child: AnimatedOpacity(
+              // Avec un scénario : la notification arrive avec le paiement.
+              opacity: scenario == null || t >= 0.85 ? 1 : 0,
+              duration: AppMotion.medium,
+              curve: AppMotion.easeOut,
+              child: AnimatedSlide(
+                offset: scenario == null || t >= 0.85 ? Offset.zero : const Offset(0, 0.3),
+                duration: AppMotion.medium,
+                curve: AppMotion.easeOut,
+                child: _Entree(
               retard: const Duration(milliseconds: 500),
               child: _Pastille(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const MemberAvatar(nomComplet: 'Rose Domche', size: 28),
+                    const MemberAvatar(nomComplet: 'Fatou Diallo', size: 28),
                     const SizedBox(width: AppSpacing.xs),
                     Text('+ ${formatAmount(12500)}', style: AppTypography.label.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
                     const SizedBox(width: AppSpacing.xxs),
                     const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 18),
                   ],
                 ),
+              ),
+            ),
               ),
             ),
           ),
@@ -545,17 +585,27 @@ class IllustrationCollecte extends StatelessWidget {
 }
 
 /// Une déclaration de paiement qui passe de « En attente » à « Validée ».
+///
+/// Avec un [scenario] (page d'accueil), la validation arrive à 40 % du
+/// récit ; sinon, la carte se valide seule à l'apparition.
 class IllustrationDeclaration extends StatelessWidget {
-  const IllustrationDeclaration({super.key});
+  const IllustrationDeclaration({this.scenario, super.key});
+
+  final Animation<double>? scenario;
 
   @override
   Widget build(BuildContext context) {
     final reduireAnimations = MediaQuery.disableAnimationsOf(context);
+    final s = scenario;
+    if (s != null) return AnimatedBuilder(animation: s, builder: (context, _) => _construire(context, s.value >= 0.4));
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: reduireAnimations ? 1 : 0, end: 1),
       duration: const Duration(milliseconds: 1500),
-      builder: (context, t, _) {
-        final validee = t > 0.6;
+      builder: (context, t, _) => _construire(context, t > 0.6),
+    );
+  }
+
+  Widget _construire(BuildContext context, bool validee) {
         return Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Stack(
@@ -651,8 +701,6 @@ class IllustrationDeclaration extends StatelessWidget {
             ],
           ),
         );
-      },
-    );
   }
 }
 

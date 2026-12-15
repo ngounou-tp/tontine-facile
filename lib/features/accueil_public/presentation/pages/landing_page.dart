@@ -19,7 +19,7 @@ import '../../../../shared/widgets/brand_backdrop.dart';
 import '../../../../shared/widgets/tontine_logo.dart';
 import '../../../../shared/widgets/fond_orbites.dart';
 import '../../../onboarding/presentation/pages/onboarding_page.dart'
-    show IllustrationCercle, IllustrationCollecte, IllustrationDeclaration;
+    show IllustrationCollecte, IllustrationDeclaration;
 
 /// Page d'accueil publique de la version web : ce qu'est l'app, pour qui
 /// (tontines, boutiques), comment l'argent est protégé, puis l'inscription.
@@ -539,30 +539,7 @@ class _Scene extends StatelessWidget {
 
     // Les vrais composants de l'app, en cascade : une collecte en cours et,
     // devant, une déclaration qui se fait valider.
-    final composition = _Revele(
-      retard: 2,
-      child: SizedBox(
-        width: 560,
-        height: 540,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // Profondeur : au défilement, la carte du fond glisse moins vite
-            // que celle de devant.
-            Positioned(
-              left: 0,
-              top: 0,
-              child: _Parallaxe(facteur: 0.04, child: Transform.rotate(angle: -0.035, child: const IllustrationCollecte())),
-            ),
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: _Parallaxe(facteur: 0.11, child: Transform.rotate(angle: 0.03, child: const IllustrationDeclaration())),
-            ),
-          ],
-        ),
-      ),
-    );
+    final composition = const _Revele(retard: 2, child: _SceneRecit());
 
     return Padding(
       padding: EdgeInsets.fromLTRB(cadre, cadre, cadre, 0),
@@ -706,7 +683,7 @@ class _BandeConfiance extends StatelessWidget {
 /// son libellé. Le point safran — le tour — avance d'un cran à chaque
 /// section : la page se lit comme une tontine qui tourne, du premier tour
 /// (les tontines) au dernier (la sécurité). Les tours passés restent indigo.
-class _Surtitre extends StatelessWidget {
+class _Surtitre extends StatefulWidget {
   const _Surtitre(this.texte, {required this.tour});
 
   final String texte;
@@ -715,17 +692,47 @@ class _Surtitre extends StatelessWidget {
   final int tour;
 
   @override
+  State<_Surtitre> createState() => _SurtitreState();
+}
+
+/// Quand la section entre à l'écran, le point safran glisse du tour
+/// précédent au sien, sur le petit cercle : le tour passe.
+class _SurtitreState extends State<_Surtitre> with SingleTickerProviderStateMixin, _VisibleAuDefilement<_Surtitre> {
+  late final AnimationController _avance = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+  late final Animation<double> _glisse = CurvedAnimation(parent: _avance, curve: AppMotion.easeInOut);
+
+  @override
+  void quandVisible() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _avance.value = 1;
+    } else {
+      Future.delayed(const Duration(milliseconds: 250), () {
+        if (mounted) _avance.forward();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _avance.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         ExcludeSemantics(
-          child: SizedBox.square(dimension: 20, child: CustomPaint(painter: _MiniCercle(tour: tour))),
+          child: SizedBox.square(
+            dimension: 20,
+            child: CustomPaint(painter: _MiniCercle(position: _glisse, tour: widget.tour)),
+          ),
         ),
         const SizedBox(width: AppSpacing.xs),
         Flexible(
           child: Text(
-            texte,
+            widget.texte,
             style: AppTypography.label.copyWith(color: AppColors.indigo, fontWeight: FontWeight.w700, letterSpacing: 0.1),
           ),
         ),
@@ -735,8 +742,10 @@ class _Surtitre extends StatelessWidget {
 }
 
 class _MiniCercle extends CustomPainter {
-  const _MiniCercle({required this.tour});
+  _MiniCercle({required this.position, required this.tour}) : super(repaint: position);
 
+  /// 0 → 1 : le tour glisse de [tour] − 1 à [tour].
+  final Animation<double> position;
   final int tour;
 
   @override
@@ -744,15 +753,18 @@ class _MiniCercle extends CustomPainter {
     final centre = size.center(Offset.zero);
     final rayon = size.shortestSide * 0.4;
     final pinceau = Paint()..isAntiAlias = true;
-    for (var i = 0; i < 12; i++) {
-      final a = i / 12 * 2 * math.pi - math.pi / 2;
-      pinceau.color = i == tour
-          ? AppColors.accent
-          : i < tour
-              ? AppColors.indigo.withValues(alpha: 0.75)
-              : AppColors.ink.withValues(alpha: 0.18);
-      canvas.drawCircle(centre + Offset(math.cos(a), math.sin(a)) * rayon, i == tour ? 2.3 : 1.5, pinceau);
+    Offset sur(double rang) {
+      final a = rang / 12 * 2 * math.pi - math.pi / 2;
+      return centre + Offset(math.cos(a), math.sin(a)) * rayon;
     }
+
+    final rang = tour - 1 + position.value;
+    for (var i = 0; i < 12; i++) {
+      pinceau.color = i < rang.floor() ? AppColors.indigo.withValues(alpha: 0.75) : AppColors.ink.withValues(alpha: 0.18);
+      canvas.drawCircle(sur(i.toDouble()), 1.5, pinceau);
+    }
+    pinceau.color = AppColors.accent;
+    canvas.drawCircle(sur(rang), 2.3, pinceau);
   }
 
   @override
@@ -866,10 +878,9 @@ class _Zigzag extends StatelessWidget {
 
 /// Coque à double bord : un plateau teinté, et la pièce posée dedans.
 class _DoubleBord extends StatelessWidget {
-  const _DoubleBord({required this.child, this.sombre = false, this.hauteur});
+  const _DoubleBord({required this.child, this.hauteur});
 
   final Widget child;
-  final bool sombre;
   final double? hauteur;
 
   static const _rayon = AppSpacing.sheetRadius;
@@ -888,12 +899,10 @@ class _DoubleBord extends StatelessWidget {
       child: SizedBox(
         height: hauteur,
         width: double.infinity,
-        child: sombre
-            ? FondOrbites.sombre(borderRadius: interieur, centre: Alignment.center, child: child)
-            : DecoratedBox(
-                decoration: BoxDecoration(color: AppColors.surface, borderRadius: interieur),
-                child: child,
-              ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: AppColors.surface, borderRadius: interieur),
+          child: child,
+        ),
       ),
     );
   }
@@ -919,12 +928,14 @@ class _SectionTontines extends StatelessWidget {
           texte: l10n.landingTontineText,
           points: [l10n.landingTontinePoint1, l10n.landingTontinePoint2, l10n.landingTontinePoint3],
         ),
+        // Une vraie réunion de tontine, et le tour qui passe.
         visuel: _DoubleBord(
-          sombre: true,
           hauteur: disposition.estCompacte ? 380 : 480,
-          child: const Padding(
-            padding: EdgeInsets.all(AppSpacing.lg),
-            child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: IllustrationCercle())),
+          child: _Photo(
+            asset: 'assets/images/landing_reunion.jpg',
+            description: l10n.landingPhotoMeetingAlt,
+            cadrage: const Alignment(0, -0.2),
+            legende: const _CarteTour(),
           ),
         ),
       ),
@@ -953,21 +964,35 @@ class _SectionBoutiques extends StatelessWidget {
           texte: l10n.landingShopText,
           points: [l10n.landingShopPoint1, l10n.landingShopPoint2, l10n.landingShopPoint3],
         ),
+        // Des clients qui paient petit à petit, et le plan qu'ils suivent.
+        // La photo en haut (les visages restent visibles), la carte du plan
+        // dessous, qui mord sur le bas de la photo : profondeur sans rien
+        // cacher.
         visuel: _DoubleBord(
-          hauteur: disposition.estCompacte ? 460 : 520,
-          child: const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(-0.6, -0.8),
-                radius: 1.3,
-                colors: [AppColors.accentSoft, AppColors.surface],
-              ),
-            ),
-            child: Center(
-              child: Padding(
-                padding: EdgeInsets.all(AppSpacing.lg),
-                child: FittedBox(fit: BoxFit.scaleDown, child: _MaquettePlan()),
-              ),
+          hauteur: disposition.estCompacte ? 540 : 560,
+          child: LayoutBuilder(
+            builder: (context, contraintes) => Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: contraintes.maxHeight * 0.6,
+                  child: _Photo(
+                    asset: 'assets/images/landing_paiement.jpg',
+                    description: l10n.landingPhotoPaymentAlt,
+                    // Le ciel gris est coupé : les visages et les téléphones restent.
+                    cadrage: const Alignment(0, -0.05),
+                  ),
+                ),
+                Positioned(
+                  left: AppSpacing.md,
+                  right: AppSpacing.md,
+                  bottom: AppSpacing.xs,
+                  height: contraintes.maxHeight * 0.55,
+                  child: const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.bottomCenter, child: _MaquettePlan()),
+                ),
+              ],
             ),
           ),
         ),
@@ -1585,6 +1610,171 @@ class _Pied extends ConsumerWidget {
           else
             Row(children: [Expanded(child: marque), droite]),
         ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------- récit animé
+
+/// La scène de l'accueil raconte, une fois, l'arrivée d'un paiement : Fatou
+/// déclare 12 500 FCFA, le bureau valide, la collecte passe de 25 000 à
+/// 37 500 FCFA et son « En retard » devient « Payé ». Les vraies cartes de
+/// l'app, animées — net à toute taille, traduit, sans fichier vidéo.
+/// Mouvements réduits : l'état final, d'emblée.
+class _SceneRecit extends StatefulWidget {
+  const _SceneRecit();
+
+  @override
+  State<_SceneRecit> createState() => _SceneRecitState();
+}
+
+class _SceneRecitState extends State<_SceneRecit> with SingleTickerProviderStateMixin {
+  // Explicatif, joué une fois : plus long qu'une transition d'UI. Linéaire :
+  // chaque carte porte sa propre courbe sur sa portion du récit.
+  late final AnimationController _recit = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600));
+  var _lance = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_lance) return;
+    _lance = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _recit.value = 1;
+      return;
+    }
+    // Laisser la scène apparaître avant que le récit commence.
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (mounted) _recit.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _recit.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 560,
+      height: 540,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Profondeur : au défilement, la carte du fond glisse moins vite
+          // que celle de devant.
+          Positioned(
+            left: 0,
+            top: 0,
+            child: _Parallaxe(facteur: 0.04, child: Transform.rotate(angle: -0.035, child: IllustrationCollecte(scenario: _recit))),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: _Parallaxe(facteur: 0.11, child: Transform.rotate(angle: 0.03, child: IllustrationDeclaration(scenario: _recit))),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- photos
+
+/// Une photo dans la coque à double bord : recadrée sur ce qui compte,
+/// légèrement réchauffée (le papier et le safran de la marque), un voile en
+/// bas pour que la carte posée dessus se lise. [legende] flotte en bas.
+class _Photo extends StatelessWidget {
+  const _Photo({required this.asset, required this.description, this.cadrage = Alignment.center, this.legende});
+
+  final String asset;
+  final String description;
+  final Alignment cadrage;
+  final Widget? legende;
+
+  /// Chaleur douce : un peu plus de rouge, un peu moins de bleu.
+  static const _chaleur = ColorFilter.matrix(<double>[
+    1.06, 0, 0, 0, 6, //
+    0, 1.02, 0, 0, 2, //
+    0, 0, 0.93, 0, -2, //
+    0, 0, 0, 1, 0,
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppSpacing.sheetRadius - 6),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColorFiltered(
+            colorFilter: _chaleur,
+            child: Image.asset(asset, fit: BoxFit.cover, alignment: cadrage, semanticLabel: description, gaplessPlayback: true),
+          ),
+          const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.45, 1],
+                  colors: [Color(0x00070E2B), Color(0x8C070E2B)],
+                ),
+              ),
+            ),
+          ),
+          if (legende != null) Positioned(left: AppSpacing.md, right: AppSpacing.md, bottom: AppSpacing.md, child: legende!),
+        ],
+      ),
+    );
+  }
+}
+
+/// « Tour 5 · Aïcha reçoit la cagnotte » sur la photo de la réunion : le
+/// cercle de la marque, le tour en safran, et la somme remise.
+class _CarteTour extends StatelessWidget {
+  const _CarteTour();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Align(
+      alignment: Alignment.bottomLeft,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: AppColors.surface.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+          boxShadow: AppShadows.floating,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const TontineLogo(size: 48, activeIndex: 4, backgroundColor: Colors.transparent, pointColor: AppColors.ink),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.onboardingCircleCaption, style: AppTypography.bodyStrong.copyWith(fontSize: 15)),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+                    decoration: BoxDecoration(gradient: AppGradients.accent, borderRadius: BorderRadius.circular(999)),
+                    child: Text(
+                      '+ ${formatAmount(250000)}',
+                      style: AppTypography.label.copyWith(color: AppColors.ink, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()]),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
