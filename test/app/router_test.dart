@@ -126,6 +126,30 @@ void main() {
     },
   );
 
+  testWidgets('les textes légaux se lisent sans compte, même avant la découverte', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final shared = await SharedPreferences.getInstance();
+    final router = await pumpRouter(tester, conteneur(sharedPreferences: shared));
+
+    await aller(tester, router, AppRouter.confidentialitePath);
+    expect(chemin(router), AppRouter.confidentialitePath);
+    expect(find.text('Politique de confidentialité'), findsWidgets);
+
+    await aller(tester, router, AppRouter.conditionsPath);
+    expect(chemin(router), AppRouter.conditionsPath);
+    expect(find.textContaining('n’est pas une banque'), findsOneWidget);
+  });
+
+  testWidgets('une adresse inconnue mène à une page « introuvable » avec un retour', (tester) async {
+    groupes.ajouterAdhesion(_uid, _adhesion('g1', {RoleMembre.tresorier}));
+    final router = await pumpRouter(tester, conteneur(utilisateur: _utilisateur));
+
+    await aller(tester, router, '/cette-page-n-existe-pas');
+
+    expect(find.text('Page introuvable'), findsOneWidget);
+    expect(find.text('Retour à l’accueil'), findsOneWidget);
+  });
+
   testWidgets("l'écran « confirmez votre email » s'ouvre sans être connecté", (tester) async {
     final router = await pumpRouter(tester, conteneur());
 

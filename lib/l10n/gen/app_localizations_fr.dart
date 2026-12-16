@@ -5522,4 +5522,295 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shopStatsColShop => 'Boutique';
+
+  @override
+  String get productSectionStock => 'Stock et livraison';
+
+  @override
+  String get paymentsTitle => 'Paiements';
+
+  @override
+  String get paymentsMineTitle => 'Mes paiements';
+
+  @override
+  String get paymentsShopIntro =>
+      'Tous les paiements reçus pour vos commandes : dans l’appli, hors appli avec preuve, ou en espèces. Vérifiez les preuves et confirmez.';
+
+  @override
+  String get paymentsMineIntro =>
+      'Tout ce que vous avez payé, dans l’appli ou directement à la boutique, avec la preuve et l’état de chaque paiement.';
+
+  @override
+  String get paymentsKpiToCheck => 'À vérifier';
+
+  @override
+  String get paymentsKpiInApp => 'Reçus dans l’appli';
+
+  @override
+  String get paymentsKpiOutside => 'Confirmés hors appli';
+
+  @override
+  String get paymentsKpiContested => 'Contestés';
+
+  @override
+  String get paymentsKpiPaid => 'Payé au total';
+
+  @override
+  String get paymentsKpiPending => 'En vérification';
+
+  @override
+  String get paymentsKpiProtected => 'Protégé';
+
+  @override
+  String get paymentsFilterMode => 'Mode';
+
+  @override
+  String get paymentsColPayer => 'Payé par';
+
+  @override
+  String get paymentsColShop => 'Boutique';
+
+  @override
+  String get paymentsColAmount => 'Montant';
+
+  @override
+  String get paymentsColMode => 'Mode';
+
+  @override
+  String get paymentsColProof => 'Preuve / référence';
+
+  @override
+  String get paymentsSearch => 'Client, produit ou référence…';
+
+  @override
+  String get paymentsSearchMine => 'Boutique, produit ou référence…';
+
+  @override
+  String get paymentsEmpty => 'Aucun paiement pour l’instant.';
+
+  @override
+  String get paymentsEmptyFiltered =>
+      'Aucun paiement ne correspond à ces filtres.';
+
+  @override
+  String get paymentsAll => 'Tous';
+
+  @override
+  String get paymentsProof => 'Preuve';
+
+  @override
+  String get paymentsDetailTitle => 'Paiement';
+
+  @override
+  String get paymentsPaidOn => 'Payé le';
+
+  @override
+  String get paymentsDeclaredOn => 'Enregistré le';
+
+  @override
+  String get paymentsReference => 'Référence';
+
+  @override
+  String get paymentsOperator => 'Opérateur';
+
+  @override
+  String get paymentsNoProof => 'Aucune preuve jointe.';
+
+  @override
+  String get paymentsOpenOrder => 'Ouvrir la commande';
+
+  @override
+  String get paymentsOpenPurchase => 'Ouvrir l’achat';
+
+  @override
+  String get paymentsRedeclare => 'Déclarer à nouveau';
+
+  @override
+  String get paymentsExplainPendingShop =>
+      'Vérifiez la preuve : la somme est-elle bien arrivée ? Confirmez ou contestez ; le client est prévenu aussitôt.';
+
+  @override
+  String get paymentsExplainPendingMine =>
+      'La boutique vérifie votre preuve. Vous êtes prévenu dès qu’elle confirme.';
+
+  @override
+  String get paymentsExplainEscrowShop =>
+      'Payé dans l’appli : l’argent est protégé et vous sera versé après la remise du produit.';
+
+  @override
+  String get paymentsExplainEscrowMine =>
+      'Payé dans l’appli : l’argent reste protégé jusqu’à ce que vous confirmiez la réception.';
+
+  @override
+  String get paymentsExplainContestedMine =>
+      'La boutique a contesté ce paiement. Déclarez-le à nouveau avec une preuve lisible, ou contactez-la.';
+
+  @override
+  String get paymentsExplainContestedShop =>
+      'Vous avez contesté ce paiement : il ne compte pas dans ce que le client a payé.';
+
+  @override
+  String get paymentsExplainDone =>
+      'Paiement validé : il compte dans ce qui a été payé.';
+
+  @override
+  String get paymentsExplainRefunded => 'Paiement rendu au client.';
+
+  @override
+  String paymentsToCheckBanner(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n paiements attendent votre vérification',
+      one: '1 paiement attend votre vérification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notFoundTitle => 'Page introuvable';
+
+  @override
+  String get notFoundBody =>
+      'Cette adresse ne mène nulle part : le lien est peut-être incomplet, ou la page a changé de place.';
+
+  @override
+  String get notFoundHome => 'Retour à l’accueil';
+
+  @override
+  String get legalPrivacyLink => 'Confidentialité';
+
+  @override
+  String get legalTermsLink => 'Conditions d’utilisation';
+
+  @override
+  String get legalPrivacyTitle => 'Politique de confidentialité';
+
+  @override
+  String get legalTermsTitle => 'Conditions d’utilisation';
+
+  @override
+  String legalUpdated(String date) {
+    return 'Dernière mise à jour : $date';
+  }
+
+  @override
+  String get legalSignupConsent =>
+      'En créant un compte, vous acceptez les conditions d’utilisation et la politique de confidentialité.';
+
+  @override
+  String get legalPrivacyIntro =>
+      'DjanguiBook aide à tenir les comptes d’une tontine et à acheter ou vendre à crédit. Cette page dit quelles données l’application utilise, pourquoi, qui les voit et comment les supprimer.';
+
+  @override
+  String get legalPrivacy1Title => 'Ce que vous nous confiez';
+
+  @override
+  String get legalPrivacy1Body =>
+      'Votre adresse e-mail et votre nom pour le compte ; le numéro de téléphone saisi pour un paiement ou une boutique ; les informations de vos groupes (membres, tours, cotisations) ; vos commandes et paiements, et les photos de preuve ou de produit que vous ajoutez.';
+
+  @override
+  String get legalPrivacy2Title => 'Pourquoi';
+
+  @override
+  String get legalPrivacy2Body =>
+      'Uniquement pour faire fonctionner le service : tenir les comptes du groupe, suivre les commandes, vérifier un paiement et vous prévenir de ce qui vous concerne. Pas de publicité, pas de revente de données.';
+
+  @override
+  String get legalPrivacy3Title => 'Qui les voit';
+
+  @override
+  String get legalPrivacy3Body =>
+      'Les membres d’une tontine voient ce qui concerne leur groupe. Une boutique voit les commandes et paiements de ses clients ; un client voit les siens. Ces règles sont appliquées par la base de données elle-même, pas seulement par l’application.';
+
+  @override
+  String get legalPrivacy4Title => 'Nos prestataires';
+
+  @override
+  String get legalPrivacy4Body =>
+      'Base de données et stockage : Supabase. Version web : Vercel. Paiements Mobile Money : MeSomb, qui transmet la demande à MTN ou Orange. Connexion avec Google, si vous la choisissez. Chacun ne reçoit que ce qu’il faut pour son rôle.';
+
+  @override
+  String get legalPrivacy5Title => 'Sécurité';
+
+  @override
+  String get legalPrivacy5Body =>
+      'Les échanges sont chiffrés, l’accès aux données est limité par des règles côté serveur, et les preuves de paiement sont rangées dans un espace privé.';
+
+  @override
+  String get legalPrivacy6Title => 'Vos choix';
+
+  @override
+  String get legalPrivacy6Body =>
+      'Vous consultez et corrigez vos informations dans l’application. Vous pouvez supprimer votre compte depuis les Réglages ; si une commande ou un paiement vous concerne encore, il faut d’abord le clôturer, pour ne léser personne.';
+
+  @override
+  String get legalTermsIntro =>
+      'En utilisant DjanguiBook, vous acceptez les conditions ci-dessous.';
+
+  @override
+  String get legalTerms1Title => 'Le service';
+
+  @override
+  String get legalTerms1Body =>
+      'DjanguiBook tient les comptes de tontines et met en relation des boutiques et des clients pour des achats à crédit. DjanguiBook n’est pas une banque.';
+
+  @override
+  String get legalTerms2Title => 'Votre compte';
+
+  @override
+  String get legalTerms2Body =>
+      'Vous êtes responsable des informations que vous saisissez et du secret de votre mot de passe.';
+
+  @override
+  String get legalTerms3Title => 'Tontines';
+
+  @override
+  String get legalTerms3Body =>
+      'Les règles d’une tontine (montant, rythme, ordre des tours, pénalités) sont fixées par son bureau. L’application les enregistre et les applique ; les engagements restent entre les membres.';
+
+  @override
+  String get legalTerms4Title => 'Achats à crédit';
+
+  @override
+  String get legalTerms4Body =>
+      'Chaque commande affiche son prix, son échéancier et ses conditions (acompte, pénalités, cas d’abandon) avant d’être acceptée. Le client et la boutique s’engagent à les respecter.';
+
+  @override
+  String get legalTerms5Title => 'Paiements dans l’application';
+
+  @override
+  String get legalTerms5Body =>
+      'Un paiement fait dans l’application est conservé, puis versé à la boutique après la remise du produit. Si la boutique annule, il est rendu selon les conditions de la commande.';
+
+  @override
+  String get legalTerms6Title => 'Paiements hors application';
+
+  @override
+  String get legalTerms6Body =>
+      'Un paiement fait directement à la boutique se déclare avec une preuve. La boutique le confirme ou le conteste ; un paiement contesté ne compte pas tant qu’il n’est pas réglé.';
+
+  @override
+  String get legalTerms7Title => 'Problèmes et litiges';
+
+  @override
+  String get legalTerms7Body =>
+      'Un problème se signale depuis la commande. La boutique répond, et l’argent protégé n’est pas versé tant que le problème n’est pas réglé.';
+
+  @override
+  String get legalTerms8Title => 'Usages interdits';
+
+  @override
+  String get legalTerms8Body =>
+      'Vendre un produit illégal, fournir une fausse preuve ou se faire passer pour quelqu’un d’autre est interdit.';
+
+  @override
+  String get legalTerms9Title => 'Évolution';
+
+  @override
+  String get legalTerms9Body =>
+      'Ces conditions peuvent évoluer ; la date de la dernière mise à jour figure sur cette page.';
+
+  @override
+  String get legalSection => 'À propos';
 }

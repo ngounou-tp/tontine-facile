@@ -57,6 +57,8 @@ class CoqueAdaptative extends ConsumerWidget {
       AppRouter.produitsBoutiquePath,
       AppRouter.nouveauProduitPath,
       AppRouter.commandesBoutiquePath,
+      AppRouter.paiementsBoutiquePath,
+      AppRouter.mesPaiementsPath,
       AppRouter.nouvelleVentePath,
     };
     if (larges.contains(emplacement)) return true;
@@ -604,7 +606,15 @@ class _Rail extends ConsumerWidget {
                       NavigationRailDestination(
                         icon: Icon(s.icone),
                         selectedIcon: Icon(s.iconeActive),
-                        label: Text(s.libelle(l10n), textAlign: TextAlign.center),
+                        // Un libellé tient sur une ligne (« Commandes » ne se
+                        // coupe pas en « Commande / s ») : il réduit plutôt.
+                        label: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 76),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(s.libelle(l10n), maxLines: 1, textAlign: TextAlign.center),
+                          ),
+                        ),
                       ),
                   ],
                 ),

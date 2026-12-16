@@ -66,6 +66,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
   static const _prixMax = 50000000;
   static const _echeancesMax = 52;
 
+  /// Largeur utile du formulaire au bureau.
+  static const _largeurBureau = AppLayout.contentMax + 120;
+
   late final _nom = TextEditingController(text: widget.produit?.nom);
   late final _description = TextEditingController(text: widget.produit?.description);
   late final _prix = TextEditingController(text: widget.produit == null ? '' : '${widget.produit!.prix}');
@@ -182,6 +185,15 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     final categorie = _categorieProduit ?? boutique?.categorie;
     final categoriesBoutique = boutique?.categories ?? const <CategorieBoutique>[];
     final cheminActuel = widget.produit?.cheminPhoto;
+    final bureau = context.styleAppli == StyleAppli.bureau;
+    // Au bureau, chaque contrôle a la hauteur d'un champ : les rangées
+    // restent alignées.
+    final segmentBureau = bureau
+        ? SegmentedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.md),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.controlRadius)),
+          )
+        : null;
 
     final photo = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -218,7 +230,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
         controller: _prix,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        style: AppTypography.amountXl.copyWith(fontSize: 28),
+        style: bureau ? AppTypography.amountInline.copyWith(fontWeight: FontWeight.w700) : AppTypography.amountXl.copyWith(fontSize: 28),
         decoration: InputDecoration(
           suffixText: AppConstants.currency,
           suffixStyle: AppTypography.bodyStrong.copyWith(color: AppColors.slate),
@@ -231,6 +243,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
       label: l10n.shopProductRhythm,
       child: SegmentedButton<PeriodiciteAchat>(
         showSelectedIcon: false,
+        style: segmentBureau,
         segments: [for (final p in PeriodiciteAchat.values) ButtonSegment(value: p, label: Text(p.label(l10n)))],
         selected: {_periodicite},
         onSelectionChanged: (choix) => setState(() => _periodicite = choix.first),
@@ -267,6 +280,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
       duration: AppMotion.fast,
       child: Container(
         key: ValueKey(textePlan),
+        width: double.infinity,
         padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(color: AppColors.indigoSoft, borderRadius: BorderRadius.circular(AppSpacing.controlRadius)),
         child: Text(textePlan, style: AppTypography.bodyStrong.copyWith(color: AppColors.indigo)),
@@ -304,6 +318,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
         ],
         selected: {_disponibilite},
         showSelectedIcon: false,
+        style: segmentBureau,
         onSelectionChanged: (choix) => setState(() => _disponibilite = choix.first),
       ),
     );
@@ -425,106 +440,142 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     );
     const espace = SizedBox(height: AppSpacing.md);
 
-    if (context.styleAppli == StyleAppli.bureau) {
-      Widget section(Widget titre, List<Widget> champs) => Container(
-            margin: const EdgeInsets.only(bottom: AppSpacing.md),
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppSpacing.md),
-              border: Border.all(color: AppColors.line),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [titre, const SizedBox(height: AppSpacing.md), ...champs],
-            ),
+    if (bureau) {
+      Widget section(Widget titre, List<Widget> champs) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [titre, const SizedBox(height: AppSpacing.md), ...champs],
           );
+      Widget titreSection(String texte) => Text(texte, style: AppTypography.sectionTitle);
       final garantieMois = int.tryParse(_garantie.text);
+      final champGarantie = LabeledField(
+        label: l10n.productFieldWarranty,
+        help: l10n.productFieldWarrantyHelp,
+        child: TextField(
+          controller: _garantie,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          onChanged: (_) => setState(() {}),
+        ),
+      );
+      final champLivraison = LabeledField(
+        label: l10n.productFieldDelivery,
+        child: TextField(
+          controller: _livraison,
+          maxLength: 120,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(hintText: l10n.productFieldDeliveryHint, counterText: ''),
+        ),
+      );
+      final stepEcheances = _ChampCompteur(
+        libelle: l10n.shopProductInstallments,
+        valeur: '$_echeances',
+        moins: _echeances > 1 ? () => setState(() => _echeances--) : null,
+        plus: _echeances < _echeancesMax ? () => setState(() => _echeances++) : null,
+      );
+      final stepGrace = conditions.penaliteRetard > 0
+          ? _ChampCompteur(
+              libelle: l10n.shopProductGraceDays,
+              valeur: l10n.recapGraceDaysValue(_conditions.joursGrace),
+              moins: _conditions.joursGrace > 0
+                  ? () => setState(() => _conditions = _conditions.copyWith(joursGrace: _conditions.joursGrace - 1))
+                  : null,
+              plus: _conditions.joursGrace < 15
+                  ? () => setState(() => _conditions = _conditions.copyWith(joursGrace: _conditions.joursGrace + 1))
+                  : null,
+            )
+          : null;
+      final stepFrais = _conditions.politique == PolitiqueAnnulation.remboursementMoinsFrais
+          ? _ChampCompteur(
+              libelle: l10n.shopProductCancellationFee,
+              valeur: '${_conditions.pourcentageFrais} %',
+              moins: _conditions.pourcentageFrais > 0
+                  ? () => setState(() => _conditions = _conditions.copyWith(pourcentageFrais: (_conditions.pourcentageFrais - 5).clamp(0, 30)))
+                  : null,
+              plus: _conditions.pourcentageFrais < 30
+                  ? () => setState(() => _conditions = _conditions.copyWith(pourcentageFrais: (_conditions.pourcentageFrais + 5).clamp(0, 30)))
+                  : null,
+            )
+          : null;
+      final interrupteurVente = Material(
+        type: MaterialType.transparency,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Switch.adaptive(value: _actif, onChanged: (valeur) => setState(() => _actif = valeur)),
+            const SizedBox(width: AppSpacing.xs),
+            Text(l10n.shopProductOnSale, style: AppTypography.bodyStrong),
+            const SizedBox(width: AppSpacing.xxs + 2),
+            InfoBulle(l10n.shopProductOnSaleHint, taille: 16),
+          ],
+        ),
+      );
       return PageCarnet(
         titre: widget.produit == null ? l10n.shopProductNew : l10n.shopProductEdit,
         retour: l10n.shopProductsTitle,
         retourVers: AppRouter.produitsBoutiquePath,
-        largeurMax: AppLayout.contentMax + 120,
+        largeurMax: _largeurBureau,
         actions: [
           if (widget.produit != null) ActionCarnet(libelle: l10n.commonDelete, icone: Icons.delete_outline_rounded, onTap: occupe ? () {} : _supprimer),
         ],
-        enfants: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    section(Text(l10n.productSectionInfo, style: AppTypography.sectionTitle), [
-                      photo, espace, nom, espace, description,
-                      if (champCategorie != null) ...[espace, champCategorie],
-                      espace, disponibilite, espace, garantieLivraison,
-                    ]),
-                    section(Text(l10n.productSectionPrice, style: AppTypography.sectionTitle), [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: champPrix),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(child: rythme),
-                        ],
-                      ),
-                      espace, echeances, const SizedBox(height: AppSpacing.sm), apercuPlan,
-                    ]),
-                    section(titreConditions, [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: acompte),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(child: penalite),
-                        ],
-                      ),
-                      if (grace != null) ...[const SizedBox(height: AppSpacing.sm), grace],
-                      espace, annulation,
-                      if (frais != null) ...[const SizedBox(height: AppSpacing.sm), frais],
-                    ]),
-                  ],
-                ),
+        // Enregistrer reste à portée de main, quel que soit le défilement.
+        basDePage: Align(
+          alignment: Alignment.centerLeft,
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _largeurBureau + 2 * (AppSpacing.xxl - AppSpacing.md)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl - AppSpacing.md),
+              child: Row(
+                children: [
+                  interrupteurVente,
+                  const Spacer(),
+                  SizedBox(width: 280, child: enregistrer),
+                ],
               ),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(l10n.productPreviewTitle.toUpperCase(), style: AppTypography.overline),
-                    const SizedBox(height: AppSpacing.xs),
-                    _ApercuMarche(
-                      nom: _nom.text.trim().isEmpty ? l10n.shopProductNameHint : _nom.text.trim(),
-                      prix: prix,
-                      plan: textePlan,
-                      categorie: categorie ?? CategorieBoutique.autre,
-                      photo: _photo,
-                      cheminPhoto: cheminActuel,
-                      surCommande: _disponibilite == DisponibiliteProduit.surCommande,
-                      garantie: garantieMois == null || garantieMois == 0 ? null : l10n.productWarrantyBadge(garantieMois),
-                      nomBoutique: boutique?.nom,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(AppSpacing.md),
-                        border: Border.all(color: AppColors.line),
-                      ),
-                      child: Material(type: MaterialType.transparency, child: enVente),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    enregistrer,
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
+        ),
+        enfants: [
+          // Chaque rangée : des cartes de même hauteur, titres et premiers
+          // champs alignés d'une carte à l'autre.
+          _Rangee(cellules: [
+            section(titreSection(l10n.productSectionInfo), [
+              photo, espace, nom, espace, description,
+              if (champCategorie != null) ...[espace, champCategorie],
+            ]),
+            section(titreSection(l10n.productPreviewTitle), [
+              _ApercuMarche(
+                encadre: false,
+                nom: _nom.text.trim().isEmpty ? l10n.shopProductNameHint : _nom.text.trim(),
+                prix: prix,
+                plan: textePlan,
+                categorie: categorie ?? CategorieBoutique.autre,
+                photo: _photo,
+                cheminPhoto: cheminActuel,
+                surCommande: _disponibilite == DisponibiliteProduit.surCommande,
+                garantie: garantieMois == null || garantieMois == 0 ? null : l10n.productWarrantyBadge(garantieMois),
+                nomBoutique: boutique?.nom,
+              ),
+            ]),
+          ]),
+          _Rangee(cellules: [
+            section(titreSection(l10n.productSectionPrice), [
+              _Ligne([champPrix, stepEcheances]),
+              espace, rythme, const SizedBox(height: AppSpacing.sm), apercuPlan,
+            ]),
+            section(titreConditions, [
+              _Ligne([acompte, penalite]),
+              if (stepGrace != null) ...[espace, _Ligne([stepGrace, null])],
+              espace,
+              // Les frais gardés suivent le choix de la politique d'abandon.
+              _Ligne([annulation, ?stepFrais]),
+            ]),
+          ]),
+          _Rangee(cellules: [
+            section(titreSection(l10n.productSectionStock), [
+              _Ligne([disponibilite, champGarantie, champLivraison], largeurMin: 220),
+            ]),
+          ]),
         ],
       );
     }
@@ -571,8 +622,11 @@ class _ApercuMarche extends StatelessWidget {
     required this.surCommande,
     required this.garantie,
     required this.nomBoutique,
+    this.encadre = true,
   });
 
+  /// `false` : posé dans une carte qui a déjà son cadre (bureau).
+  final bool encadre;
   final String nom;
   final int prix;
   final String plan;
@@ -586,25 +640,28 @@ class _ApercuMarche extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final rayonPhoto = encadre ? 0.0 : AppSpacing.controlRadius;
     return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.md),
-        border: Border.all(color: AppColors.line),
-        boxShadow: AppShadows.soft,
-      ),
+      clipBehavior: encadre ? Clip.antiAlias : Clip.none,
+      decoration: encadre
+          ? BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.md),
+              border: Border.all(color: AppColors.line),
+              boxShadow: AppShadows.soft,
+            )
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 200,
+            height: encadre ? 200 : 180,
             child: photo != null
-                ? Image.memory(photo!, fit: BoxFit.cover)
-                : PhotoProduit(chemin: cheminPhoto, graine: nom, categorie: categorie, taille: double.infinity, hauteur: 200, rayon: 0),
+                ? ClipRRect(borderRadius: BorderRadius.circular(rayonPhoto), child: Image.memory(photo!, fit: BoxFit.cover))
+                : PhotoProduit(chemin: cheminPhoto, graine: nom, categorie: categorie, taille: double.infinity, hauteur: encadre ? 200 : 180, rayon: rayonPhoto),
           ),
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: encadre ? const EdgeInsets.all(AppSpacing.md) : const EdgeInsets.only(top: AppSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -629,6 +686,153 @@ class _ApercuMarche extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Hauteur commune des contrôles du formulaire au bureau (celle d'un champ
+/// texte du thème).
+const _hauteurChamp = 56.0;
+
+/// Une rangée de cartes de même hauteur, côte à côte : les titres et les
+/// premiers champs tombent à la même hauteur d'une carte à l'autre. Trop
+/// étroite, la rangée empile ses cartes.
+class _Rangee extends StatelessWidget {
+  const _Rangee({required this.cellules});
+
+  final List<Widget> cellules;
+
+  static const _gouttiere = AppSpacing.md;
+  static const _largeurCelluleMin = 380.0;
+
+  static const _fond = DecoratedBox(
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.all(Radius.circular(AppSpacing.md)),
+      border: Border.fromBorderSide(BorderSide(color: AppColors.line)),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    Widget contenu(Widget c) => Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: c);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: _gouttiere),
+      child: LayoutBuilder(
+        builder: (context, contraintes) {
+          final n = cellules.length;
+          if (n > 1 && (contraintes.maxWidth - _gouttiere * (n - 1)) / n < _largeurCelluleMin) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < n; i++) ...[
+                  if (i > 0) const SizedBox(height: _gouttiere),
+                  Stack(children: [const Positioned.fill(child: _fond), contenu(cellules[i])]),
+                ],
+              ],
+            );
+          }
+          Widget rangee(Widget Function(int) cellule, {CrossAxisAlignment alignement = CrossAxisAlignment.start}) => Row(
+                crossAxisAlignment: alignement,
+                children: [
+                  for (var i = 0; i < n; i++) ...[
+                    if (i > 0) const SizedBox(width: _gouttiere),
+                    Expanded(child: cellule(i)),
+                  ],
+                ],
+              );
+          // Les fonds prennent la hauteur de la plus haute carte : aucune
+          // mesure intrinsèque, donc aucun widget exclu.
+          return Stack(
+            children: [
+              Positioned.fill(child: rangee((_) => _fond, alignement: CrossAxisAlignment.stretch)),
+              rangee((i) => contenu(cellules[i])),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Champs côte à côte, alignés par le haut, à parts égales. Une place vide
+/// (`null`) garde la grille. Trop étroite, la ligne les empile.
+class _Ligne extends StatelessWidget {
+  const _Ligne(this.champs, {this.largeurMin = 200});
+
+  final List<Widget?> champs;
+  final double largeurMin;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        final n = champs.length;
+        if ((contraintes.maxWidth - AppSpacing.md * (n - 1)) / n < largeurMin) {
+          final presents = champs.nonNulls.toList();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < presents.length; i++) ...[
+                if (i > 0) const SizedBox(height: AppSpacing.md),
+                presents[i],
+              ],
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < n; i++) ...[
+              if (i > 0) const SizedBox(width: AppSpacing.md),
+              Expanded(child: champs[i] ?? const SizedBox.shrink()),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Compteur − / + présenté comme un champ (libellé au-dessus, même hauteur
+/// qu'une saisie) : s'aligne avec les champs voisins.
+class _ChampCompteur extends StatelessWidget {
+  const _ChampCompteur({required this.libelle, required this.valeur, required this.moins, required this.plus});
+
+  final String libelle;
+  final String valeur;
+  final VoidCallback? moins;
+  final VoidCallback? plus;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return LabeledField(
+      label: libelle,
+      child: Container(
+        height: _hauteurChamp,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+        decoration: BoxDecoration(
+          color: AppColors.field,
+          borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Row(
+          children: [
+            IconButton(tooltip: l10n.commonLess, onPressed: moins, icon: const Icon(Icons.remove_rounded)),
+            Expanded(
+              child: Text(
+                valeur,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodyStrong.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ),
+            IconButton(tooltip: l10n.commonMore, onPressed: plus, icon: const Icon(Icons.add_rounded)),
+          ],
+        ),
       ),
     );
   }

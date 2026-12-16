@@ -338,6 +338,7 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
                         ),
                         ColonneTableau(
                           libelle: l10n.declColTurn,
+                          masquerSous: 760,
                           flex: 3,
                           tri: (a, b) => (tour(a.tourId)?.position ?? 0).compareTo(tour(b.tourId)?.position ?? 0),
                           cellule: (d) {
@@ -360,6 +361,7 @@ class _DeclarationsEnAttentePageState extends ConsumerState<DeclarationsEnAttent
                         ),
                         ColonneTableau(
                           libelle: l10n.declColDate,
+                          masquerSous: 620,
                           flex: 3,
                           tri: (a, b) => a.datePaiement.compareTo(b.datePaiement),
                           cellule: (d) => Text(formatDate(d.datePaiement), style: AppTypography.body.copyWith(fontSize: 14)),

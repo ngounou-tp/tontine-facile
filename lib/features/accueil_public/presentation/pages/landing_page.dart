@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/locale_controller.dart';
 import '../../../../app/router.dart';
+import '../../../legal/presentation/pages/page_legale.dart' show LiensLegaux;
 import '../../../../app/theme.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/amount_formatter.dart';
@@ -1594,6 +1595,7 @@ class _Pied extends ConsumerWidget {
           icon: const Icon(Icons.translate_rounded, size: 18),
           label: Text(l10n.landingOtherLanguage, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
+        const LiensLegaux(),
         Text(l10n.landingFooterRights(DateTime.now().year), style: AppTypography.secondary),
       ],
     );

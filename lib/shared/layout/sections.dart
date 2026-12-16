@@ -41,7 +41,10 @@ class SectionNavigation {
 /// Destinations de l'espace affiché : le groupe (tontine ou boutique) d'abord,
 /// puis ce qui vaut partout (marché, achats, cagnotte…).
 class NavigationEspace {
-  const NavigationEspace({required this.principales, required this.generales, this.nomGroupe, this.ongletsMobiles});
+  const NavigationEspace({required this.principales, required this.generales, this.nomGroupe, this.ongletsMobiles, this.avecPlus});
+
+  /// Onglet « Plus » au téléphone ; par défaut, seulement sans onglets propres.
+  final bool? avecPlus;
 
   /// Onglets propres au téléphone ; à défaut, les sections principales.
   final List<SectionNavigation>? ongletsMobiles;
@@ -75,7 +78,7 @@ class NavigationEspace {
   /// un onglet « Plus » (boutique, client sans groupe — leurs onglets ne
   /// sont pas complets). Une tontine a ses cinq onglets ; le reste part de
   /// l'accueil et des réglages.
-  List<SectionNavigation> get horsOnglets => ongletsMobiles == null ? generales : const [];
+  List<SectionNavigation> get horsOnglets => (avecPlus ?? ongletsMobiles == null) ? generales : const [];
 
   /// [emplacement] relève d'une destination de « Plus ».
   bool dansPlus(String emplacement) =>
@@ -147,6 +150,12 @@ class NavigationEspace {
       iconeActive: Icons.shopping_bag_rounded,
       libelle: (l10n) => l10n.purchasesTitle,
     );
+    final mesPaiements = SectionNavigation(
+      chemin: AppRouter.mesPaiementsPath,
+      icone: Icons.receipt_outlined,
+      iconeActive: Icons.receipt_rounded,
+      libelle: (l10n) => l10n.paymentsMineTitle,
+    );
     final notifications = SectionNavigation(
       chemin: AppRouter.notificationsPath,
       icone: Icons.notifications_none_rounded,
@@ -169,7 +178,7 @@ class NavigationEspace {
 
     // Compte sans groupe : un client du marché.
     if (profil == null) {
-      return NavigationEspace(principales: [marche, achats, notifications], generales: [groupes, reglages]);
+      return NavigationEspace(principales: [marche, achats, mesPaiements, notifications], generales: [groupes, reglages]);
     }
 
     if (profil.estBoutique) {
@@ -184,11 +193,44 @@ class NavigationEspace {
         return NavigationEspace(
           nomGroupe: nomGroupe,
           principales: [accueil, marche, achats],
-          generales: [notifications, groupes, reglages],
+          generales: [mesPaiements, notifications, groupes, reglages],
         );
       }
+      final commandes = SectionNavigation(
+        chemin: AppRouter.commandesBoutiquePath,
+        icone: Icons.receipt_long_outlined,
+        iconeActive: Icons.receipt_long_rounded,
+        libelle: (l10n) => l10n.shopOrdersTitle,
+      );
+      final produits = SectionNavigation(
+        chemin: AppRouter.produitsBoutiquePath,
+        icone: Icons.inventory_2_outlined,
+        iconeActive: Icons.inventory_2_rounded,
+        libelle: (l10n) => l10n.shopProductsTitle,
+      );
+      final statistiques = SectionNavigation(
+        chemin: AppRouter.statistiquesBoutiquePath,
+        icone: Icons.insights_outlined,
+        iconeActive: Icons.insights_rounded,
+        libelle: (l10n) => l10n.shopStatsTitle,
+      );
       return NavigationEspace(
         nomGroupe: nomGroupe,
+        // Au téléphone, quatre onglets et « Plus » : les paiements partent
+        // de l'onglet Commandes.
+        ongletsMobiles: [
+          accueil,
+          SectionNavigation(
+            chemin: commandes.chemin,
+            icone: commandes.icone,
+            iconeActive: commandes.iconeActive,
+            libelle: commandes.libelle,
+            prefixes: const [AppRouter.paiementsBoutiquePath],
+          ),
+          produits,
+          statistiques,
+        ],
+        avecPlus: true,
         principales: [
           accueil,
           SectionNavigation(
@@ -196,6 +238,12 @@ class NavigationEspace {
             icone: Icons.receipt_long_outlined,
             iconeActive: Icons.receipt_long_rounded,
             libelle: (l10n) => l10n.shopOrdersTitle,
+          ),
+          SectionNavigation(
+            chemin: AppRouter.paiementsBoutiquePath,
+            icone: Icons.price_check_outlined,
+            iconeActive: Icons.price_check_rounded,
+            libelle: (l10n) => l10n.paymentsTitle,
           ),
           SectionNavigation(
             chemin: AppRouter.produitsBoutiquePath,
@@ -210,7 +258,7 @@ class NavigationEspace {
             libelle: (l10n) => l10n.shopStatsTitle,
           ),
         ],
-        generales: [marche, achats, notifications, groupes, reglages],
+        generales: [marche, achats, mesPaiements, notifications, groupes, reglages],
       );
     }
 
@@ -298,6 +346,7 @@ class NavigationEspace {
         cagnotte,
         marche,
         achats,
+        mesPaiements,
         notifications,
         groupes,
       ],

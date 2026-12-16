@@ -5473,4 +5473,294 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopStatsColShop => 'In shop';
+
+  @override
+  String get productSectionStock => 'Stock and delivery';
+
+  @override
+  String get paymentsTitle => 'Payments';
+
+  @override
+  String get paymentsMineTitle => 'My payments';
+
+  @override
+  String get paymentsShopIntro =>
+      'Every payment received for your orders: in the app, outside it with proof, or in cash. Check the proofs and confirm.';
+
+  @override
+  String get paymentsMineIntro =>
+      'Everything you have paid, in the app or directly to the shop, with the proof and status of each payment.';
+
+  @override
+  String get paymentsKpiToCheck => 'To check';
+
+  @override
+  String get paymentsKpiInApp => 'Received in the app';
+
+  @override
+  String get paymentsKpiOutside => 'Confirmed outside the app';
+
+  @override
+  String get paymentsKpiContested => 'Disputed';
+
+  @override
+  String get paymentsKpiPaid => 'Paid in total';
+
+  @override
+  String get paymentsKpiPending => 'Being checked';
+
+  @override
+  String get paymentsKpiProtected => 'Protected';
+
+  @override
+  String get paymentsFilterMode => 'Method';
+
+  @override
+  String get paymentsColPayer => 'Paid by';
+
+  @override
+  String get paymentsColShop => 'Shop';
+
+  @override
+  String get paymentsColAmount => 'Amount';
+
+  @override
+  String get paymentsColMode => 'Method';
+
+  @override
+  String get paymentsColProof => 'Proof / reference';
+
+  @override
+  String get paymentsSearch => 'Customer, product or reference…';
+
+  @override
+  String get paymentsSearchMine => 'Shop, product or reference…';
+
+  @override
+  String get paymentsEmpty => 'No payments yet.';
+
+  @override
+  String get paymentsEmptyFiltered => 'No payment matches these filters.';
+
+  @override
+  String get paymentsAll => 'All';
+
+  @override
+  String get paymentsProof => 'Proof';
+
+  @override
+  String get paymentsDetailTitle => 'Payment';
+
+  @override
+  String get paymentsPaidOn => 'Paid on';
+
+  @override
+  String get paymentsDeclaredOn => 'Recorded on';
+
+  @override
+  String get paymentsReference => 'Reference';
+
+  @override
+  String get paymentsOperator => 'Operator';
+
+  @override
+  String get paymentsNoProof => 'No proof attached.';
+
+  @override
+  String get paymentsOpenOrder => 'Open the order';
+
+  @override
+  String get paymentsOpenPurchase => 'Open the purchase';
+
+  @override
+  String get paymentsRedeclare => 'Declare again';
+
+  @override
+  String get paymentsExplainPendingShop =>
+      'Check the proof: has the money arrived? Confirm or dispute; the customer is told straight away.';
+
+  @override
+  String get paymentsExplainPendingMine =>
+      'The shop is checking your proof. You will be told as soon as it confirms.';
+
+  @override
+  String get paymentsExplainEscrowShop =>
+      'Paid in the app: the money is protected and paid to you once the product is handed over.';
+
+  @override
+  String get paymentsExplainEscrowMine =>
+      'Paid in the app: the money stays protected until you confirm you received the product.';
+
+  @override
+  String get paymentsExplainContestedMine =>
+      'The shop disputed this payment. Declare it again with a clear proof, or contact the shop.';
+
+  @override
+  String get paymentsExplainContestedShop =>
+      'You disputed this payment: it does not count towards what the customer has paid.';
+
+  @override
+  String get paymentsExplainDone =>
+      'Payment validated: it counts towards what has been paid.';
+
+  @override
+  String get paymentsExplainRefunded => 'Payment returned to the customer.';
+
+  @override
+  String paymentsToCheckBanner(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n payments are waiting for your check',
+      one: '1 payment is waiting for your check',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notFoundTitle => 'Page not found';
+
+  @override
+  String get notFoundBody =>
+      'This address leads nowhere: the link may be incomplete, or the page has moved.';
+
+  @override
+  String get notFoundHome => 'Back to home';
+
+  @override
+  String get legalPrivacyLink => 'Privacy';
+
+  @override
+  String get legalTermsLink => 'Terms of use';
+
+  @override
+  String get legalPrivacyTitle => 'Privacy policy';
+
+  @override
+  String get legalTermsTitle => 'Terms of use';
+
+  @override
+  String legalUpdated(String date) {
+    return 'Last updated: $date';
+  }
+
+  @override
+  String get legalSignupConsent =>
+      'By creating an account, you accept the terms of use and the privacy policy.';
+
+  @override
+  String get legalPrivacyIntro =>
+      'DjanguiBook helps keep a savings group’s accounts and buy or sell on credit. This page explains which data the app uses, why, who can see it and how to delete it.';
+
+  @override
+  String get legalPrivacy1Title => 'What you give us';
+
+  @override
+  String get legalPrivacy1Body =>
+      'Your email address and name for the account; the phone number you enter for a payment or a shop; your groups’ information (members, turns, contributions); your orders and payments, and the proof or product photos you add.';
+
+  @override
+  String get legalPrivacy2Title => 'Why';
+
+  @override
+  String get legalPrivacy2Body =>
+      'Only to run the service: keep the group’s accounts, track orders, check a payment and tell you about what concerns you. No advertising, no selling of data.';
+
+  @override
+  String get legalPrivacy3Title => 'Who sees them';
+
+  @override
+  String get legalPrivacy3Body =>
+      'Members of a savings group see what concerns their group. A shop sees its customers’ orders and payments; a customer sees their own. These rules are enforced by the database itself, not only by the app.';
+
+  @override
+  String get legalPrivacy4Title => 'Our providers';
+
+  @override
+  String get legalPrivacy4Body =>
+      'Database and storage: Supabase. Web version: Vercel. Mobile Money payments: MeSomb, which passes the request to MTN or Orange. Sign-in with Google, if you choose it. Each one only receives what its role requires.';
+
+  @override
+  String get legalPrivacy5Title => 'Security';
+
+  @override
+  String get legalPrivacy5Body =>
+      'Traffic is encrypted, access to data is limited by server-side rules, and payment proofs are kept in private storage.';
+
+  @override
+  String get legalPrivacy6Title => 'Your choices';
+
+  @override
+  String get legalPrivacy6Body =>
+      'You can see and correct your information in the app. You can delete your account from Settings; if an order or payment still involves you, it must be closed first, so nobody is wronged.';
+
+  @override
+  String get legalTermsIntro =>
+      'By using DjanguiBook, you accept the terms below.';
+
+  @override
+  String get legalTerms1Title => 'The service';
+
+  @override
+  String get legalTerms1Body =>
+      'DjanguiBook keeps savings groups’ accounts and connects shops and customers for purchases on credit. DjanguiBook is not a bank.';
+
+  @override
+  String get legalTerms2Title => 'Your account';
+
+  @override
+  String get legalTerms2Body =>
+      'You are responsible for the information you enter and for keeping your password secret.';
+
+  @override
+  String get legalTerms3Title => 'Savings groups';
+
+  @override
+  String get legalTerms3Body =>
+      'A group’s rules (amount, frequency, order of turns, penalties) are set by its committee. The app records and applies them; the commitments remain between members.';
+
+  @override
+  String get legalTerms4Title => 'Purchases on credit';
+
+  @override
+  String get legalTerms4Body =>
+      'Every order shows its price, its schedule and its terms (deposit, penalties, what happens if it is abandoned) before it is accepted. The customer and the shop agree to respect them.';
+
+  @override
+  String get legalTerms5Title => 'Payments in the app';
+
+  @override
+  String get legalTerms5Body =>
+      'A payment made in the app is held, then paid to the shop once the product is handed over. If the shop cancels, it is returned according to the order’s terms.';
+
+  @override
+  String get legalTerms6Title => 'Payments outside the app';
+
+  @override
+  String get legalTerms6Body =>
+      'A payment made directly to the shop is declared with a proof. The shop confirms or disputes it; a disputed payment does not count until it is settled.';
+
+  @override
+  String get legalTerms7Title => 'Problems and disputes';
+
+  @override
+  String get legalTerms7Body =>
+      'A problem is reported from the order. The shop answers, and protected money is not paid out until the problem is settled.';
+
+  @override
+  String get legalTerms8Title => 'Forbidden uses';
+
+  @override
+  String get legalTerms8Body =>
+      'Selling an illegal product, providing a false proof or pretending to be someone else is forbidden.';
+
+  @override
+  String get legalTerms9Title => 'Changes';
+
+  @override
+  String get legalTerms9Body =>
+      'These terms may change; the date of the last update is shown on this page.';
+
+  @override
+  String get legalSection => 'About';
 }

@@ -11,6 +11,7 @@ PreferredSizeWidget enTeteAOnglets({
   required List<Widget> onglets,
   Widget? leading,
   bool automaticallyImplyLeading = true,
+  List<Widget>? actions,
 }) {
   return AppBar(
     backgroundColor: AppColors.ink,
@@ -29,6 +30,7 @@ PreferredSizeWidget enTeteAOnglets({
     automaticallyImplyLeading: automaticallyImplyLeading,
     leading: leading,
     title: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis),
+    actions: actions,
     bottom: TabBar(
       labelColor: AppColors.surface,
       unselectedLabelColor: AppColors.onInkMuted,

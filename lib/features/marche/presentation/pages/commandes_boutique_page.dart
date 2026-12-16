@@ -49,6 +49,14 @@ class CommandesBoutiquePage extends ConsumerWidget {
                   tooltip: l10n.commonBack,
                   onPressed: () => context.canPop() ? context.pop() : context.go(AppRouter.boutiquePath),
                 ),
+          actions: [
+            // Tous les paiements reçus, preuves et confirmations.
+            IconButton(
+              tooltip: l10n.paymentsTitle,
+              icon: const Icon(Icons.price_check_rounded),
+              onPressed: () => context.push(AppRouter.paiementsBoutiquePath),
+            ),
+          ],
           onglets: [
             Tab(text: l10n.shopOrdersToHandle(commandesAsync.value?.where((c) => c.demandeActionBoutique).length ?? 0)),
             Tab(text: l10n.shopOrdersActive),
@@ -372,8 +380,14 @@ class _CommandesBureauState extends ConsumerState<_CommandesBureau> {
               },
               onChanged: (f) => setState(() => _filtres = f),
             ),
-            const Spacer(),
-            ChampRecherche(indice: l10n.ordersSearch, onChanged: (q) => setState(() => _recherche = q)),
+            const SizedBox(width: AppSpacing.md),
+            // La recherche rétrécit avec la fenêtre plutôt que de déborder.
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: ChampRecherche(indice: l10n.ordersSearch, onChanged: (q) => setState(() => _recherche = q)),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -398,6 +412,7 @@ class _CommandesBureauState extends ConsumerState<_CommandesBureau> {
             ColonneTableau(
               libelle: l10n.ordersColPayment,
               flex: 4,
+              masquerSous: 560,
               marge: const EdgeInsets.only(right: AppSpacing.xl),
               tri: (a, b) => (a.du == 0 ? 0 : a.paye / a.du).compareTo(b.du == 0 ? 0 : b.paye / b.du),
               cellule: (c) => CelluleProgression(
@@ -415,6 +430,7 @@ class _CommandesBureauState extends ConsumerState<_CommandesBureau> {
             ColonneTableau(
               libelle: l10n.ordersColDate,
               largeur: 120,
+              masquerSous: 760,
               tri: (a, b) => a.creeLe.compareTo(b.creeLe),
               cellule: (c) => Text(formatDate(c.creeLe), style: AppTypography.secondary.copyWith(fontSize: 13.5)),
             ),

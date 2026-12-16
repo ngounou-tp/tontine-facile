@@ -187,6 +187,7 @@ class CagnottePage extends ConsumerWidget {
                 ),
                 ColonneTableau(
                   libelle: l10n.potColNumber,
+                  masquerSous: 780,
                   flex: 4,
                   cellule: (v) => Text(
                     '${v.operateur.label(l10n)} ${NumeroCameroun.lire(v.telephone)?.affiche ?? v.telephone}',
@@ -197,6 +198,7 @@ class CagnottePage extends ConsumerWidget {
                 ),
                 ColonneTableau(
                   libelle: l10n.potColDate,
+                  masquerSous: 620,
                   flex: 3,
                   tri: (a, b) => (a.decideLe ?? a.creeLe).compareTo(b.decideLe ?? b.creeLe),
                   cellule: (v) => Text(formatDate(v.decideLe ?? v.creeLe), style: AppTypography.body.copyWith(fontSize: 14)),

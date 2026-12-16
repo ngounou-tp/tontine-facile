@@ -210,6 +210,21 @@ class ReglagesPage extends ConsumerWidget {
       onTap: () => _confirmerSuppression(context, ref),
     );
 
+    final legales = [
+      _LigneReglage(
+        icone: Icons.gavel_rounded,
+        couleur: AppColors.slate,
+        titre: l10n.legalTermsTitle,
+        onTap: () => context.push(AppRouter.conditionsPath),
+      ),
+      _LigneReglage(
+        icone: Icons.privacy_tip_outlined,
+        couleur: AppColors.slate,
+        titre: l10n.legalPrivacyTitle,
+        onTap: () => context.push(AppRouter.confidentialitePath),
+      ),
+    ];
+
     if (bureau) {
       return PageCarnet(
         titre: l10n.settingsTitle,
@@ -240,6 +255,7 @@ class ReglagesPage extends ConsumerWidget {
                   ],
                 ),
               ListeGroupee(marge: false, titre: l10n.settingsSectionPreferences, enfants: [langueLigne]),
+              ListeGroupee(marge: false, titre: l10n.legalSection, enfants: legales),
               ListeGroupee(
                 marge: false,
                 titre: l10n.settingsSession,
@@ -261,6 +277,7 @@ class ReglagesPage extends ConsumerWidget {
           enfants: [...groupeLignes, if (tontine) ligneNumero],
         ),
         ListeGroupee(titre: l10n.settingsSectionPreferences, retrait: 60, enfants: [langueLigne]),
+        ListeGroupee(titre: l10n.legalSection, retrait: 60, enfants: legales),
         ListeGroupee(enfants: [deconnexion]),
         if (suppressionPossible) ListeGroupee(retrait: 60, enfants: [suppression]),
       ],

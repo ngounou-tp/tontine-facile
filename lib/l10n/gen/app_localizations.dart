@@ -9129,6 +9129,510 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Boutique'**
   String get shopStatsColShop;
+
+  /// No description provided for @productSectionStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock et livraison'**
+  String get productSectionStock;
+
+  /// No description provided for @paymentsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiements'**
+  String get paymentsTitle;
+
+  /// No description provided for @paymentsMineTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes paiements'**
+  String get paymentsMineTitle;
+
+  /// No description provided for @paymentsShopIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les paiements reçus pour vos commandes : dans l’appli, hors appli avec preuve, ou en espèces. Vérifiez les preuves et confirmez.'**
+  String get paymentsShopIntro;
+
+  /// No description provided for @paymentsMineIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout ce que vous avez payé, dans l’appli ou directement à la boutique, avec la preuve et l’état de chaque paiement.'**
+  String get paymentsMineIntro;
+
+  /// No description provided for @paymentsKpiToCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'À vérifier'**
+  String get paymentsKpiToCheck;
+
+  /// No description provided for @paymentsKpiInApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçus dans l’appli'**
+  String get paymentsKpiInApp;
+
+  /// No description provided for @paymentsKpiOutside.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmés hors appli'**
+  String get paymentsKpiOutside;
+
+  /// No description provided for @paymentsKpiContested.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contestés'**
+  String get paymentsKpiContested;
+
+  /// No description provided for @paymentsKpiPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé au total'**
+  String get paymentsKpiPaid;
+
+  /// No description provided for @paymentsKpiPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En vérification'**
+  String get paymentsKpiPending;
+
+  /// No description provided for @paymentsKpiProtected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protégé'**
+  String get paymentsKpiProtected;
+
+  /// No description provided for @paymentsFilterMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode'**
+  String get paymentsFilterMode;
+
+  /// No description provided for @paymentsColPayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé par'**
+  String get paymentsColPayer;
+
+  /// No description provided for @paymentsColShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique'**
+  String get paymentsColShop;
+
+  /// No description provided for @paymentsColAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get paymentsColAmount;
+
+  /// No description provided for @paymentsColMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode'**
+  String get paymentsColMode;
+
+  /// No description provided for @paymentsColProof.
+  ///
+  /// In fr, this message translates to:
+  /// **'Preuve / référence'**
+  String get paymentsColProof;
+
+  /// No description provided for @paymentsSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client, produit ou référence…'**
+  String get paymentsSearch;
+
+  /// No description provided for @paymentsSearchMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique, produit ou référence…'**
+  String get paymentsSearchMine;
+
+  /// No description provided for @paymentsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun paiement pour l’instant.'**
+  String get paymentsEmpty;
+
+  /// No description provided for @paymentsEmptyFiltered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun paiement ne correspond à ces filtres.'**
+  String get paymentsEmptyFiltered;
+
+  /// No description provided for @paymentsAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get paymentsAll;
+
+  /// No description provided for @paymentsProof.
+  ///
+  /// In fr, this message translates to:
+  /// **'Preuve'**
+  String get paymentsProof;
+
+  /// No description provided for @paymentsDetailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement'**
+  String get paymentsDetailTitle;
+
+  /// No description provided for @paymentsPaidOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé le'**
+  String get paymentsPaidOn;
+
+  /// No description provided for @paymentsDeclaredOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré le'**
+  String get paymentsDeclaredOn;
+
+  /// No description provided for @paymentsReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence'**
+  String get paymentsReference;
+
+  /// No description provided for @paymentsOperator.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opérateur'**
+  String get paymentsOperator;
+
+  /// No description provided for @paymentsNoProof.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune preuve jointe.'**
+  String get paymentsNoProof;
+
+  /// No description provided for @paymentsOpenOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la commande'**
+  String get paymentsOpenOrder;
+
+  /// No description provided for @paymentsOpenPurchase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir l’achat'**
+  String get paymentsOpenPurchase;
+
+  /// No description provided for @paymentsRedeclare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer à nouveau'**
+  String get paymentsRedeclare;
+
+  /// No description provided for @paymentsExplainPendingShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez la preuve : la somme est-elle bien arrivée ? Confirmez ou contestez ; le client est prévenu aussitôt.'**
+  String get paymentsExplainPendingShop;
+
+  /// No description provided for @paymentsExplainPendingMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique vérifie votre preuve. Vous êtes prévenu dès qu’elle confirme.'**
+  String get paymentsExplainPendingMine;
+
+  /// No description provided for @paymentsExplainEscrowShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé dans l’appli : l’argent est protégé et vous sera versé après la remise du produit.'**
+  String get paymentsExplainEscrowShop;
+
+  /// No description provided for @paymentsExplainEscrowMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé dans l’appli : l’argent reste protégé jusqu’à ce que vous confirmiez la réception.'**
+  String get paymentsExplainEscrowMine;
+
+  /// No description provided for @paymentsExplainContestedMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique a contesté ce paiement. Déclarez-le à nouveau avec une preuve lisible, ou contactez-la.'**
+  String get paymentsExplainContestedMine;
+
+  /// No description provided for @paymentsExplainContestedShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez contesté ce paiement : il ne compte pas dans ce que le client a payé.'**
+  String get paymentsExplainContestedShop;
+
+  /// No description provided for @paymentsExplainDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement validé : il compte dans ce qui a été payé.'**
+  String get paymentsExplainDone;
+
+  /// No description provided for @paymentsExplainRefunded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement rendu au client.'**
+  String get paymentsExplainRefunded;
+
+  /// No description provided for @paymentsToCheckBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 paiement attend votre vérification} other{{n} paiements attendent votre vérification}}'**
+  String paymentsToCheckBanner(int n);
+
+  /// No description provided for @notFoundTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Page introuvable'**
+  String get notFoundTitle;
+
+  /// No description provided for @notFoundBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette adresse ne mène nulle part : le lien est peut-être incomplet, ou la page a changé de place.'**
+  String get notFoundBody;
+
+  /// No description provided for @notFoundHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à l’accueil'**
+  String get notFoundHome;
+
+  /// No description provided for @legalPrivacyLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confidentialité'**
+  String get legalPrivacyLink;
+
+  /// No description provided for @legalTermsLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d’utilisation'**
+  String get legalTermsLink;
+
+  /// No description provided for @legalPrivacyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Politique de confidentialité'**
+  String get legalPrivacyTitle;
+
+  /// No description provided for @legalTermsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d’utilisation'**
+  String get legalTermsTitle;
+
+  /// No description provided for @legalUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière mise à jour : {date}'**
+  String legalUpdated(String date);
+
+  /// No description provided for @legalSignupConsent.
+  ///
+  /// In fr, this message translates to:
+  /// **'En créant un compte, vous acceptez les conditions d’utilisation et la politique de confidentialité.'**
+  String get legalSignupConsent;
+
+  /// No description provided for @legalPrivacyIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'DjanguiBook aide à tenir les comptes d’une tontine et à acheter ou vendre à crédit. Cette page dit quelles données l’application utilise, pourquoi, qui les voit et comment les supprimer.'**
+  String get legalPrivacyIntro;
+
+  /// No description provided for @legalPrivacy1Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que vous nous confiez'**
+  String get legalPrivacy1Title;
+
+  /// No description provided for @legalPrivacy1Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre adresse e-mail et votre nom pour le compte ; le numéro de téléphone saisi pour un paiement ou une boutique ; les informations de vos groupes (membres, tours, cotisations) ; vos commandes et paiements, et les photos de preuve ou de produit que vous ajoutez.'**
+  String get legalPrivacy1Body;
+
+  /// No description provided for @legalPrivacy2Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi'**
+  String get legalPrivacy2Title;
+
+  /// No description provided for @legalPrivacy2Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Uniquement pour faire fonctionner le service : tenir les comptes du groupe, suivre les commandes, vérifier un paiement et vous prévenir de ce qui vous concerne. Pas de publicité, pas de revente de données.'**
+  String get legalPrivacy2Body;
+
+  /// No description provided for @legalPrivacy3Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui les voit'**
+  String get legalPrivacy3Title;
+
+  /// No description provided for @legalPrivacy3Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les membres d’une tontine voient ce qui concerne leur groupe. Une boutique voit les commandes et paiements de ses clients ; un client voit les siens. Ces règles sont appliquées par la base de données elle-même, pas seulement par l’application.'**
+  String get legalPrivacy3Body;
+
+  /// No description provided for @legalPrivacy4Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nos prestataires'**
+  String get legalPrivacy4Title;
+
+  /// No description provided for @legalPrivacy4Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Base de données et stockage : Supabase. Version web : Vercel. Paiements Mobile Money : MeSomb, qui transmet la demande à MTN ou Orange. Connexion avec Google, si vous la choisissez. Chacun ne reçoit que ce qu’il faut pour son rôle.'**
+  String get legalPrivacy4Body;
+
+  /// No description provided for @legalPrivacy5Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sécurité'**
+  String get legalPrivacy5Title;
+
+  /// No description provided for @legalPrivacy5Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les échanges sont chiffrés, l’accès aux données est limité par des règles côté serveur, et les preuves de paiement sont rangées dans un espace privé.'**
+  String get legalPrivacy5Body;
+
+  /// No description provided for @legalPrivacy6Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos choix'**
+  String get legalPrivacy6Title;
+
+  /// No description provided for @legalPrivacy6Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous consultez et corrigez vos informations dans l’application. Vous pouvez supprimer votre compte depuis les Réglages ; si une commande ou un paiement vous concerne encore, il faut d’abord le clôturer, pour ne léser personne.'**
+  String get legalPrivacy6Body;
+
+  /// No description provided for @legalTermsIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'En utilisant DjanguiBook, vous acceptez les conditions ci-dessous.'**
+  String get legalTermsIntro;
+
+  /// No description provided for @legalTerms1Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le service'**
+  String get legalTerms1Title;
+
+  /// No description provided for @legalTerms1Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'DjanguiBook tient les comptes de tontines et met en relation des boutiques et des clients pour des achats à crédit. DjanguiBook n’est pas une banque.'**
+  String get legalTerms1Body;
+
+  /// No description provided for @legalTerms2Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte'**
+  String get legalTerms2Title;
+
+  /// No description provided for @legalTerms2Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes responsable des informations que vous saisissez et du secret de votre mot de passe.'**
+  String get legalTerms2Body;
+
+  /// No description provided for @legalTerms3Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tontines'**
+  String get legalTerms3Title;
+
+  /// No description provided for @legalTerms3Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les règles d’une tontine (montant, rythme, ordre des tours, pénalités) sont fixées par son bureau. L’application les enregistre et les applique ; les engagements restent entre les membres.'**
+  String get legalTerms3Body;
+
+  /// No description provided for @legalTerms4Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achats à crédit'**
+  String get legalTerms4Title;
+
+  /// No description provided for @legalTerms4Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque commande affiche son prix, son échéancier et ses conditions (acompte, pénalités, cas d’abandon) avant d’être acceptée. Le client et la boutique s’engagent à les respecter.'**
+  String get legalTerms4Body;
+
+  /// No description provided for @legalTerms5Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiements dans l’application'**
+  String get legalTerms5Title;
+
+  /// No description provided for @legalTerms5Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un paiement fait dans l’application est conservé, puis versé à la boutique après la remise du produit. Si la boutique annule, il est rendu selon les conditions de la commande.'**
+  String get legalTerms5Body;
+
+  /// No description provided for @legalTerms6Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiements hors application'**
+  String get legalTerms6Title;
+
+  /// No description provided for @legalTerms6Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un paiement fait directement à la boutique se déclare avec une preuve. La boutique le confirme ou le conteste ; un paiement contesté ne compte pas tant qu’il n’est pas réglé.'**
+  String get legalTerms6Body;
+
+  /// No description provided for @legalTerms7Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problèmes et litiges'**
+  String get legalTerms7Title;
+
+  /// No description provided for @legalTerms7Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un problème se signale depuis la commande. La boutique répond, et l’argent protégé n’est pas versé tant que le problème n’est pas réglé.'**
+  String get legalTerms7Body;
+
+  /// No description provided for @legalTerms8Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Usages interdits'**
+  String get legalTerms8Title;
+
+  /// No description provided for @legalTerms8Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vendre un produit illégal, fournir une fausse preuve ou se faire passer pour quelqu’un d’autre est interdit.'**
+  String get legalTerms8Body;
+
+  /// No description provided for @legalTerms9Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Évolution'**
+  String get legalTerms9Title;
+
+  /// No description provided for @legalTerms9Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces conditions peuvent évoluer ; la date de la dernière mise à jour figure sur cette page.'**
+  String get legalTerms9Body;
+
+  /// No description provided for @legalSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos'**
+  String get legalSection;
 }
 
 class _AppLocalizationsDelegate

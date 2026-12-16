@@ -632,6 +632,7 @@ class _TableauArticles extends StatelessWidget {
         ),
         ColonneTableau(
           libelle: l10n.marketColShop,
+          masquerSous: 680,
           flex: 3,
           tri: (a, b) => a.boutique.nom.compareTo(b.boutique.nom),
           cellule: (a) => CelluleTitre(titre: a.boutique.nom, sousTitre: a.boutique.lieu),

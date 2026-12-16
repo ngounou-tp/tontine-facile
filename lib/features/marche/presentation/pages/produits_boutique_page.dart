@@ -258,8 +258,13 @@ class _ProduitsBureauState extends ConsumerState<_ProduitsBureau> {
                       etiquette: (d) => d == DisponibiliteProduit.surCommande ? l10n.productAvailabilityOnOrder : l10n.productAvailabilityInStock,
                       onChanged: (d) => setState(() => _dispos = d),
                     ),
-                    const Spacer(),
-                    ChampRecherche(indice: l10n.productsSearch, onChanged: (v) => setState(() => _recherche = v)),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: ChampRecherche(indice: l10n.productsSearch, onChanged: (v) => setState(() => _recherche = v)),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),

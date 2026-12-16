@@ -39,6 +39,8 @@ import '../features/marche/presentation/pages/demande_achat_page.dart';
 import '../features/marche/presentation/pages/lien_paiement_page.dart';
 import '../features/marche/presentation/pages/marche_page.dart';
 import '../features/marche/presentation/pages/mes_achats_page.dart';
+import '../features/marche/presentation/pages/paiements_page.dart';
+import '../features/legal/presentation/pages/page_legale.dart';
 import '../features/marche/presentation/pages/payer_achat_page.dart';
 import '../features/marche/presentation/pages/produit_form_page.dart';
 import '../features/marche/presentation/pages/produits_boutique_page.dart';
@@ -61,6 +63,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: refreshNotifier,
     redirect: (context, state) => AppRouter.redirect(ref, state),
     routes: AppRouter.routes,
+    // Adresse inconnue (lien abîmé, page déplacée) : page de la marque.
+    errorBuilder: (_, _) => const PageIntrouvable(),
   );
 });
 
@@ -85,6 +89,8 @@ abstract final class AppRouter {
   static const declarationsPath = '/declarations';
   static const groupesPath = '/groupes';
   static const nouveauMotDePassePath = '/nouveau-mot-de-passe';
+  static const confidentialitePath = '/confidentialite';
+  static const conditionsPath = '/conditions';
 
   // Marché : ouvert à tout compte connecté, avec ou sans groupe.
   static const marchePath = '/marche';
@@ -92,6 +98,8 @@ abstract final class AppRouter {
   static String demandeAchatPath(String boutiqueId, String produitId) =>
       '${boutiqueMarchePath(boutiqueId)}/produits/$produitId';
   static const achatsPath = '/achats';
+  /// Avant `achatPath` dans les routes : « paiements » n'est pas un achat.
+  static const mesPaiementsPath = '$achatsPath/paiements';
   static String achatPath(String commandeId) => '$achatsPath/$commandeId';
   static String payerAchatPath(String commandeId) => '${achatPath(commandeId)}/payer';
 
@@ -100,6 +108,7 @@ abstract final class AppRouter {
   static const nouveauProduitPath = '$produitsBoutiquePath/nouveau';
   static String produitPath(String produitId) => '$produitsBoutiquePath/$produitId';
   static const commandesBoutiquePath = '$boutiquePath/commandes';
+  static const paiementsBoutiquePath = '$boutiquePath/paiements';
   static String commandeBoutiquePath(String commandeId) => '$commandesBoutiquePath/$commandeId';
   static const statistiquesBoutiquePath = '$boutiquePath/statistiques';
   static const nouvelleVentePath = '$commandesBoutiquePath/nouvelle';
@@ -170,6 +179,16 @@ abstract final class AppRouter {
       name: 'nouveau-mot-de-passe',
       builder: (_, _) => const NouveauMotDePassePage(),
     ),
+    GoRoute(
+      path: confidentialitePath,
+      name: 'confidentialite',
+      builder: (_, _) => const PageLegale(document: DocumentLegal.confidentialite),
+    ),
+    GoRoute(
+      path: conditionsPath,
+      name: 'conditions',
+      builder: (_, _) => const PageLegale(document: DocumentLegal.conditions),
+    ),
     // Écrans de l'application connectée : la coque pose la navigation
     // propre à chaque plateforme (barre flottante, rail, barre latérale).
     ShellRoute(
@@ -204,6 +223,11 @@ abstract final class AppRouter {
           path: commandesBoutiquePath,
           name: 'commandes-boutique',
           builder: (_, _) => const CommandesBoutiquePage(),
+        ),
+        GoRoute(
+          path: paiementsBoutiquePath,
+          name: 'paiements-boutique',
+          builder: (_, _) => const PaiementsPage(boutique: true),
         ),
         GoRoute(
           path: nouvelleVentePath,
@@ -242,6 +266,11 @@ abstract final class AppRouter {
           path: achatsPath,
           name: 'achats',
           builder: (_, _) => const MesAchatsPage(),
+        ),
+        GoRoute(
+          path: mesPaiementsPath,
+          name: 'mes-paiements',
+          builder: (_, _) => const PaiementsPage(boutique: false),
         ),
         GoRoute(
           path: '$achatsPath/:commandeId',
@@ -354,6 +383,8 @@ abstract final class AppRouter {
     // Lien de paiement : ouvert à tous, avec ou sans compte, avant même la
     // découverte de l'app (le client arrive d'un message WhatsApp).
     if (location.startsWith('$lienPaiementRacine/')) return null;
+    // Textes légaux : lisibles par tous, à tout moment.
+    if (location == confidentialitePath || location == conditionsPath) return null;
 
     final sessionState = ref.read(sessionProvider);
 

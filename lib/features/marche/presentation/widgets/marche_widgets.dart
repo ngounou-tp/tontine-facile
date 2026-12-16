@@ -662,6 +662,64 @@ class LigneContact extends StatelessWidget {
   }
 }
 
+/// Confirmer ou contester un paiement déclaré hors application.
+class ExamenPaiement extends ConsumerWidget {
+  const ExamenPaiement({required this.paiement, required this.occupe, super.key});
+
+  final PaiementCommande paiement;
+  final bool occupe;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            onPressed: occupe
+                ? null
+                : () async {
+                    final motif = await demanderMotif(
+                      context,
+                      titre: l10n.shopPaymentContestTitle,
+                      indication: l10n.shopPaymentContestHint,
+                      confirmer: l10n.shopPaymentContest,
+                      destructif: true,
+                    );
+                    if (motif == null || !context.mounted) return;
+                    await lancerAction(
+                      context,
+                      ref,
+                      (depot) => depot.examinerPaiement(paiement.id, confirmer: false, motif: motif),
+                      succes: l10n.shopPaymentContested,
+                    );
+                  },
+            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, shape: const StadiumBorder()),
+            child: Text(l10n.shopPaymentContest, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: FilledButton(
+            onPressed: occupe
+                ? null
+                : () => lancerAction(
+                      context,
+                      ref,
+                      (depot) => depot.examinerPaiement(paiement.id, confirmer: true),
+                      succes: l10n.shopPaymentConfirmed(formatAmount(paiement.montant)),
+                    ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.success, shape: const StadiumBorder()),
+            child: Text(l10n.shopPaymentConfirm, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Pénalité contestée par le client : la lever, ou la maintenir en
+/// expliquant pourquoi.
 Future<void> montrerPreuve(BuildContext context, String chemin) {
   return showDialog<void>(
     context: context,
@@ -680,7 +738,16 @@ Future<void> montrerPreuve(BuildContext context, String chemin) {
             if (!instantane.hasData) {
               return const SizedBox(height: 240, child: ChargeurCentre());
             }
-            return InteractiveViewer(child: Image.memory(instantane.data!, fit: BoxFit.contain));
+            return InteractiveViewer(
+              child: Image.memory(
+                instantane.data!,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => const SizedBox(
+                  height: 240,
+                  child: Center(child: Icon(Icons.broken_image_outlined, color: AppColors.slate, size: 40)),
+                ),
+              ),
+            );
           },
         ),
       ),

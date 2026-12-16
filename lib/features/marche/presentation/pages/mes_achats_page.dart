@@ -11,6 +11,7 @@ import '../../../../domain/entities/marche.dart';
 import '../../../../domain/enums/categorie_boutique.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/carnet.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -124,6 +125,19 @@ class _MesAchatsPageState extends ConsumerState<MesAchatsPage> {
         final retrait = style == StyleAppli.android ? 0.0 : 72.0;
         return [
           _Synthese(achats: achats),
+          const SizedBox(height: AppSpacing.sm),
+          // Chaque paiement, sa preuve et son état.
+          AppCard(
+            onTap: () => context.push(AppRouter.mesPaiementsPath),
+            child: Row(
+              children: [
+                const Icon(Icons.receipt_rounded, color: AppColors.indigo),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: Text(l10n.paymentsMineTitle, style: AppTypography.bodyStrong)),
+                const Icon(Icons.chevron_right_rounded, color: AppColors.slate),
+              ],
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
           for (final (titre, liste) in [
             (l10n.purchasesToPay, aPayer),

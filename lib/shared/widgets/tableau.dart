@@ -55,6 +55,9 @@ class BandeChiffres extends StatelessWidget {
 
   final List<ChiffreCle> chiffres;
 
+  /// En dessous, un chiffre passe à la ligne : deux par rangée, puis un.
+  static const _largeurChiffreMin = 190.0;
+
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
@@ -63,16 +66,33 @@ class BandeChiffres extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.md),
         border: Border.all(color: AppColors.line),
       ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < chiffres.length; i++) ...[
-              if (i > 0) const VerticalDivider(width: 1, thickness: 1, color: AppColors.line),
-              Expanded(child: _Chiffre(chiffres[i])),
+      child: LayoutBuilder(
+        builder: (context, contraintes) {
+          final parRangee = (contraintes.maxWidth / _largeurChiffreMin).floor().clamp(1, chiffres.length);
+          // 3 sur 4 laisserait un orphelin : on équilibre (2 + 2).
+          final colonnes = parRangee >= chiffres.length ? chiffres.length : (parRangee >= 2 ? 2 : 1);
+          Widget rangee(List<ChiffreCle> lot) => IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < colonnes; i++) ...[
+                      if (i > 0) const VerticalDivider(width: 1, thickness: 1, color: AppColors.line),
+                      Expanded(child: i < lot.length ? _Chiffre(lot[i]) : const SizedBox.shrink()),
+                    ],
+                  ],
+                ),
+              );
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var debut = 0; debut < chiffres.length; debut += colonnes) ...[
+                if (debut > 0) const Divider(height: 1, thickness: 1, color: AppColors.line),
+                rangee(chiffres.sublist(debut, (debut + colonnes).clamp(0, chiffres.length))),
+              ],
             ],
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -126,7 +146,12 @@ class ColonneTableau<T> {
     this.alignement = Alignment.centerLeft,
     this.tri,
     this.marge = EdgeInsets.zero,
+    this.masquerSous,
   });
+
+  /// Largeur du tableau sous laquelle la colonne disparaît (fenêtre étroite) :
+  /// les colonnes secondaires cèdent la place, l'essentiel reste lisible.
+  final double? masquerSous;
 
   final String libelle;
   final Widget Function(T ligne) cellule;
@@ -205,6 +230,14 @@ class _TableauDonneesState<T> extends State<TableauDonnees<T>> {
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, contraintes) => _tableau(context, contraintes.maxWidth));
+  }
+
+  Widget _tableau(BuildContext context, double largeur) {
+    final colonnes = [
+      for (var i = 0; i < widget.colonnes.length; i++)
+        if (widget.colonnes[i].masquerSous == null || largeur >= widget.colonnes[i].masquerSous!) i,
+    ];
     final total = widget.lignes.length;
     final debut = _page * widget.taillePage;
     final visibles = _triees.skip(debut).take(widget.taillePage).toList();
@@ -220,7 +253,7 @@ class _TableauDonneesState<T> extends State<TableauDonnees<T>> {
       ),
       child: Row(
         children: [
-          for (var i = 0; i < widget.colonnes.length; i++)
+          for (final i in colonnes)
             _cellule(
               widget.colonnes[i],
               _EnTeteColonne(
@@ -266,7 +299,7 @@ class _TableauDonneesState<T> extends State<TableauDonnees<T>> {
                   derniere: i == visibles.length - 1,
                   choisie: widget.estChoisie?.call(visibles[i]) ?? false,
                   onTap: widget.onTap == null ? null : () => widget.onTap!(visibles[i]),
-                  children: [for (final c in widget.colonnes) _cellule(c, c.cellule(visibles[i]))],
+                  children: [for (final c in colonnes) _cellule(widget.colonnes[c], widget.colonnes[c].cellule(visibles[i]))],
                 ),
             if (total > widget.taillePage)
               DecoratedBox(
@@ -710,7 +743,7 @@ Future<void> ouvrirPanneauLateral(BuildContext context, {required String titre, 
         child: Material(
         type: MaterialType.transparency,
         child: SizedBox(
-          width: largeur,
+          width: largeur.clamp(0, MediaQuery.sizeOf(contexte).width * 0.92),
           height: double.infinity,
           child: SafeArea(
             child: Column(

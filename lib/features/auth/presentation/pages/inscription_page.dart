@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../legal/presentation/pages/page_legale.dart' show LiensLegaux;
 import '../../../../app/theme.dart';
 import '../../application/auth_controller.dart';
 import '../../../../data/services/inscription_service.dart';
@@ -98,6 +99,14 @@ class _InscriptionPageState extends ConsumerState<InscriptionPage> {
             onSubmit: _inscrire,
             busy: busy,
           ),
+          // Le consentement, quand l'écran a la place : l'inscription tient
+          // sans défiler sur un petit Android (les textes restent dans les
+          // Réglages et au pied de la page d'accueil).
+          if (MediaQuery.sizeOf(context).height >= 720) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.legalSignupConsent, style: AppTypography.micro, textAlign: TextAlign.center),
+            const LiensLegaux(),
+          ],
         ],
       ),
     );
