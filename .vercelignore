@@ -1,0 +1,16 @@
+# Envoyé à Vercel : seulement ce qu'il faut pour construire la version web
+# (scripts/vercel_build.sh). Les réglages réels viennent des variables du
+# projet Vercel, jamais d'un fichier.
+/build
+/.dart_tool
+/.flutter-sdk
+/android
+/ios
+/designs
+/docs
+/firestore-tests
+/functions
+/supabase
+/test
+/env/*.json
+*.log

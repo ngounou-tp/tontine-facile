@@ -1,5 +1,6 @@
 #!/bin/bash
-# Construit la version web et la publie sur Vercel.
+# Construit la version web et la publie sur Vercel depuis ce poste. Chaque
+# push sur le dépôt est déjà publié par Vercel (vercel.json, dépôt connecté).
 #
 #   scripts/deploy_web.sh dev            # projet Supabase de développement
 #   scripts/deploy_web.sh dev --preview  # URL d'aperçu, sans toucher au site
@@ -19,20 +20,17 @@ FICHIER="env/$ENV.json"
 [ -f "$FICHIER" ] || { echo "$FICHIER introuvable (copier $FICHIER.example)." >&2; exit 1; }
 APP_WEB_URL="${APP_WEB_URL:-https://djanguibook.vercel.app}"
 
-flutter build web --release \
-  --dart-define-from-file="$FICHIER" \
-  --dart-define=APP_WEB_URL="$APP_WEB_URL"
+# Même build que Vercel à chaque push (scripts/vercel_build.sh).
+APP_ENV_NAME="$ENV" APP_WEB_URL="$APP_WEB_URL" bash scripts/vercel_build.sh
 
-# Fichiers de vérification des liens d'application (Android App Links :
-# /.well-known/assetlinks.json) : copiés explicitement, un dossier caché
-# n'étant pas garanti par le build.
-if [ -d web/.well-known ]; then
-  mkdir -p build/web/.well-known
-  cp web/.well-known/* build/web/.well-known/
-fi
+# Réglages de service (réécritures, en-têtes) de vercel.json, sans ceux du
+# build : ici, Vercel publie build/web tel quel.
+node -e '
+  const fs = require("fs");
+  const c = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
+  for (const k of ["framework", "installCommand", "buildCommand", "outputDirectory"]) delete c[k];
+  fs.writeFileSync("build/web/vercel.json", JSON.stringify(c, null, 2));'
 
-# web/vercel.json (réécritures vers index.html, en-têtes) est copié dans
-# build/web par le build ; Vercel publie ce dossier tel quel.
 VERCEL=(npx -y vercel@latest)
 JETON=()
 [ -n "${VERCEL_TOKEN:-}" ] && JETON=(--token "$VERCEL_TOKEN")

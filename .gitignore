@@ -76,3 +76,6 @@ node_modules/
 
 .vercel
 .env*
+
+# SDK Flutter installé par scripts/vercel_build.sh sur les machines de build.
+.flutter-sdk/

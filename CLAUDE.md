@@ -28,7 +28,8 @@ Pour tout travail sur l'interface (écran, widget, thème, animation dans `lib/`
 - Déploiement : `supabase/deploy.sh dev` puis, une fois validé, `supabase/deploy.sh prod`
 - Edge Functions (Deno) : `cd supabase/functions && deno test tests/*.ts`
 - Web (Vercel, backend dev tant que la prod n'existe pas) : `scripts/deploy_web.sh dev` (`--preview` pour
-  une adresse de prévisualisation) ; en continu via `.github/workflows/web.yml` sur `develop`. Les liens de
+  une adresse de prévisualisation) ; en continu : chaque push est construit par Vercel (dépôt connecté, `vercel.json` → `scripts/vercel_build.sh`,
+  variables `SUPABASE_URL`/`SUPABASE_ANON_KEY`/`GOOGLE_SERVER_CLIENT_ID` dans le projet Vercel). Les liens de
   paiement publics (`/p/<jeton>`) vivent sur cette version web.
 
 ## Backend
