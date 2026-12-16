@@ -1,10 +1,11 @@
 name: Web (Vercel)
 
 # Publie la version web sur Vercel à chaque push sur develop, contre le
-# projet Supabase de DÉVELOPPEMENT (paiements simulés). Sauté tant que les
-# secrets ne sont pas configurés :
+# projet Supabase de DÉVELOPPEMENT (paiements simulés). Secrets du dépôt
+# (scripts/ci_secrets.sh les copie depuis .vercel/ et env/dev.json) :
 #   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
 #   DEV_SUPABASE_URL, DEV_SUPABASE_ANON_KEY (clé publique), GOOGLE_SERVER_CLIENT_ID (facultatif)
+# Un secret manquant fait échouer le job : jamais de « succès » sans publication.
 on:
   push:
     branches: [develop]
@@ -23,17 +24,25 @@ jobs:
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - name: Secrets présents ?
-        id: secrets
-        run: echo "ok=${{ secrets.VERCEL_TOKEN != '' && secrets.DEV_SUPABASE_URL != '' }}" >> "$GITHUB_OUTPUT"
-      - if: steps.secrets.outputs.ok == 'true'
-        uses: actions/checkout@v4
-      - if: steps.secrets.outputs.ok == 'true'
-        uses: subosito/flutter-action@v2
+        env:
+          DEV_SUPABASE_URL: ${{ secrets.DEV_SUPABASE_URL }}
+          DEV_SUPABASE_ANON_KEY: ${{ secrets.DEV_SUPABASE_ANON_KEY }}
+        run: |
+          manquants=()
+          for nom in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID DEV_SUPABASE_URL DEV_SUPABASE_ANON_KEY; do
+            [ -n "${!nom:-}" ] || manquants+=("$nom")
+          done
+          if [ ${#manquants[@]} -gt 0 ]; then
+            echo "::error::Secrets GitHub manquants : ${manquants[*]} (lancer scripts/ci_secrets.sh). Rien n'est publié."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.44.4
           cache: true
-      - if: steps.secrets.outputs.ok == 'true'
-        name: env/dev.json
+      - name: env/dev.json
         env:
           SUPABASE_URL: ${{ secrets.DEV_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.DEV_SUPABASE_ANON_KEY }}
@@ -42,7 +51,5 @@ jobs:
           mkdir -p env
           jq -n --arg url "$SUPABASE_URL" --arg key "$SUPABASE_ANON_KEY" --arg google "$GOOGLE_SERVER_CLIENT_ID" \
             '{APP_ENV: "dev", SUPABASE_URL: $url, SUPABASE_ANON_KEY: $key, GOOGLE_SERVER_CLIENT_ID: $google}' > env/dev.json
-      - if: steps.secrets.outputs.ok == 'true'
-        run: flutter pub get
-      - if: steps.secrets.outputs.ok == 'true'
-        run: bash scripts/deploy_web.sh dev
+      - run: flutter pub get
+      - run: bash scripts/deploy_web.sh dev

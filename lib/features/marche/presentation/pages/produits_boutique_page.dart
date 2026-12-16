@@ -192,10 +192,7 @@ class _ProduitsBureauState extends ConsumerState<_ProduitsBureau> {
           AppButton(
             label: l10n.shopProductEdit,
             icon: Icons.edit_outlined,
-            onPressed: () {
-              Navigator.of(context).pop();
-              context.push(AppRouter.produitPath(p.id));
-            },
+            onPressed: () => ouvrirDepuisPanneau(context, AppRouter.produitPath(p.id)),
           ),
         ],
       ),

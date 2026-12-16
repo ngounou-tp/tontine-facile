@@ -15,6 +15,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_pill.dart';
 import '../../../../shared/widgets/aurora.dart';
 import '../../../../shared/widgets/carnet.dart';
+import '../../../../shared/widgets/rangee_cartes.dart';
 import '../../../../shared/widgets/tableau.dart' show InfoBulle;
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/error_view.dart';
@@ -538,7 +539,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
         enfants: [
           // Chaque rangée : des cartes de même hauteur, titres et premiers
           // champs alignés d'une carte à l'autre.
-          _Rangee(cellules: [
+          RangeeCartes(cellules: [
             section(titreSection(l10n.productSectionInfo), [
               photo, espace, nom, espace, description,
               if (champCategorie != null) ...[espace, champCategorie],
@@ -558,7 +559,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
               ),
             ]),
           ]),
-          _Rangee(cellules: [
+          RangeeCartes(cellules: [
             section(titreSection(l10n.productSectionPrice), [
               _Ligne([champPrix, stepEcheances]),
               espace, rythme, const SizedBox(height: AppSpacing.sm), apercuPlan,
@@ -571,7 +572,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
               _Ligne([annulation, ?stepFrais]),
             ]),
           ]),
-          _Rangee(cellules: [
+          RangeeCartes(cellules: [
             section(titreSection(l10n.productSectionStock), [
               _Ligne([disponibilite, champGarantie, champLivraison], largeurMin: 220),
             ]),
@@ -694,67 +695,6 @@ class _ApercuMarche extends StatelessWidget {
 /// Hauteur commune des contrôles du formulaire au bureau (celle d'un champ
 /// texte du thème).
 const _hauteurChamp = 56.0;
-
-/// Une rangée de cartes de même hauteur, côte à côte : les titres et les
-/// premiers champs tombent à la même hauteur d'une carte à l'autre. Trop
-/// étroite, la rangée empile ses cartes.
-class _Rangee extends StatelessWidget {
-  const _Rangee({required this.cellules});
-
-  final List<Widget> cellules;
-
-  static const _gouttiere = AppSpacing.md;
-  static const _largeurCelluleMin = 380.0;
-
-  static const _fond = DecoratedBox(
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.all(Radius.circular(AppSpacing.md)),
-      border: Border.fromBorderSide(BorderSide(color: AppColors.line)),
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    Widget contenu(Widget c) => Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: c);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: _gouttiere),
-      child: LayoutBuilder(
-        builder: (context, contraintes) {
-          final n = cellules.length;
-          if (n > 1 && (contraintes.maxWidth - _gouttiere * (n - 1)) / n < _largeurCelluleMin) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < n; i++) ...[
-                  if (i > 0) const SizedBox(height: _gouttiere),
-                  Stack(children: [const Positioned.fill(child: _fond), contenu(cellules[i])]),
-                ],
-              ],
-            );
-          }
-          Widget rangee(Widget Function(int) cellule, {CrossAxisAlignment alignement = CrossAxisAlignment.start}) => Row(
-                crossAxisAlignment: alignement,
-                children: [
-                  for (var i = 0; i < n; i++) ...[
-                    if (i > 0) const SizedBox(width: _gouttiere),
-                    Expanded(child: cellule(i)),
-                  ],
-                ],
-              );
-          // Les fonds prennent la hauteur de la plus haute carte : aucune
-          // mesure intrinsèque, donc aucun widget exclu.
-          return Stack(
-            children: [
-              Positioned.fill(child: rangee((_) => _fond, alignement: CrossAxisAlignment.stretch)),
-              rangee((i) => contenu(cellules[i])),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
 
 /// Champs côte à côte, alignés par le haut, à parts égales. Une place vide
 /// (`null`) garde la grille. Trop étroite, la ligne les empile.

@@ -468,6 +468,30 @@ void main() {
       expect(find.text('Plan de paiement'), findsOneWidget);
     });
 
+    testWidgets('bureau : du panneau à la fiche complète, le panneau se ferme ; fiche en cartes alignées', (tester) async {
+      final id = await demandeDe('Paul');
+      await marche.repondreDemande(id, accepter: true);
+      await pump(tester, AppRouter.commandesBoutiquePath, taille: const Size(1440, 1000));
+
+      await tester.tap(find.text('Paul').first);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Fermer'), findsOneWidget);
+
+      await tester.tap(bouton('Ouvrir la commande'));
+      await tester.pumpAndSettle();
+
+      // Plus de panneau ni de voile par-dessus la fiche.
+      expect(find.byTooltip('Fermer'), findsNothing);
+      expect(find.text('Ouvrir la commande'), findsNothing);
+      // Récapitulatif face à l'action du moment, titres à la même hauteur ;
+      // puis le plan face aux paiements.
+      expect(find.text('Téléviseur 43 pouces'), findsWidgets);
+      expect(tester.getTopLeft(find.text('Récapitulatif')).dy, tester.getTopLeft(find.textContaining('Prochaine échéance')).dy);
+      final plan = tester.getTopLeft(find.text('Plan de paiement'));
+      expect(tester.getTopLeft(find.text('Client')).dy, lessThan(plan.dy));
+      expect(find.text('Je passe le samedi.'), findsOneWidget);
+    });
+
     testWidgets('refuser exige un motif, transmis au client', (tester) async {
       final id = await demandeDe('Paul');
       await pump(tester, AppRouter.commandeBoutiquePath(id));

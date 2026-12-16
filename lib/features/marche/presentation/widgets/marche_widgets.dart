@@ -623,9 +623,10 @@ String texteRepartition(AppLocalizations l10n, RepartitionAbandon r, {required b
 
 /// Nom et numéro de l'autre partie, numéro copiable en un geste.
 class LigneContact extends StatelessWidget {
-  const LigneContact({required this.titre, required this.nom, required this.telephone, super.key});
+  const LigneContact({required this.nom, required this.telephone, this.titre, super.key});
 
-  final String titre;
+  /// Petit libellé au-dessus du nom (« Client ») ; omis sous un titre de section.
+  final String? titre;
   final String nom;
   final String telephone;
 
@@ -642,7 +643,7 @@ class LigneContact extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(titre, style: AppTypography.micro),
+              if (titre case final titre?) Text(titre, style: AppTypography.micro),
               Text(nom, style: AppTypography.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
               Text(affiche, style: AppTypography.secondary.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
             ],

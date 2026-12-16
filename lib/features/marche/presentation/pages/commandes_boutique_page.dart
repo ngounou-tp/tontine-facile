@@ -302,10 +302,7 @@ class _CommandesBureauState extends ConsumerState<_CommandesBureau> {
           AppButton(
             label: l10n.ordersOpen,
             icon: Icons.open_in_new_rounded,
-            onPressed: () {
-              Navigator.of(context).pop();
-              context.push(AppRouter.commandeBoutiquePath(c.id));
-            },
+            onPressed: () => ouvrirDepuisPanneau(context, AppRouter.commandeBoutiquePath(c.id)),
           ),
         ],
       ),

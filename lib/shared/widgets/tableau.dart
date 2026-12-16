@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
@@ -715,6 +716,16 @@ class FiltreDeroulant<T> extends StatelessWidget {
       },
     );
   }
+}
+
+/// Quitte le panneau latéral pour la fiche complète : le panneau se ferme
+/// d'abord, puis la page s'ouvre. [context] peut être celui de la page sous
+/// le panneau : le panneau vit sur le navigateur racine, pas sur celui de la
+/// coque, d'où la recherche explicite.
+void ouvrirDepuisPanneau(BuildContext context, String chemin) {
+  final routeur = GoRouter.of(context);
+  Navigator.of(context, rootNavigator: true).popUntil((route) => route is! PopupRoute);
+  routeur.push(chemin);
 }
 
 /// Panneau de détail qui glisse depuis la droite, par-dessus un tableau
