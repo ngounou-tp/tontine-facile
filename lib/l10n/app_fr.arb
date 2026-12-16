@@ -1806,7 +1806,6 @@
   "docPaymentsCount": "Nombre de paiements",
   "docFingerprint": "Empreinte SHA-256 du contenu",
   "docFingerprintHelp": "Recalculée depuis DjanguiBook, elle prouve que ce document n’a pas été modifié.",
-  "docShare": "Partager le PDF",
   "docAttestationButton": "Attestation de paiement (PDF)",
   "docError": "Le document n’a pas pu être créé. Réessayez.",
   "rescheduleAccepted": "Nouveau plan accepté.",
@@ -3555,5 +3554,11 @@
   "legalTerms8Body": "Vendre un produit illégal, fournir une fausse preuve ou se faire passer pour quelqu’un d’autre est interdit.",
   "legalTerms9Title": "Évolution",
   "legalTerms9Body": "Ces conditions peuvent évoluer ; la date de la dernière mise à jour figure sur cette page.",
-  "legalSection": "À propos"
+  "legalSection": "À propos",
+  "receiptButton": "Reçu",
+  "receiptDownload": "Télécharger le reçu (PDF)",
+  "receiptReadyShop": "Reçu officiel de la boutique : envoyez-le au client par WhatsApp ou partagez le PDF.",
+  "receiptReadyMine": "Votre reçu officiel, émis par la boutique : gardez-le comme preuve de paiement.",
+  "receiptPendingHint": "Le reçu sera créé dès que le paiement sera confirmé.",
+  "navAlerts": "Alertes"
 }

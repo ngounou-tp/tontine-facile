@@ -6,6 +6,7 @@ import '../../../../app/theme.dart';
 import '../../../../core/documents/documents_pdf.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
+import '../../../../core/utils/partage.dart';
 import '../../../../data/repositories/marche_repository.dart';
 import '../../../../domain/entities/marche.dart';
 import '../../../../domain/enums/categorie_boutique.dart';
@@ -19,6 +20,7 @@ import '../../../auth/presentation/widgets/auth_form.dart' show messageErreurAut
 import '../../../boutique/presentation/widgets/categorie_grid.dart' show CategorieBoutiqueIcone;
 import '../../application/marche_providers.dart';
 import '../../../../shared/widgets/chargeur_tontine.dart';
+import '../../../../shared/widgets/feuille_adaptative.dart';
 
 /// Visuel d'un produit ou d'une boutique sans photo : une tuile teintée
 /// propre à son nom (toujours la même) et l'icône de sa catégorie.
@@ -235,12 +237,7 @@ class LignePaiement extends StatelessWidget {
                   ],
                 ),
               ),
-              if (onRecu != null && numero != null)
-                IconButton(
-                  tooltip: l10n.receiptShare,
-                  icon: const Icon(Icons.ios_share_rounded, color: AppColors.indigo),
-                  onPressed: onRecu,
-                ),
+              if (onRecu case final onRecu? when numero != null) BoutonRecu(onPressed: onRecu),
               if (chemin != null)
                 IconButton(
                   tooltip: l10n.purchaseViewProof,
@@ -907,5 +904,168 @@ Future<void> partagerDocument(BuildContext context, Future<Uint8List> Function()
     await DocumentsPdf.partager(await creer(), nomFichier);
   } catch (_) {
     messager.showSnackBar(SnackBar(content: Text(erreur)));
+  }
+}
+
+// ------------------------------------------------------------ reçus
+
+/// Un paiement acquis porte un reçu numéroté par le serveur (confirmé, protégé
+/// ou versé) : avant, pas de reçu.
+bool recuDisponible(PaiementCommande paiement) => paiement.statut.acquis && paiement.numeroRecu != null;
+
+/// Le reçu en PDF : partagé (téléphone) ou téléchargé (web).
+Future<void> telechargerRecu(BuildContext context, Commande commande, PaiementCommande paiement) =>
+    partagerDocument(context, () => DocumentsPdf.recu(commande, paiement), 'recu-${paiement.numeroRecu}.pdf');
+
+/// Le reçu par WhatsApp, au numéro du client : numéro de reçu, montant, date,
+/// payé et reste dû.
+Future<void> envoyerRecuWhatsApp(BuildContext context, Commande commande, PaiementCommande paiement) async {
+  final l10n = context.l10n;
+  final messager = ScaffoldMessenger.of(context);
+  final ouvert = await ouvrirWhatsApp(
+    telephone: commande.telephoneClient,
+    message: l10n.receiptWhatsappText(
+      '${paiement.numeroRecu ?? ''}',
+      commande.nomBoutique,
+      formatAmount(paiement.montant),
+      formatDate(paiement.datePaiement),
+      commande.nomProduit,
+      formatAmount(commande.paye),
+      formatAmount(commande.du),
+    ),
+  );
+  if (!ouvert) messager.showSnackBar(SnackBar(content: Text(l10n.whatsappUnavailable)));
+}
+
+/// Reçu d'un paiement : côté boutique, WhatsApp au client ou PDF ; côté
+/// client, le PDF directement.
+Future<void> envoyerRecu(BuildContext context, Commande commande, PaiementCommande paiement, {bool boutique = true}) async {
+  if (!boutique) return telechargerRecu(context, commande, paiement);
+  final l10n = context.l10n;
+  final choix = await montrerFeuille<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.chat_outlined, color: AppColors.success),
+            title: Text(l10n.receiptSendWhatsapp),
+            subtitle: Text(commande.nomClient),
+            onTap: () => Navigator.of(context).pop('whatsapp'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.indigo),
+            title: Text(l10n.receiptDownload),
+            onTap: () => Navigator.of(context).pop('pdf'),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (!context.mounted) return;
+  switch (choix) {
+    case 'whatsapp':
+      await envoyerRecuWhatsApp(context, commande, paiement);
+    case 'pdf':
+      await telechargerRecu(context, commande, paiement);
+  }
+}
+
+/// Le reçu d'un paiement, en clair dans son détail : numéro, à quoi il sert,
+/// et les gestes pour l'envoyer ou le garder. Paiement encore à vérifier :
+/// quand le reçu viendra. Contesté ou remboursé : rien.
+class CarteRecu extends StatelessWidget {
+  const CarteRecu({required this.commande, required this.paiement, required this.boutique, super.key});
+
+  final Commande commande;
+  final PaiementCommande paiement;
+
+  /// Vu par la boutique (envoi au client) ou par le client (téléchargement).
+  final bool boutique;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final numero = paiement.numeroRecu;
+    if (!recuDisponible(paiement)) {
+      if (paiement.statut != StatutPaiementCommande.enAttente) return const SizedBox.shrink();
+      return Row(
+        children: [
+          const Icon(Icons.receipt_long_outlined, size: 18, color: AppColors.slate),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(child: Text(l10n.receiptPendingHint, style: AppTypography.secondary)),
+        ],
+      );
+    }
+    final telecharger = AppButton(
+      label: l10n.receiptDownload,
+      icon: Icons.picture_as_pdf_outlined,
+      variant: boutique ? AppButtonVariant.secondary : AppButtonVariant.primary,
+      onPressed: () => telechargerRecu(context, commande, paiement),
+    );
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: AppColors.indigoSoft, borderRadius: BorderRadius.circular(AppSpacing.sm)),
+                child: const Icon(Icons.receipt_long_rounded, color: AppColors.indigo, size: 22),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.receiptNumber('$numero'), style: AppTypography.bodyStrong),
+                    Text(boutique ? l10n.receiptReadyShop : l10n.receiptReadyMine, style: AppTypography.secondary),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (boutique) ...[
+            AppButton(
+              label: l10n.receiptSendWhatsapp,
+              icon: Icons.chat_outlined,
+              onPressed: () => envoyerRecuWhatsApp(context, commande, paiement),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          telecharger,
+        ],
+      ),
+    );
+  }
+}
+
+/// Bouton « Reçu » d'une ligne de paiement (tableau, carte, historique).
+class BoutonRecu extends StatelessWidget {
+  const BoutonRecu({required this.onPressed, super.key});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return TextButton.icon(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs), minimumSize: const Size(0, 32)),
+      icon: const Icon(Icons.receipt_long_rounded, size: 18),
+      label: Text(l10n.receiptButton, maxLines: 1),
+    );
   }
 }

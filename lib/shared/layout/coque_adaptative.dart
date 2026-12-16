@@ -245,7 +245,7 @@ class BarreOnglets extends ConsumerWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                onglets[i].libelle(l10n),
+                                onglets[i].libelleOnglet(l10n),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.micro.copyWith(
@@ -276,7 +276,8 @@ class BarreOnglets extends ConsumerWidget {
           NavigationDestination(
             icon: icone(s, actif: false),
             selectedIcon: icone(s, actif: true),
-            label: s.libelle(l10n),
+            label: s.libelleOnglet(l10n),
+            tooltip: s.libelle(l10n),
           ),
       ],
     );

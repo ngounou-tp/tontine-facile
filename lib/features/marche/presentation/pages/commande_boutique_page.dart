@@ -7,7 +7,6 @@ import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
 import '../../../../shared/widgets/carnet.dart' show ActionCarnet, PageCarnet, StyleAppli, StyleAppliContexte;
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/documents/documents_pdf.dart';
 import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/partage.dart';
@@ -271,54 +270,6 @@ class CommandeBoutiquePage extends ConsumerWidget {
     );
     if (motif == null || !context.mounted) return;
     await lancerAction(context, ref, (depot) => depot.annulerCommande(commande.id, motif), succes: l10n.shopOrderCancelled);
-  }
-}
-
-/// Reçu d'un paiement : message WhatsApp au client, ou PDF à partager.
-Future<void> envoyerRecu(BuildContext context, Commande commande, PaiementCommande paiement) async {
-  final l10n = context.l10n;
-  final choix = await montrerFeuille<String>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.chat_outlined, color: AppColors.success),
-            title: Text(l10n.receiptSendWhatsapp),
-            subtitle: Text(commande.nomClient),
-            onTap: () => Navigator.of(context).pop('whatsapp'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.indigo),
-            title: Text(l10n.docShare),
-            onTap: () => Navigator.of(context).pop('pdf'),
-          ),
-        ],
-      ),
-    ),
-  );
-  if (!context.mounted) return;
-  switch (choix) {
-    case 'whatsapp':
-      final ouvert = await ouvrirWhatsApp(
-        telephone: commande.telephoneClient,
-        message: l10n.receiptWhatsappText(
-          '${paiement.numeroRecu ?? ''}',
-          commande.nomBoutique,
-          formatAmount(paiement.montant),
-          formatDate(paiement.datePaiement),
-          commande.nomProduit,
-          formatAmount(commande.paye),
-          formatAmount(commande.du),
-        ),
-      );
-      if (!ouvert && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.whatsappUnavailable)));
-      }
-    case 'pdf':
-      await partagerDocument(context, () => DocumentsPdf.recu(commande, paiement), 'recu-${paiement.numeroRecu}.pdf');
   }
 }
 

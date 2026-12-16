@@ -3111,9 +3111,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Recalculée depuis DjanguiBook, elle prouve que ce document n’a pas été modifié.';
 
   @override
-  String get docShare => 'Partager le PDF';
-
-  @override
   String get docAttestationButton => 'Attestation de paiement (PDF)';
 
   @override
@@ -5813,4 +5810,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalSection => 'À propos';
+
+  @override
+  String get receiptButton => 'Reçu';
+
+  @override
+  String get receiptDownload => 'Télécharger le reçu (PDF)';
+
+  @override
+  String get receiptReadyShop =>
+      'Reçu officiel de la boutique : envoyez-le au client par WhatsApp ou partagez le PDF.';
+
+  @override
+  String get receiptReadyMine =>
+      'Votre reçu officiel, émis par la boutique : gardez-le comme preuve de paiement.';
+
+  @override
+  String get receiptPendingHint =>
+      'Le reçu sera créé dès que le paiement sera confirmé.';
+
+  @override
+  String get navAlerts => 'Alertes';
 }

@@ -878,7 +878,6 @@
   "docPaymentsCount": "Number of payments",
   "docFingerprint": "SHA-256 fingerprint of the content",
   "docFingerprintHelp": "Recomputed from DjanguiBook, it proves this document has not been altered.",
-  "docShare": "Share the PDF",
   "docAttestationButton": "Payment certificate (PDF)",
   "docError": "The document could not be created. Try again.",
   "rescheduleAccepted": "New plan accepted.",
@@ -1611,5 +1610,11 @@
   "legalTerms8Body": "Selling an illegal product, providing a false proof or pretending to be someone else is forbidden.",
   "legalTerms9Title": "Changes",
   "legalTerms9Body": "These terms may change; the date of the last update is shown on this page.",
-  "legalSection": "About"
+  "legalSection": "About",
+  "receiptButton": "Receipt",
+  "receiptDownload": "Download the receipt (PDF)",
+  "receiptReadyShop": "The shop's official receipt: send it to the customer on WhatsApp or share the PDF.",
+  "receiptReadyMine": "Your official receipt, issued by the shop: keep it as proof of payment.",
+  "receiptPendingHint": "The receipt is created as soon as the payment is confirmed.",
+  "navAlerts": "Alerts"
 }

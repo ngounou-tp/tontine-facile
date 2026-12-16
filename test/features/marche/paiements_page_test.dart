@@ -19,6 +19,7 @@ import 'package:tontinefacile/features/boutique/application/boutique_providers.d
 import 'package:tontinefacile/features/caisse_tontine/application/caisse_providers.dart';
 import 'package:tontinefacile/features/marche/application/marche_providers.dart';
 import 'package:tontinefacile/features/notifications/application/notifications_providers.dart';
+import 'package:tontinefacile/shared/widgets/app_button.dart';
 
 import '../../support/fakes.dart';
 
@@ -176,6 +177,39 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Confirmé'), findsWidgets);
+  });
+
+  testWidgets('reçu : annoncé avant confirmation, puis à envoyer par WhatsApp ou en PDF (boutique)', (tester) async {
+    tenirLaBoutique();
+    final id = await paiementDeclare();
+    await pump(tester, AppRouter.paiementsBoutiquePath, taille: const Size(1440, 1000));
+
+    await tester.tap(find.text('Paul Essomba'));
+    await tester.pumpAndSettle();
+    expect(find.text('Le reçu sera créé dès que le paiement sera confirmé.'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirmer').last);
+    await tester.pumpAndSettle();
+
+    final numero = marche.commandes[id]!.paiements.single.numeroRecu;
+    expect(numero, isNotNull);
+    expect(find.text('Reçu n° $numero'), findsWidgets);
+    expect(find.widgetWithText(AppButton, 'Envoyer par WhatsApp'), findsOneWidget);
+    expect(find.widgetWithText(AppButton, 'Télécharger le reçu (PDF)'), findsOneWidget);
+    // Dans le tableau aussi, sous le panneau.
+    expect(find.widgetWithText(TextButton, 'Reçu'), findsOneWidget);
+  });
+
+  testWidgets('reçu : le client le télécharge depuis son paiement confirmé', (tester) async {
+    final id = await paiementDeclare();
+    await marche.examinerPaiement(marche.commandes[id]!.paiements.single.id, confirmer: true);
+    await pump(tester, AppRouter.mesPaiementsPath);
+
+    expect(find.widgetWithText(TextButton, 'Reçu'), findsOneWidget);
+    await tester.tap(find.text('Électro Akwa'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppButton, 'Télécharger le reçu (PDF)'), findsOneWidget);
+    expect(find.widgetWithText(AppButton, 'Envoyer par WhatsApp'), findsNothing);
   });
 
   testWidgets('client : un paiement contesté se déclare à nouveau', (tester) async {

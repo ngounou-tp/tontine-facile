@@ -281,6 +281,13 @@ class _PaiementsPageState extends ConsumerState<PaiementsPage> {
               largeur: 132,
               cellule: (l) => StatutPaiementPill(statut: l.paiement.statut),
             ),
+            ColonneTableau(
+              libelle: l10n.receiptButton,
+              largeur: 96,
+              cellule: (l) => recuDisponible(l.paiement)
+                  ? BoutonRecu(onPressed: () => envoyerRecu(context, l.commande, l.paiement, boutique: widget.boutique))
+                  : const SizedBox.shrink(),
+            ),
           ],
         ),
       ],
@@ -505,7 +512,10 @@ class _CartePaiement extends ConsumerWidget {
                   style: AppTypography.micro.copyWith(fontWeight: FontWeight.w500),
                 ),
               ),
-              _PreuveOuReference(paiement: p),
+              // Preuve et reçu côte à côte : la preuve cède la place (libellé
+              // abrégé) plutôt que de déborder sur un petit téléphone.
+              Flexible(child: _PreuveOuReference(paiement: p)),
+              if (recuDisponible(p)) BoutonRecu(onPressed: () => envoyerRecu(context, c, p, boutique: boutique)),
             ],
           ),
           if (boutique && p.statut == StatutPaiementCommande.enAttente) ...[
@@ -607,7 +617,6 @@ class _DetailPaiement extends ConsumerWidget {
               info(l10n.paymentsColMode, p.mode.label(l10n)),
               if (p.operateur != null) info(l10n.paymentsOperator, p.operateur!.label(l10n)),
               if (p.referenceFournisseur != null) info(l10n.paymentsReference, p.referenceFournisseur!),
-              if (p.numeroRecu != null) info(l10n.receiptNumber('').trim(), '${p.numeroRecu}'),
               info(l10n.paymentsPaidOn, formatDate(p.datePaiement)),
               info(l10n.paymentsDeclaredOn, formatDate(p.creeLe)),
               if (boutique) info(l10n.purchasePhone, NumeroCameroun.lire(c.telephoneClient)?.affiche ?? c.telephoneClient),
@@ -617,6 +626,10 @@ class _DetailPaiement extends ConsumerWidget {
         if (p.note != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(p.note!, style: AppTypography.secondary),
+        ],
+        if (recuDisponible(p) || p.statut == StatutPaiementCommande.enAttente) ...[
+          const SizedBox(height: AppSpacing.md),
+          CarteRecu(commande: c, paiement: p, boutique: boutique),
         ],
         if (p.mode == ModePaiement.horsApplication) ...[
           const SizedBox(height: AppSpacing.md),

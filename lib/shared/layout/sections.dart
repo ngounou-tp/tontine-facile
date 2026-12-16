@@ -14,6 +14,7 @@ class SectionNavigation {
     required this.icone,
     required this.iconeActive,
     required this.libelle,
+    this.libelleCourt,
     this.prefixes = const [],
   });
 
@@ -21,6 +22,13 @@ class SectionNavigation {
   final IconData icone;
   final IconData iconeActive;
   final String Function(AppLocalizations l10n) libelle;
+
+  /// Libellé d'onglet au téléphone, quand [libelle] ne tient pas sur une
+  /// ligne à cinq onglets (« Alertes » pour « Notifications »). Le lecteur
+  /// d'écran et l'infobulle gardent le libellé complet.
+  final String Function(AppLocalizations l10n)? libelleCourt;
+
+  String libelleOnglet(AppLocalizations l10n) => (libelleCourt ?? libelle)(l10n);
 
   /// Autres chemins qui appartiennent à cette section (détail d'une
   /// commande, fiche d'un membre…) : la section reste allumée.
@@ -41,17 +49,19 @@ class SectionNavigation {
 /// Destinations de l'espace affiché : le groupe (tontine ou boutique) d'abord,
 /// puis ce qui vaut partout (marché, achats, cagnotte…).
 class NavigationEspace {
-  const NavigationEspace({required this.principales, required this.generales, this.nomGroupe, this.ongletsMobiles, this.avecPlus});
+  const NavigationEspace({required this.principales, required this.generales, this.nomGroupe, this.ongletsMobiles, this.plusMobile});
 
-  /// Onglet « Plus » au téléphone ; par défaut, seulement sans onglets propres.
-  final bool? avecPlus;
+  /// Contenu de l'onglet « Plus » au téléphone ; à défaut, les sections
+  /// générales quand les onglets sont les sections principales. Avec
+  /// [ongletsMobiles], tout écran du bureau doit se retrouver dans l'un ou
+  /// l'autre : rien ne doit dépendre d'un lien caché dans une page.
+  final List<SectionNavigation>? plusMobile;
 
   /// Onglets propres au téléphone ; à défaut, les sections principales.
   final List<SectionNavigation>? ongletsMobiles;
 
-  /// Onglets du téléphone (5 au plus) : pour une tontine, Accueil,
-  /// Échéancier, Cagnotte, Marché, Réglages — les écrans qu'on ouvre chaque
-  /// semaine. Membres, déclarations et notifications partent de l'accueil.
+  /// Onglets du téléphone (5 au plus, « Plus » compris) : les écrans qu'on
+  /// ouvre chaque semaine ; le reste est sous « Plus ».
   List<SectionNavigation> get mobiles => ongletsMobiles ?? principales;
 
   /// Onglet allumé au téléphone pour [emplacement] (préfixes compris).
@@ -75,14 +85,17 @@ class NavigationEspace {
       (ongletMobile(emplacement) != null || dansPlus(emplacement)) && !estFormulaire(emplacement);
 
   /// Destinations que les onglets du téléphone ne portent pas : réunies sous
-  /// un onglet « Plus » (boutique, client sans groupe — leurs onglets ne
-  /// sont pas complets). Une tontine a ses cinq onglets ; le reste part de
-  /// l'accueil et des réglages.
-  List<SectionNavigation> get horsOnglets => (avecPlus ?? ongletsMobiles == null) ? generales : const [];
+  /// l'onglet « Plus ».
+  List<SectionNavigation> get horsOnglets => plusMobile ?? (ongletsMobiles == null ? generales : const []);
 
-  /// [emplacement] relève d'une destination de « Plus ».
-  bool dansPlus(String emplacement) =>
-      ongletMobile(emplacement) == null && horsOnglets.any((s) => s.correspondance(emplacement) > 0);
+  /// [emplacement] relève d'une destination de « Plus » : la correspondance
+  /// la plus précise l'emporte (/boutique/paiements est sous « Plus », pas
+  /// dans l'onglet /boutique).
+  bool dansPlus(String emplacement) {
+    final plus = horsOnglets.fold(0, (meilleur, s) => s.correspondance(emplacement) > meilleur ? s.correspondance(emplacement) : meilleur);
+    if (plus == 0) return false;
+    return plus > (ongletMobile(emplacement)?.correspondance(emplacement) ?? 0);
+  }
 
   static bool estFormulaire(String emplacement) {
     const formulaires = {'nouveau', 'nouvelle', 'ajouter', 'payer', 'declarer', 'versement'};
@@ -155,12 +168,14 @@ class NavigationEspace {
       icone: Icons.receipt_outlined,
       iconeActive: Icons.receipt_rounded,
       libelle: (l10n) => l10n.paymentsMineTitle,
+      libelleCourt: (l10n) => l10n.paymentsTitle,
     );
     final notifications = SectionNavigation(
       chemin: AppRouter.notificationsPath,
       icone: Icons.notifications_none_rounded,
       iconeActive: Icons.notifications_rounded,
       libelle: (l10n) => l10n.notificationsTitle,
+      libelleCourt: (l10n) => l10n.navAlerts,
     );
     final groupes = SectionNavigation(
       chemin: AppRouter.groupesPath,
@@ -208,6 +223,12 @@ class NavigationEspace {
         iconeActive: Icons.inventory_2_rounded,
         libelle: (l10n) => l10n.shopProductsTitle,
       );
+      final paiementsBoutique = SectionNavigation(
+        chemin: AppRouter.paiementsBoutiquePath,
+        icone: Icons.price_check_outlined,
+        iconeActive: Icons.price_check_rounded,
+        libelle: (l10n) => l10n.paymentsTitle,
+      );
       final statistiques = SectionNavigation(
         chemin: AppRouter.statistiquesBoutiquePath,
         icone: Icons.insights_outlined,
@@ -216,21 +237,10 @@ class NavigationEspace {
       );
       return NavigationEspace(
         nomGroupe: nomGroupe,
-        // Au téléphone, quatre onglets et « Plus » : les paiements partent
-        // de l'onglet Commandes.
-        ongletsMobiles: [
-          accueil,
-          SectionNavigation(
-            chemin: commandes.chemin,
-            icone: commandes.icone,
-            iconeActive: commandes.iconeActive,
-            libelle: commandes.libelle,
-            prefixes: const [AppRouter.paiementsBoutiquePath],
-          ),
-          produits,
-          statistiques,
-        ],
-        avecPlus: true,
+        // Au téléphone, quatre onglets et « Plus » : les paiements de la
+        // boutique en tête de « Plus », puis tout ce que le bureau montre.
+        ongletsMobiles: [accueil, commandes, produits, statistiques],
+        plusMobile: [paiementsBoutique, marche, achats, mesPaiements, notifications, groupes, reglages],
         principales: [
           accueil,
           SectionNavigation(
@@ -239,12 +249,7 @@ class NavigationEspace {
             iconeActive: Icons.receipt_long_rounded,
             libelle: (l10n) => l10n.shopOrdersTitle,
           ),
-          SectionNavigation(
-            chemin: AppRouter.paiementsBoutiquePath,
-            icone: Icons.price_check_outlined,
-            iconeActive: Icons.price_check_rounded,
-            libelle: (l10n) => l10n.paymentsTitle,
-          ),
+          paiementsBoutique,
           SectionNavigation(
             chemin: AppRouter.produitsBoutiquePath,
             icone: Icons.inventory_2_outlined,
@@ -291,57 +296,37 @@ class NavigationEspace {
             libelle: (l10n) => l10n.navHome,
             prefixes: const ['/cotiser'],
           );
+    final membres = SectionNavigation(
+      chemin: AppRouter.membresPath,
+      icone: Icons.groups_outlined,
+      iconeActive: Icons.groups_rounded,
+      libelle: (l10n) => l10n.navMembers,
+    );
+    final declarations = SectionNavigation(
+      chemin: AppRouter.declarationsPath,
+      icone: Icons.fact_check_outlined,
+      iconeActive: Icons.fact_check_rounded,
+      libelle: (l10n) => l10n.navDeclarations,
+    );
     return NavigationEspace(
       nomGroupe: nomGroupe,
+      // Au téléphone, quatre onglets pour la semaine et « Plus » pour tout
+      // le reste : membres, déclarations, notifications, achats, paiements,
+      // groupes, réglages.
       ongletsMobiles: [
         SectionNavigation(
           chemin: accueil.chemin,
           icone: Icons.home_outlined,
           iconeActive: Icons.home_rounded,
           libelle: accueil.libelle,
-          prefixes: [
-            ...accueil.prefixes,
-            AppRouter.membresPath,
-            AppRouter.declarationsPath,
-            AppRouter.notificationsPath,
-            AppRouter.espaceMembrePath,
-            AppRouter.accueilPath,
-          ],
+          prefixes: [...accueil.prefixes, AppRouter.espaceMembrePath, AppRouter.accueilPath],
         ),
         echeancier,
         cagnotte,
-        SectionNavigation(
-          chemin: marche.chemin,
-          icone: marche.icone,
-          iconeActive: marche.iconeActive,
-          libelle: marche.libelle,
-          prefixes: const [AppRouter.achatsPath],
-        ),
-        SectionNavigation(
-          chemin: reglages.chemin,
-          icone: reglages.icone,
-          iconeActive: reglages.iconeActive,
-          libelle: reglages.libelle,
-          prefixes: const [AppRouter.groupesPath],
-        ),
+        marche,
       ],
-      principales: [
-        accueil,
-        SectionNavigation(
-          chemin: AppRouter.membresPath,
-          icone: Icons.groups_outlined,
-          iconeActive: Icons.groups_rounded,
-          libelle: (l10n) => l10n.navMembers,
-        ),
-        echeancier,
-        SectionNavigation(
-          chemin: AppRouter.declarationsPath,
-          icone: Icons.fact_check_outlined,
-          iconeActive: Icons.fact_check_rounded,
-          libelle: (l10n) => l10n.navDeclarations,
-        ),
-        reglages,
-      ],
+      plusMobile: [membres, declarations, notifications, achats, mesPaiements, groupes, reglages],
+      principales: [accueil, membres, echeancier, declarations, reglages],
       generales: [
         cagnotte,
         marche,

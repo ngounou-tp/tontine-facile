@@ -5222,12 +5222,6 @@ abstract class AppLocalizations {
   /// **'Recalculée depuis DjanguiBook, elle prouve que ce document n’a pas été modifié.'**
   String get docFingerprintHelp;
 
-  /// No description provided for @docShare.
-  ///
-  /// In fr, this message translates to:
-  /// **'Partager le PDF'**
-  String get docShare;
-
   /// No description provided for @docAttestationButton.
   ///
   /// In fr, this message translates to:
@@ -9633,6 +9627,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'À propos'**
   String get legalSection;
+
+  /// No description provided for @receiptButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get receiptButton;
+
+  /// No description provided for @receiptDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger le reçu (PDF)'**
+  String get receiptDownload;
+
+  /// No description provided for @receiptReadyShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu officiel de la boutique : envoyez-le au client par WhatsApp ou partagez le PDF.'**
+  String get receiptReadyShop;
+
+  /// No description provided for @receiptReadyMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre reçu officiel, émis par la boutique : gardez-le comme preuve de paiement.'**
+  String get receiptReadyMine;
+
+  /// No description provided for @receiptPendingHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le reçu sera créé dès que le paiement sera confirmé.'**
+  String get receiptPendingHint;
+
+  /// No description provided for @navAlerts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alertes'**
+  String get navAlerts;
 }
 
 class _AppLocalizationsDelegate

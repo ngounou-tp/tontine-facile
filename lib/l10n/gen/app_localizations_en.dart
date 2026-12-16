@@ -3077,9 +3077,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recomputed from DjanguiBook, it proves this document has not been altered.';
 
   @override
-  String get docShare => 'Share the PDF';
-
-  @override
   String get docAttestationButton => 'Payment certificate (PDF)';
 
   @override
@@ -5763,4 +5760,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalSection => 'About';
+
+  @override
+  String get receiptButton => 'Receipt';
+
+  @override
+  String get receiptDownload => 'Download the receipt (PDF)';
+
+  @override
+  String get receiptReadyShop =>
+      'The shop\'s official receipt: send it to the customer on WhatsApp or share the PDF.';
+
+  @override
+  String get receiptReadyMine =>
+      'Your official receipt, issued by the shop: keep it as proof of payment.';
+
+  @override
+  String get receiptPendingHint =>
+      'The receipt is created as soon as the payment is confirmed.';
+
+  @override
+  String get navAlerts => 'Alerts';
 }
