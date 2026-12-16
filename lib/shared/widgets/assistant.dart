@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import '../layout/disposition.dart';
 import 'app_button.dart';
 import 'brand_backdrop.dart' show TonDeMarque;
+import 'choix_deroulant.dart';
 import 'fond_orbites.dart';
 
 /// Une étape d'un [AssistantCreation].
@@ -709,16 +710,27 @@ class ChoixCartes<T> extends StatelessWidget {
   final T valeur;
   final ValueChanged<T> onChanged;
 
-  /// Colonnes quand la largeur le permet (≥ 420 px) ; une seule en dessous.
+  /// Colonnes au plus ; moins si la largeur ne le permet pas. Des options
+  /// sans explication restent côte à côte même au téléphone (tuiles
+  /// compactes, icône au-dessus du titre) au lieu de s'empiler.
   final int colonnes;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, contraintes) {
-        final n = contraintes.maxWidth >= 420 ? colonnes : 1;
         const espace = AppSpacing.sm;
+        final avecTexte = options.any((o) => o.texte != null);
+        final largeurMin = avecTexte ? 200.0 : 96.0;
+        final possibles = ((contraintes.maxWidth + espace) / (largeurMin + espace)).floor().clamp(1, colonnes);
+        final n = possibles;
         final largeur = (contraintes.maxWidth - espace * (n - 1)) / n;
+        // Trop étroit pour des tuiles lisibles (libellés coupés au milieu
+        // d'un mot) : un menu déroulant, à la largeur du champ.
+        if (!avecTexte && ((n > 1 && largeur < 140) || (n == 1 && options.length > 2))) {
+          return ChoixDeroulant<T>(options: options, valeur: valeur, onChanged: onChanged);
+        }
+        final compacte = !avecTexte && largeur < 170;
         return Wrap(
           spacing: espace,
           runSpacing: espace,
@@ -727,6 +739,7 @@ class ChoixCartes<T> extends StatelessWidget {
               SizedBox(
                 width: largeur,
                 child: _CarteChoix(
+                  compacte: compacte,
                   titre: o.titre,
                   texte: o.texte,
                   icone: o.icone,
@@ -745,13 +758,55 @@ class ChoixCartes<T> extends StatelessWidget {
 }
 
 class _CarteChoix extends StatelessWidget {
-  const _CarteChoix({required this.titre, required this.choisie, required this.onTap, this.texte, this.icone});
+  const _CarteChoix({required this.titre, required this.choisie, required this.onTap, this.texte, this.icone, this.compacte = false});
 
+  /// Tuile étroite (trois côte à côte au téléphone) : icône au-dessus,
+  /// titre centré, coche en coin.
+  final bool compacte;
   final String titre;
   final String? texte;
   final IconData? icone;
   final bool choisie;
   final VoidCallback onTap;
+
+  Widget _compacte() => SizedBox(
+        height: 84,
+        child: Stack(
+          children: [
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icone != null) ...[
+                      Icon(icone, size: 22, color: choisie ? AppColors.ink : AppColors.slate),
+                      const SizedBox(height: AppSpacing.xxs + 2),
+                    ],
+                    Text(
+                      titre,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.label.copyWith(color: AppColors.ink, fontWeight: choisie ? FontWeight.w700 : FontWeight.w500, height: 1.2),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (choisie)
+              const Positioned(
+                top: 6,
+                right: 6,
+                child: CircleAvatar(
+                  radius: 8,
+                  backgroundColor: AppColors.ink,
+                  child: Icon(Icons.check_rounded, size: 11, color: AppColors.surface),
+                ),
+              ),
+          ],
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -767,7 +822,7 @@ class _CarteChoix extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
           onTap: onTap,
-          child: Padding(
+          child: compacte ? _compacte() : Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + AppSpacing.xxs),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

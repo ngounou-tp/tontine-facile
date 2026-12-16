@@ -2,6 +2,8 @@
 //
 // POST { "action": "cotiser", "tourId", "nomId", "montant", "operateur", "telephone", "cleIdempotence" }
 //        → { paiementId, deja, enAttente }   (cotisation validée d'office, argent en cagnotte)
+// POST { "action": "suivre", "cleIdempotence" }
+//        → { statut: 'enCours' | 'reussi' | 'echoue' }   (validation sur le téléphone : inscrite dès confirmation)
 // POST { "action": "verser", "versementId" }
 //        → { verse }   (second membre du bureau, ou bénéficiaire : envoie la cagnotte)
 //
@@ -12,7 +14,7 @@ import { withSupabase } from 'npm:@supabase/server@1';
 import { depotSequestre } from '../_shared/depot_sequestre.ts';
 import { fournisseurDepuisEnvironnement } from '../_shared/fournisseur.ts';
 import { lireCorps, repondre } from '../_shared/reponse.ts';
-import { cotiser, verserTontine } from '../_shared/sequestre.ts';
+import { cotiser, suivrePaiement, verserTontine } from '../_shared/sequestre.ts';
 
 const fournisseur = fournisseurDepuisEnvironnement();
 
@@ -27,6 +29,8 @@ export default {
     switch (corps.action) {
       case 'cotiser':
         return repondre('cotiser', () => cotiser(depot, fournisseur, acteur, corps));
+      case 'suivre':
+        return repondre('suivre', () => suivrePaiement(depot, fournisseur, acteur, corps));
       case 'verser':
         return repondre('verser', () => verserTontine(depot, fournisseur, acteur, corps));
       default:

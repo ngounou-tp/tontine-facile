@@ -536,10 +536,19 @@ class _Tableau extends StatelessWidget {
               ),
           ],
         );
+    // Au téléphone, des en-têtes courts : « Dans l'application » se coupait
+    // au milieu d'un mot dans une colonne de 70 px.
+    final etroit = MediaQuery.sizeOf(context).width < 600;
     return Table(
-      columnWidths: const {0: FlexColumnWidth(1.1), 1: FlexColumnWidth(), 2: FlexColumnWidth(), 3: FlexColumnWidth()},
+      columnWidths: const {0: FlexColumnWidth(1.2), 1: FlexColumnWidth(), 2: FlexColumnWidth(), 3: FlexColumnWidth()},
+      defaultVerticalAlignment: TableCellVerticalAlignment.bottom,
       children: [
-        ligne([l10n.shopStatsMonth, l10n.paymentModeApp, l10n.paymentModeOffApp, l10n.shopStatsTotal], entete),
+        ligne([
+          l10n.shopStatsMonth,
+          etroit ? l10n.shopStatsColApp : l10n.paymentModeApp,
+          etroit ? l10n.shopStatsColShop : l10n.paymentModeOffApp,
+          l10n.shopStatsTotal,
+        ], entete),
         for (final (i, m) in mois.indexed.toList().reversed)
           ligne(
             [formatMois(m.mois), formatNumber(m.dansApplication), formatNumber(m.horsApplication), formatNumber(m.total)],

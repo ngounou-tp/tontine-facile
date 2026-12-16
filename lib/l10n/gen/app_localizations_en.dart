@@ -3616,26 +3616,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contribPayMobileMoney => 'Pay with Mobile Money';
 
   @override
-  String contribPaidMobileMoney(String montant) {
-    return '$montant paid: your contribution is confirmed.';
-  }
-
-  @override
   String get contribMobileMoneyUnavailable =>
       'Mobile Money payment is not open yet for this tontine. Declare your payment with a proof.';
 
   @override
   String get contribNothingToPay =>
       'Nothing to pay for this name in the current round.';
-
-  @override
-  String contribRemainingForTurn(String montant) {
-    return '$montant left for the current round';
-  }
-
-  @override
-  String get contribMobileMoneyExplanation =>
-      'Confirmed straight away, no proof needed: the money joins the round’s pot and goes to the beneficiary.';
 
   @override
   String get potTitle => 'Pot';
@@ -5389,4 +5375,102 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSectionExplore => 'Explore';
+
+  @override
+  String get payStepNumber => 'Your number';
+
+  @override
+  String get payStepApprove => 'Approve on your phone';
+
+  @override
+  String get payStepDone => 'Contribution confirmed';
+
+  @override
+  String payHeroLabel(int position) {
+    return 'Your share for turn $position';
+  }
+
+  @override
+  String payAlreadyPaid(String paye, String du) {
+    return '$paye already paid of $du';
+  }
+
+  @override
+  String payButton(String montant) {
+    return 'Pay $montant';
+  }
+
+  @override
+  String get payDeclareInstead => 'Paid another way? Declare it with proof';
+
+  @override
+  String get payWaitTitle => 'Approve on your phone';
+
+  @override
+  String payWaitBody(String operateur, String montant, String numero) {
+    return '$operateur is asking you to confirm $montant on $numero. Enter your PIN to approve.';
+  }
+
+  @override
+  String payWaitHint(String code) {
+    return 'Nothing received? Dial $code to see payments waiting for approval.';
+  }
+
+  @override
+  String get payWaitLive => 'Waiting for your approval…';
+
+  @override
+  String get payWaitClose =>
+      'Close: the contribution will show as soon as it is confirmed';
+
+  @override
+  String get paySlowTitle => 'Still waiting';
+
+  @override
+  String get paySlowBody =>
+      'As soon as you approve on your phone, the contribution appears in the app on its own.';
+
+  @override
+  String get payCheckAgain => 'Check now';
+
+  @override
+  String get paySuccessTitle => 'Contribution paid';
+
+  @override
+  String paySuccessBody(int position) {
+    return 'Confirmed straight away and added to the pot for turn $position.';
+  }
+
+  @override
+  String get payDone => 'Done';
+
+  @override
+  String get payFailedTitle => 'Payment not completed';
+
+  @override
+  String get payFailedBody =>
+      'The payment was declined or cancelled on the phone. Check your balance, then try again.';
+
+  @override
+  String get payRetry => 'Try again';
+
+  @override
+  String get homeMyContribution => 'My contribution';
+
+  @override
+  String get homePayMine => 'Pay my contribution';
+
+  @override
+  String homeMyShareLeft(String montant, int position) {
+    return '$montant left to pay for turn $position';
+  }
+
+  @override
+  String get homeDeclareOther => 'Declare a payment';
+
+  @override
+  String get shopStatsColApp => 'In app';
+
+  @override
+  String get shopStatsColShop => 'In shop';
 }

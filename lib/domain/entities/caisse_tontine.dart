@@ -4,6 +4,24 @@ import '../enums/operateur_mobile_money.dart';
 /// `20261207120100_tontine_mobile_money.sql`) : cotisations payées par
 /// Mobile Money, cagnotte de chaque tour, versements au bénéficiaire.
 
+/// Où en est un paiement Mobile Money lancé depuis l'application.
+enum StatutSuiviPaiement {
+  /// Le payeur n'a pas encore validé sur son téléphone.
+  enCours,
+
+  /// Confirmé : la cotisation est inscrite.
+  reussi,
+
+  /// Refusé ou annulé : rien n'est inscrit.
+  echoue;
+
+  static StatutSuiviPaiement fromId(String? id) => switch (id) {
+        'reussi' => reussi,
+        'echoue' => echoue,
+        _ => enCours,
+      };
+}
+
 enum StatutVersementTontine {
   /// Préparé par le bureau, attend une seconde validation.
   enAttente('enAttente'),

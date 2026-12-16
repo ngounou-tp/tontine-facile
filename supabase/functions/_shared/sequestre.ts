@@ -64,6 +64,12 @@ export type IntentionEnCours = {
   creeLe: Date;
 };
 
+/** Intention lue pour la suivre depuis l'application. */
+export type IntentionSuivie = IntentionEnCours & {
+  acteur: string | null;
+  statut: 'enCours' | 'reussi' | 'echoue';
+};
+
 export interface DepotSequestre {
   commande(d: { commandeId: string; acteur: string | null; jeton: string | null }): CanalEncaissement;
   tontine(d: { tourId: string; nomId: string; acteur: string }): CanalEncaissement;
@@ -71,6 +77,8 @@ export interface DepotSequestre {
   inscrireIntention(d: { cle: string; type: 'commande' | 'tontine'; reference: string }): Promise<string>;
   echec(d: { cle: string; code: string }): Promise<void>;
   intentionsEnCours(): Promise<IntentionEnCours[]>;
+  /** Une intention par sa clé, ou `null`. */
+  intention(cle: string): Promise<IntentionSuivie | null>;
   commandeDuJeton(jeton: string): Promise<string | null>;
 
   preparerVersement(d: { commandeId: string; acteur: string }): Promise<{
@@ -404,6 +412,42 @@ export async function verserTontine(
  * fournisseur. Une intention introuvable chez lui après 30 minutes n'a jamais
  * débité personne : elle est close.
  */
+/**
+ * Tranche une intention encore en cours d'après le fournisseur : inscrite
+ * si l'encaissement a réussi, close s'il a échoué (ou reste introuvable
+ * plus de 30 minutes), laissée en cours sinon.
+ */
+async function trancher(
+  depot: DepotSequestre,
+  fournisseur: FournisseurPaiement,
+  intention: IntentionEnCours,
+  maintenant: Date,
+): Promise<'reussi' | 'echoue' | 'enCours'> {
+  const issue = await fournisseur.statut({
+    reference: intention.cle,
+    referenceFournisseur: intention.referenceFournisseur,
+  });
+  if (issue.statut === 'reussi') {
+    await inscrireOuRembourser(
+      depot,
+      fournisseur,
+      () => depot.inscrireIntention({ cle: intention.cle, type: intention.type, reference: issue.reference }),
+      intention.cle,
+      issue.reference,
+      intention.montant,
+    );
+    return 'reussi';
+  }
+  if (
+    issue.statut === 'echoue' ||
+    (issue.statut === 'introuvable' && maintenant.getTime() - intention.creeLe.getTime() > 30 * 60 * 1000)
+  ) {
+    await depot.echec({ cle: intention.cle, code: issue.statut === 'echoue' ? issue.code : 'not_found' });
+    return 'echoue';
+  }
+  return 'enCours';
+}
+
 export async function reconcilier(
   depot: DepotSequestre,
   fournisseur: FournisseurPaiement,
@@ -412,29 +456,10 @@ export async function reconcilier(
   const bilan = { inscrits: 0, echoues: 0, enAttente: 0 };
   for (const intention of await depot.intentionsEnCours()) {
     try {
-      const issue = await fournisseur.statut({
-        reference: intention.cle,
-        referenceFournisseur: intention.referenceFournisseur,
-      });
-      if (issue.statut === 'reussi') {
-        await inscrireOuRembourser(
-          depot,
-          fournisseur,
-          () => depot.inscrireIntention({ cle: intention.cle, type: intention.type, reference: issue.reference }),
-          intention.cle,
-          issue.reference,
-          intention.montant,
-        );
-        bilan.inscrits++;
-      } else if (
-        issue.statut === 'echoue' ||
-        (issue.statut === 'introuvable' && maintenant.getTime() - intention.creeLe.getTime() > 30 * 60 * 1000)
-      ) {
-        await depot.echec({ cle: intention.cle, code: issue.statut === 'echoue' ? issue.code : 'not_found' });
-        bilan.echoues++;
-      } else {
-        bilan.enAttente++;
-      }
+      const issue = await trancher(depot, fournisseur, intention, maintenant);
+      if (issue === 'reussi') bilan.inscrits++;
+      else if (issue === 'echoue') bilan.echoues++;
+      else bilan.enAttente++;
     } catch (erreur) {
       // Une intention qui pose problème n'empêche pas les suivantes.
       console.error('reconcilier', intention.cle, erreur);
@@ -442,6 +467,27 @@ export async function reconcilier(
     }
   }
   return bilan;
+}
+
+/**
+ * Suivi d'un paiement par celui qui l'a lancé, pendant qu'il valide sur son
+ * téléphone : l'application interroge toutes les quelques secondes, la
+ * cotisation est inscrite dès que le fournisseur confirme — sans attendre
+ * la réconciliation planifiée.
+ */
+export async function suivrePaiement(
+  depot: DepotSequestre,
+  fournisseur: FournisseurPaiement,
+  acteur: string,
+  corps: Record<string, unknown>,
+  maintenant = new Date(),
+): Promise<{ statut: 'enCours' | 'reussi' | 'echoue' }> {
+  const cle = exigerUuid(corps.cleIdempotence);
+  const intention = await depot.intention(cle);
+  // Pas la sienne : même réponse qu'une clé inconnue.
+  if (!intention || intention.acteur !== acteur) throw new ErreurSequestre('payment_not_found', 404);
+  if (intention.statut !== 'enCours') return { statut: intention.statut };
+  return { statut: await trancher(depot, fournisseur, intention, maintenant) };
 }
 
 /**

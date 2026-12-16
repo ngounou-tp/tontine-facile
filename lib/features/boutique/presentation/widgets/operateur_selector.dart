@@ -52,17 +52,19 @@ class OperateurSelector extends StatelessWidget {
             child: SelectableTile(
               selected: valeur == operateur,
               onTap: () => onChanged(operateur),
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // Pastille et nom sur une ligne : plus bas, et « Orange Money »
+              // tient en entier même dans une carte étroite.
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + AppSpacing.xxs, vertical: AppSpacing.md),
+              child: Row(
                 children: [
                   OperateurPastille(operateur: operateur, size: 20),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    operateur.label(l10n),
-                    style: AppTypography.bodyStrong,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  const SizedBox(width: AppSpacing.xs),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(operateur.label(l10n), style: AppTypography.bodyStrong, maxLines: 1),
+                    ),
                   ),
                 ],
               ),

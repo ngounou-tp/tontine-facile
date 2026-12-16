@@ -33,6 +33,7 @@ import '../../application/cotisations_providers.dart';
 import '../widgets/cotisation_form.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/aurora.dart';
+import '../../../../shared/widgets/en_tete_onglets.dart';
 import '../../../../shared/widgets/feuille_adaptative.dart';
 
 const _calculateur = CalculateurCotisation();
@@ -312,24 +313,17 @@ class _Contenu extends ConsumerWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
-          flexibleSpace: const AuroraEnTete(),
+        appBar: enTeteAOnglets(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             tooltip: context.l10n.commonBack,
             onPressed: () => context.go(AppRouter.echeancierPath),
           ),
-          title: Text(
-            isAdmin
-                ? context.l10n.collectTitleAdmin(tour.position)
-                : context.l10n.collectTitleMember(tour.position),
-          ),
-          bottom: TabBar(
-            tabs: [
-              Tab(text: context.l10n.collectTabToCollect(nonSoldes.length)),
-              Tab(text: context.l10n.collectTabSettled(soldes.length)),
-            ],
-          ),
+          titre: isAdmin ? context.l10n.collectTitleAdmin(tour.position) : context.l10n.collectTitleMember(tour.position),
+          onglets: [
+            Tab(text: context.l10n.collectTabToCollect(nonSoldes.length)),
+            Tab(text: context.l10n.collectTabSettled(soldes.length)),
+          ],
         ),
         body: SafeArea(
           child: Column(

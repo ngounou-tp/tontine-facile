@@ -1175,10 +1175,23 @@ class FakeCaisseTontineRepository implements CaisseTontineRepository {
     required String cleIdempotence,
   }) async {
     appels.add('cotiser:$nomId:$montant');
+    if (paiementEnAttente) return const ResultatPaiement(enAttente: true);
     final c = cagnottesParTour[tourId] ?? CagnotteTour(tourId: tourId, collecte: 0, verse: 0, enAttente: 0);
     cagnottesParTour[tourId] = CagnotteTour(tourId: tourId, collecte: c.collecte + montant, verse: c.verse, enAttente: c.enAttente);
     _notifier();
     return const ResultatPaiement();
+  }
+
+  /// Le payeur doit valider sur son téléphone : [suivis] donne, appel après
+  /// appel, ce que le serveur répond (le dernier se répète).
+  var paiementEnAttente = false;
+  final suivis = <StatutSuiviPaiement>[StatutSuiviPaiement.reussi];
+  var _suivi = 0;
+
+  @override
+  Future<StatutSuiviPaiement> suivrePaiement(String cleIdempotence) async {
+    appels.add('suivre');
+    return suivis[_suivi < suivis.length ? _suivi++ : suivis.length - 1];
   }
 
   @override

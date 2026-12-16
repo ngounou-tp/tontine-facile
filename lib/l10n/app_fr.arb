@@ -2189,25 +2189,8 @@
   "notifPayoutDone": "Cagnotte versée",
   "notifGeneric": "Nouvelle activité",
   "contribPayMobileMoney": "Payer par Mobile Money",
-  "contribPaidMobileMoney": "{montant} payé : votre cotisation est validée.",
-  "@contribPaidMobileMoney": {
-    "placeholders": {
-      "montant": {
-        "type": "String"
-      }
-    }
-  },
   "contribMobileMoneyUnavailable": "Le paiement Mobile Money n’est pas encore ouvert pour cette tontine. Déclarez votre paiement avec une preuve.",
   "contribNothingToPay": "Rien à payer pour ce nom sur le tour en cours.",
-  "contribRemainingForTurn": "Reste {montant} pour le tour en cours",
-  "@contribRemainingForTurn": {
-    "placeholders": {
-      "montant": {
-        "type": "String"
-      }
-    }
-  },
-  "contribMobileMoneyExplanation": "Validé d’office, sans preuve : l’argent rejoint la cagnotte du tour et sera versé au bénéficiaire.",
   "potTitle": "Cagnotte",
   "potEmpty": "Aucune cotisation payée dans l’application pour l’instant.",
   "potPayouts": "Versements",
@@ -3386,5 +3369,93 @@
   "ordersOpen": "Ouvrir la commande",
   "saleSummary": "Récapitulatif",
   "salePickProduct": "Choisissez un produit à gauche.",
-  "navSectionExplore": "Explorer"
+  "navSectionExplore": "Explorer",
+  "payStepNumber": "Votre numéro",
+  "payStepApprove": "Validez sur le téléphone",
+  "payStepDone": "Cotisation validée",
+  "payHeroLabel": "Votre part du tour {position}",
+  "@payHeroLabel": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "payAlreadyPaid": "{paye} déjà versés sur {du}",
+  "@payAlreadyPaid": {
+    "placeholders": {
+      "paye": {
+        "type": "String"
+      },
+      "du": {
+        "type": "String"
+      }
+    }
+  },
+  "payButton": "Payer {montant}",
+  "@payButton": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "payDeclareInstead": "Déjà payé autrement ? Déclarer avec une preuve",
+  "payWaitTitle": "Validez sur votre téléphone",
+  "payWaitBody": "{operateur} vous demande de confirmer {montant} sur le {numero}. Entrez votre code secret pour valider.",
+  "@payWaitBody": {
+    "placeholders": {
+      "operateur": {
+        "type": "String"
+      },
+      "montant": {
+        "type": "String"
+      },
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "payWaitHint": "Rien reçu ? Composez {code} pour voir les paiements à valider.",
+  "@payWaitHint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "payWaitLive": "En attente de votre confirmation…",
+  "payWaitClose": "Fermer : la cotisation s’affichera dès la confirmation",
+  "paySlowTitle": "Toujours en attente",
+  "paySlowBody": "Dès que vous validez sur votre téléphone, la cotisation apparaît d’elle-même dans l’application.",
+  "payCheckAgain": "Vérifier maintenant",
+  "paySuccessTitle": "Cotisation payée",
+  "paySuccessBody": "Validée d’office et ajoutée à la cagnotte du tour {position}.",
+  "@paySuccessBody": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "payDone": "Terminé",
+  "payFailedTitle": "Paiement non abouti",
+  "payFailedBody": "Le paiement a été refusé ou annulé sur le téléphone. Vérifiez votre solde, puis réessayez.",
+  "payRetry": "Réessayer",
+  "homeMyContribution": "Ma cotisation",
+  "homePayMine": "Payer ma cotisation",
+  "homeMyShareLeft": "Reste {montant} à payer pour le tour {position}",
+  "@homeMyShareLeft": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDeclareOther": "Déclarer un paiement",
+  "shopStatsColApp": "Appli",
+  "shopStatsColShop": "Boutique"
 }

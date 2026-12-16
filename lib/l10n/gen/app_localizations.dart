@@ -6136,12 +6136,6 @@ abstract class AppLocalizations {
   /// **'Payer par Mobile Money'**
   String get contribPayMobileMoney;
 
-  /// No description provided for @contribPaidMobileMoney.
-  ///
-  /// In fr, this message translates to:
-  /// **'{montant} payé : votre cotisation est validée.'**
-  String contribPaidMobileMoney(String montant);
-
   /// No description provided for @contribMobileMoneyUnavailable.
   ///
   /// In fr, this message translates to:
@@ -6153,18 +6147,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rien à payer pour ce nom sur le tour en cours.'**
   String get contribNothingToPay;
-
-  /// No description provided for @contribRemainingForTurn.
-  ///
-  /// In fr, this message translates to:
-  /// **'Reste {montant} pour le tour en cours'**
-  String contribRemainingForTurn(String montant);
-
-  /// No description provided for @contribMobileMoneyExplanation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Validé d’office, sans preuve : l’argent rejoint la cagnotte du tour et sera versé au bénéficiaire.'**
-  String get contribMobileMoneyExplanation;
 
   /// No description provided for @potTitle.
   ///
@@ -8985,6 +8967,168 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Explorer'**
   String get navSectionExplore;
+
+  /// No description provided for @payStepNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre numéro'**
+  String get payStepNumber;
+
+  /// No description provided for @payStepApprove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validez sur le téléphone'**
+  String get payStepApprove;
+
+  /// No description provided for @payStepDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisation validée'**
+  String get payStepDone;
+
+  /// No description provided for @payHeroLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre part du tour {position}'**
+  String payHeroLabel(int position);
+
+  /// No description provided for @payAlreadyPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'{paye} déjà versés sur {du}'**
+  String payAlreadyPaid(String paye, String du);
+
+  /// No description provided for @payButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer {montant}'**
+  String payButton(String montant);
+
+  /// No description provided for @payDeclareInstead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà payé autrement ? Déclarer avec une preuve'**
+  String get payDeclareInstead;
+
+  /// No description provided for @payWaitTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validez sur votre téléphone'**
+  String get payWaitTitle;
+
+  /// No description provided for @payWaitBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{operateur} vous demande de confirmer {montant} sur le {numero}. Entrez votre code secret pour valider.'**
+  String payWaitBody(String operateur, String montant, String numero);
+
+  /// No description provided for @payWaitHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien reçu ? Composez {code} pour voir les paiements à valider.'**
+  String payWaitHint(String code);
+
+  /// No description provided for @payWaitLive.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de votre confirmation…'**
+  String get payWaitLive;
+
+  /// No description provided for @payWaitClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer : la cotisation s’affichera dès la confirmation'**
+  String get payWaitClose;
+
+  /// No description provided for @paySlowTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours en attente'**
+  String get paySlowTitle;
+
+  /// No description provided for @paySlowBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dès que vous validez sur votre téléphone, la cotisation apparaît d’elle-même dans l’application.'**
+  String get paySlowBody;
+
+  /// No description provided for @payCheckAgain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier maintenant'**
+  String get payCheckAgain;
+
+  /// No description provided for @paySuccessTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisation payée'**
+  String get paySuccessTitle;
+
+  /// No description provided for @paySuccessBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validée d’office et ajoutée à la cagnotte du tour {position}.'**
+  String paySuccessBody(int position);
+
+  /// No description provided for @payDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get payDone;
+
+  /// No description provided for @payFailedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement non abouti'**
+  String get payFailedTitle;
+
+  /// No description provided for @payFailedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement a été refusé ou annulé sur le téléphone. Vérifiez votre solde, puis réessayez.'**
+  String get payFailedBody;
+
+  /// No description provided for @payRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get payRetry;
+
+  /// No description provided for @homeMyContribution.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma cotisation'**
+  String get homeMyContribution;
+
+  /// No description provided for @homePayMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer ma cotisation'**
+  String get homePayMine;
+
+  /// No description provided for @homeMyShareLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste {montant} à payer pour le tour {position}'**
+  String homeMyShareLeft(String montant, int position);
+
+  /// No description provided for @homeDeclareOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer un paiement'**
+  String get homeDeclareOther;
+
+  /// No description provided for @shopStatsColApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appli'**
+  String get shopStatsColApp;
+
+  /// No description provided for @shopStatsColShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique'**
+  String get shopStatsColShop;
 }
 
 class _AppLocalizationsDelegate

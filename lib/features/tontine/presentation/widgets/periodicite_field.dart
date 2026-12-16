@@ -6,7 +6,7 @@ import '../../../../domain/enums/occurrence_mensuelle.dart';
 import '../../../../domain/value_objects/regle_periodicite.dart';
 import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/assistant.dart' show ChoixCartes;
+import '../../../../shared/widgets/choix_deroulant.dart';
 import '../../../../shared/widgets/labeled_field.dart';
 
 enum _TypePeriodicite {
@@ -123,7 +123,9 @@ class _PeriodiciteFieldState extends State<PeriodiciteField> {
       children: [
         Text(l10n.fieldFrequency, style: AppTypography.label),
         const SizedBox(height: AppSpacing.xs),
-        ChoixCartes<_TypePeriodicite>(
+        // Cinq rythmes : un menu déroulant plutôt qu'une pile de cartes.
+        ChoixDeroulant<_TypePeriodicite>(
+          semantique: l10n.fieldFrequency,
           options: [
             for (final t in _TypePeriodicite.values)
               (valeur: t, titre: t.label(l10n), texte: null, icone: _icone(t)),

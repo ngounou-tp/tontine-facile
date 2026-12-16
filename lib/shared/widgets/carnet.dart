@@ -99,7 +99,7 @@ class TuileNuit extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.secondary.copyWith(color: AppColors.onInkMuted)),
+          Text(libelle, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.secondary.copyWith(color: AppColors.onInkMuted, height: 1.25)),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -317,7 +317,9 @@ class LigneCarnet extends StatelessWidget {
         horizontal: style == StyleAppli.android ? AppSpacing.xxs : AppSpacing.md,
         vertical: AppSpacing.sm,
       ),
-      child: Row(
+      child: LayoutBuilder(builder: (context, mesure) {
+        final largeurLigne = mesure.maxWidth.isFinite ? mesure.maxWidth : MediaQuery.sizeOf(context).width;
+        return Row(
         children: [
           if (tete != null) ...[tete!, const SizedBox(width: AppSpacing.md)],
           Expanded(
@@ -339,15 +341,21 @@ class LigneCarnet extends StatelessWidget {
               ],
             ),
           ),
-          // Flexible : une valeur longue (nom de groupe, gros montant) prend au
-          // plus la moitié de la ligne au lieu de déborder.
-          if (fin != null) ...[const SizedBox(width: AppSpacing.sm), Flexible(child: fin!)],
+          // La valeur de droite prend sa place, au plus 40 % de la ligne ; le
+          // reste revient au titre. (Un Flexible lui réservait la moitié de la
+          // ligne même quand elle n'en avait pas besoin : le titre passait à
+          // la ligne à côté d'un vide.)
+          if (fin != null) ...[
+            const SizedBox(width: AppSpacing.sm),
+            ConstrainedBox(constraints: BoxConstraints(maxWidth: largeurLigne * 0.4), child: fin!),
+          ],
           if (avecChevron) ...[
             const SizedBox(width: AppSpacing.xs),
             const Icon(Icons.chevron_right_rounded, color: Color(0xFFB4B0A6), size: 22),
           ],
         ],
-      ),
+      );
+      }),
     );
     final materiau = Material(color: fond ?? Colors.transparent, child: onTap == null ? contenu : InkWell(onTap: onTap, child: contenu));
     return Semantics(button: onTap != null, child: materiau);

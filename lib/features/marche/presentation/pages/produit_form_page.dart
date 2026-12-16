@@ -19,6 +19,7 @@ import '../../../../shared/widgets/tableau.dart' show InfoBulle;
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/labeled_field.dart';
+import '../../../../shared/widgets/choix_deroulant.dart';
 import '../../../../shared/widgets/loading_view.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../boutique/application/boutique_providers.dart';
@@ -374,13 +375,13 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SegmentedButton<PolitiqueAnnulation>(
-            showSelectedIcon: false,
-            segments: [
-              for (final p in PolitiqueAnnulation.values) ButtonSegment(value: p, label: Text(p.label(l10n), textAlign: TextAlign.center)),
-            ],
-            selected: {_conditions.politique},
-            onSelectionChanged: (choix) => setState(() => _conditions = _conditions.copyWith(politique: choix.first)),
+          // Libellés longs : un menu plutôt que trois segments qui
+          // s'empilent sur plusieurs lignes au téléphone.
+          ChoixDeroulant<PolitiqueAnnulation>(
+            semantique: l10n.planTermsCancellation,
+            options: [for (final p in PolitiqueAnnulation.values) (valeur: p, titre: p.label(l10n), texte: null, icone: null)],
+            valeur: _conditions.politique,
+            onChanged: (p) => setState(() => _conditions = _conditions.copyWith(politique: p)),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(_conditions.politique.description(l10n, _conditions.pourcentageFrais), style: AppTypography.secondary),

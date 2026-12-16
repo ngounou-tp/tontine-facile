@@ -42,6 +42,12 @@ class SupabaseCaisseTontineRepository implements CaisseTontineRepository {
   }
 
   @override
+  Future<StatutSuiviPaiement> suivrePaiement(String cleIdempotence) async {
+    final reponse = await _fonction({'action': 'suivre', 'cleIdempotence': cleIdempotence});
+    return StatutSuiviPaiement.fromId(reponse is Map ? reponse['statut'] as String? : null);
+  }
+
+  @override
   Future<List<CagnotteTour>> cagnottes(String groupeId) => guardSupabase(() async {
     final lignes = await _db.rpc('tontine_pots', params: {'p_group_id': groupeId}) as List;
     return [

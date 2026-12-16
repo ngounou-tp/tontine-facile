@@ -18,6 +18,11 @@ abstract interface class CaisseTontineRepository {
     required String cleIdempotence,
   });
 
+  /// Où en est le paiement de clé [cleIdempotence] (lancé par ce compte) :
+  /// le serveur interroge le fournisseur et inscrit la cotisation dès la
+  /// confirmation, sans attendre la réconciliation planifiée.
+  Future<StatutSuiviPaiement> suivrePaiement(String cleIdempotence);
+
   /// Cagnotte de chaque tour du groupe.
   Future<List<CagnotteTour>> cagnottes(String groupeId);
 

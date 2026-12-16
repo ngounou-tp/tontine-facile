@@ -119,6 +119,20 @@ export function depotSequestre(db: ClientDonnees): DepotSequestre {
         creeLe: new Date(ligne.created_at),
       }));
     },
+    async intention(cle) {
+      const { data, error } = await db.from('payment_intents').select().eq('id', cle).maybeSingle();
+      verifier(error);
+      if (!data) return null;
+      return {
+        cle: data.id,
+        type: data.kind,
+        montant: Number(data.amount),
+        referenceFournisseur: data.provider_reference ?? null,
+        creeLe: new Date(data.created_at),
+        acteur: data.actor ?? null,
+        statut: data.status,
+      };
+    },
     async commandeDuJeton(jeton) {
       const { data, error } = await db.rpc('link_order_id', { p_token: jeton });
       verifier(error);

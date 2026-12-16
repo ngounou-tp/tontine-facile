@@ -60,6 +60,9 @@ class CoqueAdaptative extends ConsumerWidget {
       AppRouter.nouvelleVentePath,
     };
     if (larges.contains(emplacement)) return true;
+    // Paiement d'une cotisation : centré sur la page (il porte sa propre
+    // largeur de lecture), pas dans une feuille grise.
+    if (emplacement.startsWith('/cotiser/')) return true;
     // Fiche d'une commande (suivi à gauche, actions à droite) et fiche
     // produit (formulaire et aperçu) ; la nouvelle vente reste un formulaire.
     final fiche = RegExp('^(${AppRouter.commandesBoutiquePath}|${AppRouter.produitsBoutiquePath})/([^/]+)\$').firstMatch(emplacement);

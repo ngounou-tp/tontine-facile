@@ -22,6 +22,8 @@ import '../../../../shared/widgets/loading_view.dart';
 import '../../../../shared/widgets/monogram.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../caisse_tontine/presentation/pages/cagnotte_page.dart' show EntreeCagnotte;
+import '../../../caisse_tontine/presentation/widgets/carte_ma_cotisation.dart';
+import '../../../espace_membre/application/espace_membre_providers.dart';
 import '../../../cotisations/application/cotisations_providers.dart';
 import '../../../cotisations/presentation/traitement_declaration.dart';
 import '../../../echeancier/application/echeancier_providers.dart';
@@ -101,6 +103,10 @@ class _Accueil extends ConsumerWidget {
                 ? () => context.push('${AppRouter.cotisationsPath}/${tourActuel.id}')
                 : null;
     final VoidCallback? inviter = isAdmin ? () => context.push('${AppRouter.membresPath}/ajouter') : null;
+    // Payer dans l'application passe en premier dès qu'il reste quelque chose
+    // à régler pour le tour : c'est l'action principale de l'accueil.
+    final aPayer = ref.watch(mesSituationsTourActuelProvider).where((s) => s.peutDeclarer).toList();
+    final VoidCallback? payer = aPayer.isEmpty ? null : () => context.push(AppRouter.cotiserPath(aPayer.first.nom.id));
 
     final hero = tourActuel == null || tours.isEmpty
         ? CurrentTourCard(
@@ -172,10 +178,14 @@ class _Accueil extends ConsumerWidget {
         surtitre: _dateLongue(aujourdhui, l10n),
         actions: [
           if (inviter != null) ActionCarnet(libelle: l10n.homeInviteMember, icone: Icons.add_rounded, onTap: inviter),
-          if (declarer != null) ActionCarnet(libelle: l10n.homeDeclareMine, icone: Icons.add_task_rounded, onTap: declarer, principale: true),
+          // Quelque chose à payer : la carte « Ma cotisation » porte le bouton,
+          // on ne le répète pas en tête de page.
+          if (payer == null && declarer != null)
+            ActionCarnet(libelle: l10n.homeDeclareMine, icone: Icons.add_task_rounded, onTap: declarer, principale: true),
         ],
         enfants: [
           hero,
+          const CarteMaCotisation(),
           const SizedBox(height: AppSpacing.lg),
           GrilleCarnet(
             enfants: [
@@ -193,12 +203,14 @@ class _Accueil extends ConsumerWidget {
       entete: SelecteurGroupe(nom: groupe, detail: role, onTap: () => context.go(AppRouter.groupesPath)),
       finEntete: const BoutonNotifications(),
       actions: [
-        if (style == StyleAppli.android && declarer != null)
+        if (style == StyleAppli.android && payer == null && declarer != null)
           ActionCarnet(libelle: l10n.homeQuickDeclare, icone: Icons.add_rounded, onTap: declarer, principale: true),
       ],
       enfants: [
         if (style == StyleAppli.android) const SizedBox(height: AppSpacing.xs),
         hero,
+        // Ce qui reste à payer, et le bouton pour payer tout de suite.
+        const CarteMaCotisation(),
         // Raccourcis : au téléphone, Membres et Déclarations n'ont pas
         // d'onglet — ils partent d'ici (Android : « Déclarer » est le bouton
         // flottant, il n'est pas répété).

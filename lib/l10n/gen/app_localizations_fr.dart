@@ -3653,26 +3653,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contribPayMobileMoney => 'Payer par Mobile Money';
 
   @override
-  String contribPaidMobileMoney(String montant) {
-    return '$montant payé : votre cotisation est validée.';
-  }
-
-  @override
   String get contribMobileMoneyUnavailable =>
       'Le paiement Mobile Money n’est pas encore ouvert pour cette tontine. Déclarez votre paiement avec une preuve.';
 
   @override
   String get contribNothingToPay =>
       'Rien à payer pour ce nom sur le tour en cours.';
-
-  @override
-  String contribRemainingForTurn(String montant) {
-    return 'Reste $montant pour le tour en cours';
-  }
-
-  @override
-  String get contribMobileMoneyExplanation =>
-      'Validé d’office, sans preuve : l’argent rejoint la cagnotte du tour et sera versé au bénéficiaire.';
 
   @override
   String get potTitle => 'Cagnotte';
@@ -5437,4 +5423,103 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get navSectionExplore => 'Explorer';
+
+  @override
+  String get payStepNumber => 'Votre numéro';
+
+  @override
+  String get payStepApprove => 'Validez sur le téléphone';
+
+  @override
+  String get payStepDone => 'Cotisation validée';
+
+  @override
+  String payHeroLabel(int position) {
+    return 'Votre part du tour $position';
+  }
+
+  @override
+  String payAlreadyPaid(String paye, String du) {
+    return '$paye déjà versés sur $du';
+  }
+
+  @override
+  String payButton(String montant) {
+    return 'Payer $montant';
+  }
+
+  @override
+  String get payDeclareInstead =>
+      'Déjà payé autrement ? Déclarer avec une preuve';
+
+  @override
+  String get payWaitTitle => 'Validez sur votre téléphone';
+
+  @override
+  String payWaitBody(String operateur, String montant, String numero) {
+    return '$operateur vous demande de confirmer $montant sur le $numero. Entrez votre code secret pour valider.';
+  }
+
+  @override
+  String payWaitHint(String code) {
+    return 'Rien reçu ? Composez $code pour voir les paiements à valider.';
+  }
+
+  @override
+  String get payWaitLive => 'En attente de votre confirmation…';
+
+  @override
+  String get payWaitClose =>
+      'Fermer : la cotisation s’affichera dès la confirmation';
+
+  @override
+  String get paySlowTitle => 'Toujours en attente';
+
+  @override
+  String get paySlowBody =>
+      'Dès que vous validez sur votre téléphone, la cotisation apparaît d’elle-même dans l’application.';
+
+  @override
+  String get payCheckAgain => 'Vérifier maintenant';
+
+  @override
+  String get paySuccessTitle => 'Cotisation payée';
+
+  @override
+  String paySuccessBody(int position) {
+    return 'Validée d’office et ajoutée à la cagnotte du tour $position.';
+  }
+
+  @override
+  String get payDone => 'Terminé';
+
+  @override
+  String get payFailedTitle => 'Paiement non abouti';
+
+  @override
+  String get payFailedBody =>
+      'Le paiement a été refusé ou annulé sur le téléphone. Vérifiez votre solde, puis réessayez.';
+
+  @override
+  String get payRetry => 'Réessayer';
+
+  @override
+  String get homeMyContribution => 'Ma cotisation';
+
+  @override
+  String get homePayMine => 'Payer ma cotisation';
+
+  @override
+  String homeMyShareLeft(String montant, int position) {
+    return 'Reste $montant à payer pour le tour $position';
+  }
+
+  @override
+  String get homeDeclareOther => 'Déclarer un paiement';
+
+  @override
+  String get shopStatsColApp => 'Appli';
+
+  @override
+  String get shopStatsColShop => 'Boutique';
 }

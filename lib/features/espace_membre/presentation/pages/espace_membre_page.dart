@@ -114,8 +114,8 @@ class _Contenu extends ConsumerWidget {
           ],
         ),
       const SizedBox(height: AppSpacing.lg),
-      const EntreeCagnotte(),
-      const SizedBox(height: AppSpacing.xl),
+      // Ce qui reste à payer passe avant la cagnotte : le bouton « Payer »
+      // est visible sans faire défiler.
       if (tours.isEmpty)
         EmptyState(
           compact: true,
@@ -139,7 +139,11 @@ class _Contenu extends ConsumerWidget {
       ],
     ];
 
+    // Bureau : la cagnotte ouvre la colonne de droite (avec le relevé) ; la
+    // colonne de gauche reste à ce que l'on doit faire.
     final releve = <Widget>[
+      const EntreeCagnotte(),
+      const SizedBox(height: AppSpacing.lg),
       if (mesDeclarations.isNotEmpty) ...[
         // Une liste groupée, des lignes séparées : une liste de reçus se
         // parcourt d'un trait, comme un relevé bancaire.

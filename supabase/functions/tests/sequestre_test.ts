@@ -16,6 +16,7 @@ import {
   payer,
   payerParLien,
   reconcilier,
+  suivrePaiement,
   repartirAbandon,
   verserTontine,
 } from '../_shared/sequestre.ts';
@@ -70,6 +71,7 @@ function depotFactice(
       journal.push(`echec:${cle}:${code}`);
     },
     intentionsEnCours: async () => [],
+    intention: async () => null,
     commandeDuJeton: async () => COMMANDE,
     preparerVersement: async () => ({ montant: 0, operateur: null, telephone: null, titulaire: null }),
     solderVersement: async () => {},
@@ -335,4 +337,45 @@ Deno.test('simulateur : …0000 refusé, …1111 en attente ; sans fournisseur t
   const { depot, journal } = depotFactice();
   await assertRejects(() => payer(depot, fournisseurIndisponible(), 'bruno', corpsPaiement), ErreurSequestre, 'provider_not_configured');
   assertEquals(journal.includes(`echec:${CLE}:provider_not_configured`), true);
+});
+
+Deno.test('suivi : la cotisation est inscrite dès que le fournisseur confirme, pour son seul auteur', async () => {
+  const maintenant = new Date('2026-12-16T10:00:00Z');
+  const intention = {
+    cle: CLE,
+    type: 'tontine' as const,
+    montant: 25000,
+    referenceFournisseur: null,
+    creeLe: new Date('2026-12-16T09:59:30Z'),
+    acteur: 'awa',
+    statut: 'enCours' as const,
+  };
+  let statutFournisseur: 'reussi' | 'introuvable' = 'introuvable';
+  const fournisseur: FournisseurPaiement = {
+    ...fournisseurEspion().fournisseur,
+    statut: async () => (statutFournisseur === 'reussi' ? { statut: 'reussi', reference: 'ENC-7' } : { statut: 'introuvable' }),
+  };
+  const { depot, journal } = depotFactice({ intention: async () => intention });
+
+  // Pas encore validé sur le téléphone : toujours en cours, rien d'inscrit.
+  assertEquals(await suivrePaiement(depot, fournisseur, 'awa', { cleIdempotence: CLE }, maintenant), { statut: 'enCours' });
+  assertEquals(journal, []);
+
+  statutFournisseur = 'reussi';
+  assertEquals(await suivrePaiement(depot, fournisseur, 'awa', { cleIdempotence: CLE }, maintenant), { statut: 'reussi' });
+  assertEquals(journal, [`inscrire:${CLE}`]);
+
+  // Le paiement d'un autre : refusé comme une clé inconnue.
+  await assertRejects(() => suivrePaiement(depot, fournisseur, 'paul', { cleIdempotence: CLE }, maintenant), ErreurSequestre, 'payment_not_found');
+});
+
+Deno.test('suivi : une intention déjà tranchée renvoie son statut sans solliciter le fournisseur', async () => {
+  const { fournisseur, appels } = fournisseurEspion();
+  const { depot } = depotFactice({
+    intention: async () => ({
+      cle: CLE, type: 'tontine', montant: 25000, referenceFournisseur: 'ENC-1', creeLe: new Date(), acteur: 'awa', statut: 'reussi',
+    }),
+  });
+  assertEquals(await suivrePaiement(depot, fournisseur, 'awa', { cleIdempotence: CLE }), { statut: 'reussi' });
+  assertEquals(appels, []);
 });

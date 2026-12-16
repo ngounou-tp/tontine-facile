@@ -13,8 +13,8 @@ import '../../../../l10n/domain_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
-import '../../../../shared/widgets/aurora.dart';
 import '../../../../shared/widgets/carnet.dart';
+import '../../../../shared/widgets/en_tete_onglets.dart';
 import '../../../../shared/widgets/tableau.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/error_view.dart';
@@ -38,29 +38,22 @@ class CommandesBoutiquePage extends ConsumerWidget {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar: AppBar(
-          flexibleSpace: const AuroraEnTete(),
+        appBar: enTeteAOnglets(
+          titre: l10n.shopOrdersTitle,
           // Barre latérale ou rail : la section y est déjà, pas de retour.
           automaticallyImplyLeading: !context.disposition.aNavigationLaterale,
           leading: context.disposition.aNavigationLaterale
               ? null
               : IconButton(
-            icon: const Icon(Icons.arrow_back),
-            tooltip: l10n.commonBack,
-            onPressed: () => context.canPop() ? context.pop() : context.go(AppRouter.boutiquePath),
-          ),
-          title: Text(l10n.shopOrdersTitle),
-          bottom: TabBar(
-            labelColor: AppColors.surface,
-            unselectedLabelColor: AppColors.onInkMuted,
-            indicatorColor: AppColors.accent,
-            dividerColor: Colors.transparent,
-            tabs: [
-              Tab(text: l10n.shopOrdersToHandle(commandesAsync.value?.where((c) => c.demandeActionBoutique).length ?? 0)),
-              Tab(text: l10n.shopOrdersActive),
-              Tab(text: l10n.shopOrdersClosed),
-            ],
-          ),
+                  icon: const Icon(Icons.arrow_back),
+                  tooltip: l10n.commonBack,
+                  onPressed: () => context.canPop() ? context.pop() : context.go(AppRouter.boutiquePath),
+                ),
+          onglets: [
+            Tab(text: l10n.shopOrdersToHandle(commandesAsync.value?.where((c) => c.demandeActionBoutique).length ?? 0)),
+            Tab(text: l10n.shopOrdersActive),
+            Tab(text: l10n.shopOrdersClosed),
+          ],
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => context.push(AppRouter.nouvelleVentePath),
